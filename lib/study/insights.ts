@@ -1,4 +1,4 @@
-// Study Rhythm continuity & Smart Insights engines adapted from StudyFlow.
+// Rhythm continuity & Smart Insights engines for Northern Day.
 import { DaySnapshot, Exam, FocusSession, StudyDayMarker, Subject, addDaysISO, todayISO } from '../types';
 
 export interface DailyAggregate {

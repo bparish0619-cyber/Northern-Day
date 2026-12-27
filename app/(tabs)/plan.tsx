@@ -48,8 +48,28 @@ export default function PlanScreen() {
   const backlog = useMemo(() => backlogTasks(tasks), [tasks]);
   const [newRoutine, setNewRoutine] = useState('');
   const [newHabit, setNewHabit] = useState('');
-  const [expandedDate, setExpandedDate] = useState<string | null>(null);
+  // All 7 days auto-show by default; track only explicitly hidden dates.
+  const [hiddenDates, setHiddenDates] = useState<Record<string, boolean>>({});
   const [proposal, setProposal] = useState<WeekPlanProposal | null>(null);
+
+  const weekIsos = useMemo(() => Array.from({ length: 7 }, (_, i) => addDaysISO(todayISO(), i)), []);
+  const allHidden = weekIsos.every((iso) => hiddenDates[iso]);
+
+  const toggleDate = (iso: string) => {
+    setHiddenDates((prev) => ({ ...prev, [iso]: !prev[iso] }));
+  };
+
+  const toggleAllDates = () => {
+    if (allHidden) {
+      setHiddenDates({});
+    } else {
+      const next: Record<string, boolean> = {};
+      weekIsos.forEach((iso) => {
+        next[iso] = true;
+      });
+      setHiddenDates(next);
+    }
+  };
 
   const buildProposal = () => {
     const plan = generateSevenDayPlan({
@@ -142,30 +162,42 @@ export default function PlanScreen() {
 
       {view === 'week' && (
         <View style={{ gap: t.spacing.md, marginTop: t.spacing.lg }}>
-          {Array.from({ length: 7 }, (_, i) => {
-            const iso = addDaysISO(todayISO(), i);
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text variant="caption" color={c.sub}>All upcoming events shown by default</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={toggleAllDates}
+              style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: t.radius.pill, backgroundColor: c.surfaceAlt }}
+            >
+              <Text variant="caption" color={c.sageDeep} style={{ fontFamily: 'Karla_700Bold' }}>
+                {allHidden ? 'Show all' : 'Hide all'}
+              </Text>
+            </Pressable>
+          </View>
+
+          {weekIsos.map((iso, i) => {
             const dayTasks = tasksForDate(tasks, iso);
             const d = new Date(`${iso}T12:00:00`);
             const label =
               i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${monthDayLabel(d)}`;
-            const expanded = expandedDate === iso;
+            const expanded = !hiddenDates[iso];
             return (
               <Card key={iso} style={{ padding: 0, overflow: 'hidden' }}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ expanded }}
-                  onPress={() => setExpandedDate(expanded ? null : iso)}
-                  style={{ padding: t.spacing.lg, minHeight: 72, justifyContent: 'center' }}
+                  onPress={() => toggleDate(iso)}
+                  style={{ padding: t.spacing.lg, minHeight: 68, justifyContent: 'center' }}
                 >
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View style={{ flex: 1 }}>
                       <Text variant="cardTitle">{label}</Text>
                       <Text variant="caption" color={c.sub} style={{ marginTop: 2 }}>
-                        {dayTasks.length === 0 ? 'No tasks yet' : `${dayTasks.length} ${dayTasks.length === 1 ? 'task' : 'tasks'}`}
+                        {dayTasks.length === 0 ? 'No events scheduled' : `${dayTasks.length} ${dayTasks.length === 1 ? 'event' : 'events'}`}
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Text variant="bodyBold" color={c.sageDeep}>{expanded ? 'Hide' : 'View'}</Text>
+                      <Text variant="bodyBold" color={c.sageDeep}>{expanded ? 'Hide' : 'Show'}</Text>
                       <Icon name={expanded ? 'chevronDown' : 'chevronRight'} size={18} color={c.sageDeep} />
                     </View>
                   </View>
@@ -174,7 +206,7 @@ export default function PlanScreen() {
                   <View style={{ gap: t.spacing.sm, paddingHorizontal: t.spacing.md, paddingBottom: t.spacing.md }}>
                     {dayTasks.length === 0 ? (
                       <View style={{ padding: t.spacing.md, backgroundColor: c.surfaceAlt, borderRadius: t.radius.md }}>
-                        <Text variant="body" color={c.sub} center>This day is free.</Text>
+                        <Text variant="body" color={c.sub} center>This day is open.</Text>
                       </View>
                     ) : (
                       dayTasks.map((task) => (

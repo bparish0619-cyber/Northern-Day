@@ -1,4 +1,4 @@
-// Upgraded StudyFlow Focus Room: 25m / 60m / Custom / Flowtime, timestamp-based recovery,
+// Focus Room: 25m / 60m / Custom / Flowtime, timestamp-based recovery,
 // pulsing aura ring, resume point note, inline brain dump, ambience mini-bar, and real session logging.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';

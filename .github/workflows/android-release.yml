@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.0.0)'
+        description: 'Release tag to publish (e.g. v2.1.0)'
         required: true
-        default: 'v2.0.0'
+        default: 'v2.1.0'
 
 permissions:
   contents: write
@@ -132,11 +132,14 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - Folded **StudyFlow** features: Focus Room (25m / 60m / Custom / Flowtime, recovery checkpoints, resume points), Energy Match & Rescue Step, 8 offline stereo soundscapes + My Music, Subjects/Exams/Topics, 7-day approval-based auto-scheduler, Habits, Brain Dump inbox, 12-week heatmap & Rhythm markers, Guided Tour, and JSON backup/restore.
-          - **Multi-provider AI Agent** in Settings: OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse (BYO API key, memory-only or SecureStore, Persona JSON import, Translator mode).
-          - **iOS & Google Calendar Sync**: Device/EventKit calendar picker & two-way export, iCloud/Google \`.ics\` / \`webcal://\` feeds, and Google Calendar PKCE OAuth.
-          - **Local Weather**: Live GPS or manual city weather via Open-Meteo driving the animated Room sky.
-          - **Material Design 3 + Liquid Glass**: Warm Sepia light mode, Velvet Dark mode, specular blur chrome, and smooth Reanimated motion.
+          - **Mountain Cabin & 4 Rooms**: Redesigned timber cabin in the mountains with snow-capped peaks, stone hearth, and panoramic window — plus live mini-preview switcher for **Mountain Cabin**, **Skyline Loft**, **Botanical Nook**, and **Quiet Study**.
+          - **Profile Avatars & Photo Upload**: Pick from 8 illustrated SVG emblems or upload a custom photo from your library.
+          - **Dark Mode Readability**: High-contrast bright cream text on selected pills, buttons, and calendar indicators across Velvet Dark mode.
+          - **Calm Motion**: Removed springy/bouncy animations in favor of quiet, steady ease-out and fade transitions.
+          - **Expanded Weather Units**: Quick **Imperial / Metric** presets plus independent controls for Temperature (`°F` / `°C`), Wind speed (`mph` / `km/h` / `m/s` / `knots`), and Rain totals (`in` / `mm`).
+          - **Guided AI Agent Key Setup**: Clear 3-step instructions with direct links to get API keys for OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse.
+          - **3-Step Calendar Sync**: Straightforward Load → Checkboxes (Select all / Reset) → Save selection & sync flow with unsaved-change feedback.
+          - **Auto-Shown Plan Events & Brain Dump Keyboard Fix**: Week view shows all 7 days' events by default with per-day and global Hide/Show toggles, and Brain Dump scrolls clear of the keyboard when focused.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

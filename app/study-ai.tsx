@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 import { Text } from '../components/Text';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
@@ -38,11 +39,7 @@ function RichReply({ text, color }: { text: string; color: string }) {
                 <Text key={ii} variant="body" color={color}>
                   {block.ordered ? `${ii + 1}. ` : '• '}
                   {parseInline(item).map((tok, ti) => (
-                    <Text
-                      key={ti}
-                      variant={tok.type === 'bold' ? 'bodyBold' : 'body'}
-                      color={color}
-                    >
+                    <Text key={ti} variant={tok.type === 'bold' ? 'bodyBold' : 'body'} color={color}>
                       {tok.text}
                     </Text>
                   ))}
@@ -157,7 +154,7 @@ export default function StudyAiScreen() {
       <View style={{ paddingHorizontal: t.spacing.lg, marginTop: 6 }}>
         <SegmentedControl<AiMode>
           options={[
-            { key: 'chat', label: 'Study & Plan Chat' },
+            { key: 'chat', label: 'Plan & Study Chat' },
             { key: 'translate', label: 'Translator' },
           ]}
           value={mode}
@@ -165,22 +162,25 @@ export default function StudyAiScreen() {
         />
         {mode === 'translate' && (
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-            {['Spanish', 'French', 'German', 'Japanese', 'Arabic'].map((lang) => (
-              <Pressable
-                key={lang}
-                onPress={() => setTargetLang(lang)}
-                style={{
-                  paddingHorizontal: 11,
-                  paddingVertical: 5,
-                  borderRadius: t.radius.pill,
-                  backgroundColor: targetLang === lang ? c.blue : c.surfaceAlt,
-                }}
-              >
-                <Text variant="caption" color={targetLang === lang ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
-                  {lang}
-                </Text>
-              </Pressable>
-            ))}
+            {['Spanish', 'French', 'German', 'Japanese', 'Arabic'].map((lang) => {
+              const active = targetLang === lang;
+              return (
+                <Pressable
+                  key={lang}
+                  onPress={() => setTargetLang(lang)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: t.radius.pill,
+                    backgroundColor: active ? c.blue : c.surfaceAlt,
+                  }}
+                >
+                  <Text variant="caption" color={active ? c.onBlue : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
+                    {lang}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         )}
       </View>
@@ -191,12 +191,22 @@ export default function StudyAiScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {!hasKey && (
-          <Card variant="glass" style={{ gap: 8 }}>
+          <Card variant="glass" style={{ gap: 10 }}>
             <Text variant="cardTitle">Connect {spec.name} to begin</Text>
             <Text variant="body" color={c.sub}>
-              Northern Day supports OpenAI, Gemini, Claude, Grok, and Meta Muse using your own API key.
+              Get a free or pay-as-you-go API key in under a minute, then paste it into AI Agent settings.
             </Text>
-            <Button title="Configure AI Agent" icon="key" compact onPress={() => router.push('/ai-settings' as never)} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button title="Configure key" icon="key" compact style={{ flex: 1 }} onPress={() => router.push('/ai-settings' as never)} />
+              <Button
+                title={`Get ${spec.shortName} key`}
+                kind="secondary"
+                compact
+                onPress={() => {
+                  WebBrowser.openBrowserAsync(spec.keyUrl).catch(() => Linking.openURL(spec.keyUrl).catch(() => {}));
+                }}
+              />
+            </View>
           </Card>
         )}
 
@@ -237,7 +247,7 @@ export default function StudyAiScreen() {
                         const title = m.text.split('\n')[0].replace(/[*#`]/g, '').slice(0, 64).trim();
                         if (title) {
                           addTask({ name: title, category: 'study', priority: 'should' });
-                          toast.show({ message: 'Saved as a study task.' });
+                          toast.show({ message: 'Saved as a task.' });
                         }
                       }}
                     >

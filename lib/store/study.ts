@@ -1,4 +1,4 @@
-// Persisted StudyFlow domain store: subjects, exams & topics, focus sessions & active timer recovery,
+// Persisted focus & study store: subjects, exams & topics, focus sessions & active timer recovery,
 // habits, brain-dump inbox, rest/exception day markers, and local AI chat history.
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';

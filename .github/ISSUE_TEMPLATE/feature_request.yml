@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a focused improvement to Tiny Day
+description: Suggest a focused improvement to Northern Day
 title: "[Feature]: "
 labels: [enhancement]
 body:
@@ -26,7 +26,7 @@ body:
     attributes:
       label: Product fit
       options:
-        - label: This can preserve Tiny Day's offline-first design.
+        - label: This can preserve Northern Day's offline-first design.
           required: true
         - label: This avoids streaks, guilt, and unnecessary pressure.
           required: true

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { Text } from '../../components/Text';
@@ -7,9 +7,16 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { PriorityChip } from '../../components/chips';
 import { MiniAmbienceBar } from '../../components/MiniAmbienceBar';
-import { Room, RoomTimeState, useLiveRoomState } from '../../components/Room';
+import {
+  normalizeRoomTheme,
+  Room,
+  ROOM_THEME_OPTIONS,
+  RoomTimeState,
+  useLiveRoomState,
+} from '../../components/Room';
 import { Icon, IconName } from '../../components/Icons';
 import { useIsTablet, useTheme } from '../../theme';
+import { useSettings } from '../../lib/store/settings';
 import { useTasks, tasksForDate } from '../../lib/store/tasks';
 import { useWeather } from '../../lib/store/weather';
 import { formatTemp } from '../../lib/weather';
@@ -19,20 +26,20 @@ import { useToast } from '../../components/Toast';
 function statusLine(total: number, done: number, state: RoomTimeState): string {
   if (total === 0) {
     return state === 'night'
-      ? 'Nothing on today. The lamp is on anyway.'
-      : 'Nothing on today. An open, quiet room.';
+      ? 'Nothing on today. The hearth is warm anyway.'
+      : 'Nothing on today. An open, quiet sanctuary.';
   }
   if (done === 0) return 'The day is still ahead of you.';
-  if (done === total) return 'Everything done. The room is glowing.';
-  if (done / total >= 0.5) return 'More than halfway — the room is brightening.';
+  if (done === total) return 'Everything done. Your space is glowing.';
+  if (done / total >= 0.5) return 'More than halfway — the light feels warmer.';
   return 'The room is beginning to brighten.';
 }
 
 const TIME_NOTE: Record<RoomTimeState, string> = {
-  morning: 'Morning · soft sunlight',
+  morning: 'Morning · soft alpine light',
   afternoon: 'Afternoon · clear and warm',
-  sunset: 'Sunset · the lamp is on',
-  night: 'Night · quiet glow',
+  sunset: 'Sunset · lamp & hearth glow',
+  night: 'Night · quiet starlight',
 };
 
 const MOOD_LABEL: Record<Mood, string> = {
@@ -49,6 +56,8 @@ export default function RoomScreen() {
   const toast = useToast();
   const isTablet = useIsTablet();
   const state = useLiveRoomState();
+  const roomTheme = useSettings((s) => s.roomTheme);
+  const setSettings = useSettings((s) => s.set);
   const tasks = useTasks((s) => s.tasks);
   const snapshots = useTasks((s) => s.snapshots);
   const setStatus = useTasks((s) => s.setStatus);
@@ -56,6 +65,7 @@ export default function RoomScreen() {
   const weatherSnap = useWeather((s) => s.snapshot);
   const tempUnit = useWeather((s) => s.tempUnit);
 
+  const activeTheme = normalizeRoomTheme(roomTheme);
   const today = useMemo(() => tasksForDate(tasks, todayISO()), [tasks]);
   const done = today.filter((x) => x.status === 'completed').length;
   const completion = today.length ? done / today.length : 0;
@@ -78,7 +88,7 @@ export default function RoomScreen() {
 
   const tiles: { icon: IconName; title: string; subtitle: string; color: string; route: string }[] = [
     { icon: 'waves', title: 'Ambience', subtitle: '8 offline sounds & music', color: c.sageDeep, route: '/ambience' },
-    { icon: 'chart', title: 'Insights', subtitle: 'Heatmap & rhythm', color: c.blue, route: '/insights' },
+    { icon: 'chart', title: 'Insights', subtitle: 'Heatmap & rhythm', color: c.blueText, route: '/insights' },
     { icon: 'sparkles', title: 'AI Companion', subtitle: 'Chat & translate', color: c.terra, route: '/study-ai' },
     { icon: 'book', title: 'Subjects', subtitle: 'Courses & exams', color: c.amber, route: '/subjects' },
   ];
@@ -95,7 +105,56 @@ export default function RoomScreen() {
         <Room completion={completion} height={isTablet ? 300 : 230} />
       </View>
 
-      <View style={{ marginTop: t.spacing.md }}>
+      {/* Visible Alternative Room Theme Picker */}
+      <Text variant="label" color={c.sub} style={{ marginTop: t.spacing.lg }}>Choose your room</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 10, paddingVertical: 8 }}
+      >
+        {ROOM_THEME_OPTIONS.map((opt) => {
+          const selected = activeTheme === opt.id;
+          return (
+            <Pressable
+              key={opt.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setSettings({ roomTheme: opt.id })}
+              style={{ width: 142 }}
+            >
+              <View
+                style={{
+                  borderRadius: t.radius.md,
+                  borderWidth: selected ? 2.2 : 1,
+                  borderColor: selected ? c.sage : c.border,
+                  overflow: 'hidden',
+                }}
+              >
+                <Room
+                  state={state}
+                  themeOverride={opt.id}
+                  showWeatherBadge={false}
+                  height={72}
+                  completion={completion}
+                />
+              </View>
+              <Text
+                variant="caption"
+                color={selected ? c.sageDeep : c.ink}
+                style={{ fontFamily: selected ? 'Karla_700Bold' : 'Karla_600SemiBold', marginTop: 5 }}
+                numberOfLines={1}
+              >
+                {opt.label}
+              </Text>
+              <Text variant="caption" color={c.faint} numberOfLines={1} style={{ fontSize: 10 }}>
+                {opt.subtitle}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <View style={{ marginTop: t.spacing.sm }}>
         <MiniAmbienceBar onOpen={() => router.push('/ambience' as never)} />
       </View>
 
@@ -114,7 +173,7 @@ export default function RoomScreen() {
         </>
       )}
 
-      {/* StudyFlow Studio Quick Grid */}
+      {/* Studio Quick Grid */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm, marginTop: t.spacing.lg }}>
         {tiles.map((tile) => (
           <Pressable
@@ -179,7 +238,7 @@ export default function RoomScreen() {
       {next && (
         <Pressable accessibilityRole="button" onPress={() => router.push(`/task/${next.id}`)}>
           <Card variant="tonal" style={{ marginTop: t.spacing.sm, padding: t.spacing.md, flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
-            <Text variant="label" color={c.blue}>Next</Text>
+            <Text variant="label" color={c.blueText}>Next</Text>
             <Text variant="taskTitle" numberOfLines={1} style={{ flex: 1 }}>{next.name}</Text>
             {next.startMin != null && <Text variant="caption" color={c.sub}>{minToLabel(next.startMin)}</Text>}
           </Card>

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { Text } from '../../components/Text';
@@ -10,6 +10,7 @@ import { GlassSurface } from '../../components/GlassSurface';
 import { Icon, weatherIconName } from '../../components/Icons';
 import { TextField } from '../../components/controls';
 import { AppTourModal } from '../../components/AppTourModal';
+import { UserAvatar } from '../../components/Avatar';
 import { useIsTablet, useTheme } from '../../theme';
 import { useSettings } from '../../lib/store/settings';
 import { tasksForDate, useTasks } from '../../lib/store/tasks';
@@ -20,7 +21,6 @@ import { EnergyChoice, recommendEnergyTasks, recommendRescueAction } from '../..
 import { parseQuickCapture } from '../../lib/study/quickCapture';
 import { minToLabel, todayISO } from '../../lib/types';
 import { longDateLabel } from '../../lib/format';
-import { BrandMark } from '../../components/BrandMark';
 import { TaskCard } from '../../components/TaskCard';
 import { freeSlots } from '../../lib/schedule';
 import { useToast } from '../../components/Toast';
@@ -37,7 +37,11 @@ export default function TodayScreen() {
   const isTablet = useIsTablet();
   const router = useRouter();
   const toast = useToast();
+  const scrollRef = useRef<ScrollView>(null);
+
   const name = useSettings((s) => s.name);
+  const avatarId = useSettings((s) => s.avatarId);
+  const avatarUri = useSettings((s) => s.avatarUri);
   const wakeMin = useSettings((s) => s.wakeMin);
   const sleepMin = useSettings((s) => s.sleepMin);
   const tourSeen = useSettings((s) => s.tourSeen);
@@ -96,17 +100,19 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen>
-      {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+    <Screen scrollRef={scrollRef} padBottom={160}>
+      {/* Header with Profile Avatar */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Text variant="display">{greeting(name)}</Text>
           <Text variant="body" color={c.sub} style={{ marginTop: 2 }}>{longDateLabel()}</Text>
         </View>
-        <BrandMark size={48} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Open Profile" onPress={() => router.push('/(tabs)/profile')}>
+          <UserAvatar avatarId={avatarId} avatarUri={avatarUri} size={48} />
+        </Pressable>
       </View>
 
-      {/* Quick Liquid Glass utility strip: Weather, AI Chat, Insights */}
+      {/* Quick Liquid Glass utility strip */}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: t.spacing.md, flexWrap: 'wrap' }}>
         <Pressable accessibilityRole="button" onPress={() => router.push('/weather-settings' as never)}>
           <GlassSurface
@@ -144,7 +150,7 @@ export default function TodayScreen() {
             intensity={28}
             contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
           >
-            <Icon name="chart" size={15} color={c.blue} />
+            <Icon name="chart" size={15} color={c.blueText} />
             <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: c.ink }}>Insights</Text>
           </GlassSurface>
         </Pressable>
@@ -152,10 +158,10 @@ export default function TodayScreen() {
 
       {/* Hero Room */}
       <View style={{ marginTop: t.spacing.lg }}>
-        <Room completion={completion} height={isTablet ? 240 : 178} />
+        <Room completion={completion} height={isTablet ? 240 : 186} />
       </View>
 
-      {/* StudyFlow Energy Match & Rescue */}
+      {/* Energy Match & Rescue */}
       <Card variant="glass" style={{ marginTop: t.spacing.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -172,8 +178,8 @@ export default function TodayScreen() {
                   accessibilityState={{ selected: active }}
                   onPress={() => setEnergy(lvl)}
                   style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
+                    paddingHorizontal: 11,
+                    paddingVertical: 6,
                     borderRadius: t.radius.pill,
                     backgroundColor: active ? c.sage : c.surfaceAlt,
                   }}
@@ -333,7 +339,7 @@ export default function TodayScreen() {
         </View>
       )}
 
-      {/* Daily Habits (from StudyFlow) */}
+      {/* Daily Habits */}
       {habits.length > 0 && (
         <View style={{ marginTop: t.spacing.xl }}>
           <Text variant="title">Daily habits</Text>
@@ -369,7 +375,7 @@ export default function TodayScreen() {
         </View>
       )}
 
-      {/* Quick Brain Dump Inbox (from StudyFlow) */}
+      {/* Quick Brain Dump Inbox — auto-scrolls above the keyboard on focus */}
       <View style={{ marginTop: t.spacing.xl }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="inbox" size={18} color={c.sub} />
@@ -381,6 +387,9 @@ export default function TodayScreen() {
             onChangeText={setDumpInput}
             placeholder="Capture a thought or 'Call lab tomorrow 2pm'…"
             returnKeyType="done"
+            onFocus={() => {
+              setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 180);
+            }}
             onSubmitEditing={captureThought}
             style={{ flex: 1 }}
             accessibilityLabel="Quick brain dump"

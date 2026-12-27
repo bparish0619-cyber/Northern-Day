@@ -1,7 +1,7 @@
 // Real local weather service powered by Open-Meteo (no API key required) + expo-location.
 // Never fabricates weather or location data; errors are surfaced cleanly to the UI.
 import * as Location from 'expo-location';
-import { SavedLocation, WeatherCondition, WeatherSnapshot } from './types';
+import { PrecipUnit, SavedLocation, TempUnit, WeatherCondition, WeatherSnapshot, WindUnit } from './types';
 import { useWeather } from './store/weather';
 
 export interface GeocodingHit {
@@ -23,9 +23,25 @@ export function mapWmoWeather(code: number): { condition: WeatherCondition; labe
   return { condition: 'partly_cloudy', label: 'Variable sky' };
 }
 
-export function formatTemp(tempC: number, unit: 'F' | 'C'): string {
+export function formatTemp(tempC: number, unit: TempUnit): string {
   const val = unit === 'F' ? tempC * 1.8 + 32 : tempC;
   return `${Math.round(val)}°`;
+}
+
+export function formatWind(kph: number, unit: WindUnit): string {
+  if (unit === 'mph') return `${Math.round(kph * 0.621371)} mph`;
+  if (unit === 'ms') return `${(kph / 3.6).toFixed(1)} m/s`;
+  if (unit === 'kn') return `${Math.round(kph * 0.539957)} kn`;
+  return `${Math.round(kph)} km/h`;
+}
+
+export function formatPrecip(mm: number | undefined, unit: PrecipUnit): string {
+  const safe = Number.isFinite(mm) ? Math.max(0, mm!) : 0;
+  if (unit === 'in') {
+    const inches = safe / 25.4;
+    return inches === 0 ? '0 in' : `${inches < 0.01 ? '<0.01' : inches.toFixed(2)} in`;
+  }
+  return safe === 0 ? '0 mm' : `${safe.toFixed(1)} mm`;
 }
 
 export async function searchLocations(query: string): Promise<GeocodingHit[]> {
@@ -51,9 +67,9 @@ export async function fetchWeatherForLocation(location: SavedLocation): Promise<
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(location.latitude)}` +
     `&longitude=${encodeURIComponent(location.longitude)}` +
-    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m' +
-    '&hourly=temperature_2m,weather_code,precipitation_probability' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
+    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,precipitation,rain,weather_code,wind_speed_10m' +
+    '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset' +
     '&forecast_days=5&timezone=auto';
 
   const res = await fetch(url);
@@ -68,7 +84,8 @@ export async function fetchWeatherForLocation(location: SavedLocation): Promise<
   const hourlyTimes: string[] = Array.isArray(data?.hourly?.time) ? data.hourly.time : [];
   const hourlyTemps: number[] = Array.isArray(data?.hourly?.temperature_2m) ? data.hourly.temperature_2m : [];
   const hourlyCodes: number[] = Array.isArray(data?.hourly?.weather_code) ? data.hourly.weather_code : [];
-  const hourlyPrecip: number[] = Array.isArray(data?.hourly?.precipitation_probability) ? data.hourly.precipitation_probability : [];
+  const hourlyPrecipProb: number[] = Array.isArray(data?.hourly?.precipitation_probability) ? data.hourly.precipitation_probability : [];
+  const hourlyPrecipMm: number[] = Array.isArray(data?.hourly?.precipitation) ? data.hourly.precipitation : [];
 
   const nowMs = Date.now();
   const hourly = hourlyTimes
@@ -76,7 +93,8 @@ export async function fetchWeatherForLocation(location: SavedLocation): Promise<
       time,
       tempC: Number(hourlyTemps[i] ?? cur.temperature_2m),
       condition: mapWmoWeather(Number(hourlyCodes[i] ?? 0)).condition,
-      precipProb: Number(hourlyPrecip[i] ?? 0),
+      precipProb: Number(hourlyPrecipProb[i] ?? 0),
+      precipMm: Number(hourlyPrecipMm[i] ?? 0),
     }))
     .filter((pt) => new Date(pt.time).getTime() >= nowMs - 3600_000)
     .slice(0, 12);
@@ -88,6 +106,7 @@ export async function fetchWeatherForLocation(location: SavedLocation): Promise<
     maxC: Number(data.daily.temperature_2m_max?.[i] ?? cur.temperature_2m),
     condition: mapWmoWeather(Number(data.daily.weather_code?.[i] ?? 0)).condition,
     precipProb: Number(data.daily.precipitation_probability_max?.[i] ?? 0),
+    precipMm: Number(data.daily.precipitation_sum?.[i] ?? 0),
   }));
 
   return {
@@ -96,6 +115,8 @@ export async function fetchWeatherForLocation(location: SavedLocation): Promise<
     feelsLikeC: Number(cur.apparent_temperature ?? cur.temperature_2m),
     humidity: Number(cur.relative_humidity_2m ?? 0),
     windKph: Number(cur.wind_speed_10m ?? 0),
+    precipMm: Number(cur.precipitation ?? 0),
+    rainMm: Number(cur.rain ?? 0),
     weatherCode: Number(cur.weather_code ?? 0),
     condition: wmo.condition,
     conditionLabel: wmo.label,

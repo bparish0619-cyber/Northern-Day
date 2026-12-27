@@ -92,7 +92,7 @@ export default function EveningScreen() {
               <Text variant="caption" color={t.colors.sub}>things done</Text>
             </Card>
             <Card style={{ flex: 1, alignItems: 'center' }}>
-              <Text variant="display" color={t.colors.blue}>{Math.round(focusMinutes / 6) / 10}h</Text>
+              <Text variant="display" color={t.colors.blueText}>{Math.round(focusMinutes / 6) / 10}h</Text>
               <Text variant="caption" color={t.colors.sub}>of focus</Text>
             </Card>
             <Card style={{ flex: 1, alignItems: 'center' }}>

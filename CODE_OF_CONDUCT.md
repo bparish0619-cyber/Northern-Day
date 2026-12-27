@@ -2,7 +2,7 @@
 
 ## Our standard
 
-Tiny Day should be as calm and considerate to build as it is to use. Everyone
+Northern Day should be as calm and considerate to build as it is to use. Everyone
 participating in this project is expected to help create a welcoming,
 accessible, and harassment-free environment, regardless of background,
 identity, experience, or ability.
@@ -22,12 +22,12 @@ private information, or repeatedly disrupting project spaces.
 ## Scope
 
 This standard applies in issues, pull requests, discussions, release feedback,
-and other spaces where someone is representing the Tiny Day community.
+and other spaces where someone is representing the Northern Day community.
 
 ## Reporting and enforcement
 
 Report conduct concerns privately to the repository owner through their GitHub
-profile: <https://github.com/royalpinto007>. Do not open a public issue for a
+profile: <https://github.com/bparish0619-cyber>. Do not open a public issue for a
 sensitive report. Reports will be reviewed as promptly and confidentially as
 practical.
 

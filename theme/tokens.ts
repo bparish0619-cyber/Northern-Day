@@ -1,6 +1,6 @@
 // Material Design 3 + Liquid Glass design tokens for Northern Day.
 // Light mode intentionally uses warm sepia parchment tones instead of bright white.
-// Dark mode uses deep velvet slate with crisp hairline highlights — never flat pure black.
+// Dark mode uses deep velvet slate with crisp, high-contrast light text on every pill and button.
 // Priority is never conveyed by color alone — glyphs (▲ ● ○) always accompany tint.
 
 export const lightColors = {
@@ -14,14 +14,16 @@ export const lightColors = {
   faint: '#95826D',
 
   // Botanical sage / M3 Primary
-  sage: '#5E7F5B',
-  sageDeep: '#425E3F',
-  onSage: '#F7F1E5',
-  primaryContainer: '#D8E3CE',
-  onPrimaryContainer: '#263B24',
+  sage: '#587855',
+  sageDeep: '#3F5B3D',
+  onSage: '#F8F2E6',
+  primaryContainer: '#D6E2CC',
+  onPrimaryContainer: '#233721',
 
-  // Slate indigo / M3 Secondary
-  blue: '#4F6F92',
+  // Alpine slate / M3 Secondary
+  blue: '#4A6B8E',
+  blueText: '#385778',
+  onBlue: '#F8F4EC',
   secondaryContainer: '#D2DDE8',
   onSecondaryContainer: '#24384E',
 
@@ -29,37 +31,37 @@ export const lightColors = {
   terra: '#B55B3A',
   peach: '#EBC8B0',
   beige: '#DCCCB0',
-  amber: '#B17B26',
+  amber: '#AD7724',
 
   // Borders & M3 Outlines
   border: 'rgba(46,36,28,0.10)',
   borderStrong: 'rgba(46,36,28,0.18)',
   outlineVariant: 'rgba(46,36,28,0.12)',
-  ripple: 'rgba(94,127,91,0.16)',
-  scrim: 'rgba(34,26,18,0.42)',
+  ripple: 'rgba(88,120,85,0.14)',
+  scrim: 'rgba(34,26,18,0.44)',
 
   // Semantic chip fills
   mustFill: '#F0D1BC',
   mustText: '#8E4125',
   shouldFill: '#D4DFE8',
-  shouldText: '#365270',
+  shouldText: '#34506E',
   optionalFill: '#E8DEC7',
-  optionalText: '#6B5A48',
+  optionalText: '#5F4F3E',
   successFill: '#D4E0CB',
-  successText: '#3F5D3C',
+  successText: '#3A5737',
   dangerFill: '#B55B3A',
-  dangerText: '#F7F1E5',
+  dangerText: '#F8F2E6',
   infoFill: '#DCE2EC',
-  infoText: '#3A5371',
+  infoText: '#36506E',
   toastBg: '#2E241C',
-  toastText: '#F3EAD9',
+  toastText: '#F5EDE0',
   trackFill: '#DACBA9',
   shadow: 'rgba(46,36,28,0.14)',
 
   // Liquid glass optics (warm translucent parchment)
-  glassBg: 'rgba(244,235,217,0.72)',
-  glassBgStrong: 'rgba(242,232,213,0.88)',
-  glassBorder: 'rgba(255,248,232,0.62)',
+  glassBg: 'rgba(244,235,217,0.74)',
+  glassBgStrong: 'rgba(242,232,213,0.90)',
+  glassBorder: 'rgba(255,248,232,0.64)',
   glassOuterBorder: 'rgba(46,36,28,0.10)',
   glassHighlight: 'rgba(255,250,238,0.48)',
   glassHighlightEnd: 'rgba(242,232,213,0.04)',
@@ -67,16 +69,16 @@ export const lightColors = {
   blurTint: 'light' as 'light' | 'dark' | 'default',
 
   // Ambient hero glow orbs
-  orbPrimary: 'rgba(193,152,82,0.18)',
-  orbSecondary: 'rgba(94,127,91,0.14)',
-  orbTertiary: 'rgba(181,91,58,0.10)',
+  orbPrimary: 'rgba(193,152,82,0.16)',
+  orbSecondary: 'rgba(88,120,85,0.12)',
+  orbTertiary: 'rgba(181,91,58,0.08)',
 
   // Weather & heatmap
   heat0: '#E2D6BD',
   heat1: '#C9D6BE',
   heat2: '#9CB692',
   heat3: '#6C9168',
-  heat4: '#425E3F',
+  heat4: '#3F5B3D',
 };
 
 export type ThemeColors = {
@@ -87,76 +89,78 @@ export const darkColors: ThemeColors = {
   // Deep velvet slate surfaces (calm, elevated dark elegance)
   bg: '#16141B',
   surface: '#211E29',
-  surfaceAlt: '#2A2634',
-  surfaceElevated: '#312C3D',
-  ink: '#F2EBE0',
-  sub: '#ACA197',
-  faint: '#786E68',
+  surfaceAlt: '#2C2736',
+  surfaceElevated: '#332E3F',
+  ink: '#F4EEE4',
+  sub: '#C2B7AC',
+  faint: '#948980',
 
-  // Botanical sage / M3 Primary (dark)
-  sage: '#87B084',
-  sageDeep: '#A9CFA6',
-  onSage: '#161C15',
-  primaryContainer: 'rgba(135,176,132,0.20)',
-  onPrimaryContainer: '#C8E2C5',
+  // Rich pine sage / M3 Primary (dark) — crisp light text on every selected pill & button
+  sage: '#4C744A',
+  sageDeep: '#A8D1A4',
+  onSage: '#F7F3EA',
+  primaryContainer: 'rgba(118,176,114,0.28)',
+  onPrimaryContainer: '#E6F4E4',
 
-  // Slate indigo / M3 Secondary (dark)
-  blue: '#8EB2DA',
-  secondaryContainer: 'rgba(142,178,218,0.18)',
-  onSecondaryContainer: '#C9DDF2',
+  // Alpine slate / M3 Secondary (dark)
+  blue: '#4A6E94',
+  blueText: '#A3C6EA',
+  onBlue: '#F5F4F0',
+  secondaryContainer: 'rgba(142,178,218,0.22)',
+  onSecondaryContainer: '#DAE9F8',
 
   // Warm terracotta / M3 Tertiary & Careful (dark)
-  terra: '#E08C68',
-  peach: '#E5A86E',
-  beige: '#3A3444',
-  amber: '#E5B464',
+  terra: '#E39270',
+  peach: '#E8AE74',
+  beige: '#3A3446',
+  amber: '#E8B86A',
 
   // Borders & M3 Outlines
-  border: 'rgba(255,255,255,0.08)',
-  borderStrong: 'rgba(255,255,255,0.14)',
-  outlineVariant: 'rgba(255,255,255,0.09)',
-  ripple: 'rgba(135,176,132,0.18)',
-  scrim: 'rgba(0,0,0,0.62)',
+  border: 'rgba(255,255,255,0.09)',
+  borderStrong: 'rgba(255,255,255,0.16)',
+  outlineVariant: 'rgba(255,255,255,0.10)',
+  ripple: 'rgba(168,209,164,0.18)',
+  scrim: 'rgba(0,0,0,0.64)',
 
-  // Semantic chip fills (translucent tinted M3 containers)
-  mustFill: 'rgba(224,140,104,0.20)',
-  mustText: '#F0A888',
-  shouldFill: 'rgba(142,178,218,0.20)',
-  shouldText: '#A8C7EA',
-  optionalFill: 'rgba(255,255,255,0.07)',
-  optionalText: '#B8ADA2',
-  successFill: 'rgba(135,176,132,0.20)',
-  successText: '#A9CFA6',
-  dangerFill: 'rgba(224,140,104,0.32)',
-  dangerText: '#F9ECE4',
-  infoFill: 'rgba(142,178,218,0.20)',
-  infoText: '#A8C7EA',
-  toastBg: '#F2EBE0',
+  // Semantic chip fills (high-contrast translucent M3 containers)
+  mustFill: 'rgba(227,146,112,0.24)',
+  mustText: '#F6BEA4',
+  shouldFill: 'rgba(142,178,218,0.24)',
+  shouldText: '#B9D6F4',
+  optionalFill: 'rgba(255,255,255,0.09)',
+  optionalText: '#D2C8BE',
+  successFill: 'rgba(135,176,132,0.26)',
+  successText: '#BFE2BC',
+  dangerFill: '#A84E32',
+  dangerText: '#FAF3EC',
+  infoFill: 'rgba(142,178,218,0.24)',
+  infoText: '#B9D6F4',
+  toastBg: '#F4EEE4',
   toastText: '#1A1720',
-  trackFill: 'rgba(255,255,255,0.10)',
+  trackFill: 'rgba(255,255,255,0.12)',
   shadow: 'rgba(0,0,0,0.46)',
 
   // Liquid glass optics (smoked frosted obsidian)
-  glassBg: 'rgba(33,30,41,0.66)',
-  glassBgStrong: 'rgba(27,24,34,0.86)',
-  glassBorder: 'rgba(255,255,255,0.16)',
-  glassOuterBorder: 'rgba(255,255,255,0.06)',
+  glassBg: 'rgba(33,30,41,0.70)',
+  glassBgStrong: 'rgba(27,24,34,0.90)',
+  glassBorder: 'rgba(255,255,255,0.18)',
+  glassOuterBorder: 'rgba(255,255,255,0.07)',
   glassHighlight: 'rgba(255,255,255,0.10)',
   glassHighlightEnd: 'rgba(255,255,255,0.01)',
   glassShadow: 'rgba(0,0,0,0.52)',
   blurTint: 'dark',
 
   // Ambient hero glow orbs
-  orbPrimary: 'rgba(135,176,132,0.12)',
-  orbSecondary: 'rgba(142,178,218,0.11)',
-  orbTertiary: 'rgba(229,180,100,0.08)',
+  orbPrimary: 'rgba(135,176,132,0.10)',
+  orbSecondary: 'rgba(142,178,218,0.10)',
+  orbTertiary: 'rgba(229,180,100,0.07)',
 
   // Heatmap
-  heat0: '#262230',
-  heat1: '#2F4034',
-  heat2: '#46644A',
-  heat3: '#68916A',
-  heat4: '#92BC8E',
+  heat0: '#272332',
+  heat1: '#314636',
+  heat2: '#46694C',
+  heat3: '#68946B',
+  heat4: '#96C293',
 };
 
 // 4px Material spacing grid
@@ -191,24 +195,21 @@ export const type = {
   caption: { fontFamily: 'Karla_400Regular', fontSize: 11, lineHeight: 15 },
 } as const;
 
-// Material Design 3 motion curves & springs
+// Calm, non-springy Material easing durations (ms)
 export const motion = {
-  springSnappy: { damping: 20, stiffness: 280, mass: 0.85 },
-  springGentle: { damping: 22, stiffness: 180, mass: 1 },
-  springBouncy: { damping: 14, stiffness: 240, mass: 0.75 },
-  fast: 160,
-  normal: 260,
-  slow: 420,
+  fast: 120,
+  normal: 200,
+  slow: 320,
 } as const;
 
 export const MIN_TOUCH = 48; // M3 accessible touch target
 export const TABLET_BREAKPOINT = 768;
 
 export const SUBJECT_SWATCHES = [
-  '#5E7F5B', // Botanical sage
-  '#4F6F92', // Slate blue
+  '#587855', // Pine sage
+  '#4A6B8E', // Alpine slate
   '#B55B3A', // Terracotta
-  '#B17B26', // Antique gold
+  '#AD7724', // Antique gold
   '#7B628E', // Dusty plum
   '#4D8382', // Sea glass teal
   '#9C6658', // Warm clay

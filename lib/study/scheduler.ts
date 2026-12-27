@@ -1,4 +1,4 @@
-// Deterministic 7-day study & focus block scheduler folded from StudyFlow.
+// Deterministic 7-day study & focus block scheduler for Northern Day.
 import { Exam, ExamTopic, Task, addDaysISO, makeId, todayISO } from '../types';
 
 export interface ProposedBlock {

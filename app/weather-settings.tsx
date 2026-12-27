@@ -9,9 +9,11 @@ import { Icon, weatherIconName } from '../components/Icons';
 import { SegmentedControl, TextField } from '../components/controls';
 import { Room } from '../components/Room';
 import { useTheme } from '../theme';
-import { TempUnit, useWeather } from '../lib/store/weather';
+import { PrecipUnit, TempUnit, useWeather, WindUnit } from '../lib/store/weather';
 import {
+  formatPrecip,
   formatTemp,
+  formatWind,
   GeocodingHit,
   refreshGpsWeather,
   searchLocations,
@@ -48,6 +50,8 @@ export default function WeatherSettingsScreen() {
   };
 
   const snap = weather.snapshot;
+  const isImperial = weather.tempUnit === 'F' && weather.windUnit === 'mph' && weather.precipUnit === 'in';
+  const isMetric = weather.tempUnit === 'C' && weather.windUnit === 'kmh' && weather.precipUnit === 'mm';
 
   return (
     <Screen padBottom={48}>
@@ -58,12 +62,11 @@ export default function WeatherSettingsScreen() {
 
       <Text variant="display" style={{ marginTop: 4 }}>Local Weather</Text>
       <Text variant="body" color={c.sub} style={{ marginTop: 4 }}>
-        Powered by Open-Meteo (no API key required). Live conditions gently shape your Room window sky.
+        Live Open-Meteo weather (no API key required) reflected right outside your room window.
       </Text>
 
-      {/* Preview Room */}
       <View style={{ marginTop: t.spacing.lg }}>
-        <Room height={148} completion={0.5} />
+        <Room height={154} completion={0.5} />
       </View>
 
       {!!weather.error && (
@@ -79,7 +82,7 @@ export default function WeatherSettingsScreen() {
       {snap && (
         <Card variant="glass" style={{ marginTop: t.spacing.lg, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text variant="label" color={c.sub}>
                 {snap.location.source === 'gps' ? 'GPS location' : 'Manual location'}
               </Text>
@@ -93,15 +96,16 @@ export default function WeatherSettingsScreen() {
               <Text variant="display">{formatTemp(snap.tempC, weather.tempUnit)}</Text>
             </View>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8, borderTopWidth: 1, borderTopColor: c.border }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.border }}>
             <Text variant="caption" color={c.sub}>Feels {formatTemp(snap.feelsLikeC, weather.tempUnit)}</Text>
             <Text variant="caption" color={c.sub}>Humidity {snap.humidity}%</Text>
-            <Text variant="caption" color={c.sub}>Wind {Math.round(snap.windKph)} km/h</Text>
+            <Text variant="caption" color={c.sub}>Wind {formatWind(snap.windKph, weather.windUnit)}</Text>
+            <Text variant="caption" color={c.sub}>Rain {formatPrecip(snap.precipMm, weather.precipUnit)}</Text>
           </View>
           {snap.daily.length > 0 && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
               {snap.daily.slice(0, 5).map((d) => (
-                <View key={d.date} style={{ alignItems: 'center', gap: 3 }}>
+                <View key={d.date} style={{ alignItems: 'center', gap: 2 }}>
                   <Text variant="caption" color={c.sub}>
                     {new Date(`${d.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' })}
                   </Text>
@@ -110,6 +114,9 @@ export default function WeatherSettingsScreen() {
                     {formatTemp(d.maxC, weather.tempUnit)}
                   </Text>
                   <Text variant="caption" color={c.faint}>{formatTemp(d.minC, weather.tempUnit)}</Text>
+                  <Text variant="caption" color={c.blueText} style={{ fontSize: 9.5 }}>
+                    {formatPrecip(d.precipMm, weather.precipUnit)}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -117,17 +124,69 @@ export default function WeatherSettingsScreen() {
         </Card>
       )}
 
-      {/* Unit Toggle */}
-      <Card style={{ marginTop: t.spacing.lg, gap: 10 }}>
-        <Text variant="label" color={c.sub}>Temperature unit</Text>
-        <SegmentedControl<TempUnit>
-          options={[
-            { key: 'F', label: 'Fahrenheit (°F)' },
-            { key: 'C', label: 'Celsius (°C)' },
-          ]}
-          value={weather.tempUnit}
-          onChange={weather.setUnit}
-        />
+      {/* Granular Unit Choices */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Units</Text>
+      <Card style={{ marginTop: t.spacing.sm, gap: 14 }}>
+        <View>
+          <Text variant="label" color={c.sub}>Quick preset</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+            <Button
+              title="Imperial (°F, mph, in)"
+              kind={isImperial ? 'primary' : 'secondary'}
+              compact
+              style={{ flex: 1 }}
+              onPress={() => weather.applyUnitSystem('imperial')}
+            />
+            <Button
+              title="Metric (°C, km/h, mm)"
+              kind={isMetric ? 'primary' : 'secondary'}
+              compact
+              style={{ flex: 1 }}
+              onPress={() => weather.applyUnitSystem('metric')}
+            />
+          </View>
+        </View>
+
+        <View>
+          <Text variant="label" color={c.sub}>Temperature</Text>
+          <SegmentedControl<TempUnit>
+            options={[
+              { key: 'F', label: 'Fahrenheit (°F)' },
+              { key: 'C', label: 'Celsius (°C)' },
+            ]}
+            value={weather.tempUnit}
+            onChange={weather.setUnit}
+            style={{ marginTop: 6 }}
+          />
+        </View>
+
+        <View>
+          <Text variant="label" color={c.sub}>Wind speed</Text>
+          <SegmentedControl<WindUnit>
+            options={[
+              { key: 'mph', label: 'mph' },
+              { key: 'kmh', label: 'km/h' },
+              { key: 'ms', label: 'm/s' },
+              { key: 'kn', label: 'knots' },
+            ]}
+            value={weather.windUnit}
+            onChange={weather.setWindUnit}
+            style={{ marginTop: 6 }}
+          />
+        </View>
+
+        <View>
+          <Text variant="label" color={c.sub}>Rain & precipitation totals</Text>
+          <SegmentedControl<PrecipUnit>
+            options={[
+              { key: 'in', label: 'Imperial (inches)' },
+              { key: 'mm', label: 'Metric (mm)' },
+            ]}
+            value={weather.precipUnit}
+            onChange={weather.setPrecipUnit}
+            style={{ marginTop: 6 }}
+          />
+        </View>
       </Card>
 
       {/* GPS Mode */}
@@ -145,7 +204,7 @@ export default function WeatherSettingsScreen() {
               const res = await refreshGpsWeather();
               toast.show({ message: `Weather updated for ${res.location.name}.` });
             } catch {
-              // error is shown in alert banner above
+              // alert banner shows error
             }
           }}
         />
@@ -175,7 +234,7 @@ export default function WeatherSettingsScreen() {
                 setQuery('');
                 toast.show({ message: `Weather set to ${res.location.name}.` });
               } catch {
-                // error banner shows details
+                // alert banner shows details
               }
             }}
             style={{

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#7e9b77" />
-    <title>Privacy Policy — Tiny Day</title>
+    <title>Privacy Policy — Northern Day</title>
     <style>
-      :root { color-scheme: light dark; --bg: #faf6f0; --surface: #fff; --ink: #3a3532; --sub: #766e68; --sage: #5f7c59; --border: #e8d8c2; }
-      @media (prefers-color-scheme: dark) { :root { --bg: #26232a; --surface: #312d34; --ink: #f3ede6; --sub: #b8aea5; --sage: #a3bd9b; --border: #4a4440; } }
+      :root { color-scheme: light dark; --bg: #f5ecdc; --surface: #fcf7ee; --ink: #322a23; --sub: #695d52; --sage: #5c7a57; --border: #dfd0b6; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #1e1b20; --surface: #28242b; --ink: #f3ede6; --sub: #c2b7ac; --sage: #a8d1a4; --border: #433d3a; } }
       * { box-sizing: border-box; }
       body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
       main { width: min(760px, calc(100% - 32px)); margin: 48px auto; padding: clamp(24px, 5vw, 48px); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; }
@@ -25,40 +25,45 @@
   </head>
   <body>
     <main>
-      <p class="eyebrow">Tiny Day</p>
+      <p class="eyebrow">Northern Day</p>
       <h1>Privacy Policy</h1>
-      <p><strong>Effective date:</strong> July 19, 2026</p>
-      <p class="summary">Tiny Day is designed to work without an account or cloud service. Your planning data stays on your device and is not sent to us.</p>
+      <p><strong>Effective date:</strong> December 26, 2026</p>
+      <p class="summary">Northern Day is designed to work without an account or cloud service. Your planning data stays on your device and is not sent to us.</p>
 
       <h2>Information you enter</h2>
-      <p>Tiny Day may store the name you choose to provide, tasks, notes, subtasks, routines, priorities, schedules, completion history, mood check-ins, and app preferences. This information is stored locally on your device using the app's local storage.</p>
+      <p>Northern Day may store the name and avatar you choose, tasks, notes, subtasks, routines, priorities, schedules, focus sessions, habits, subjects, completion history, mood check-ins, and app preferences. This information is stored locally on your device using the app's local storage.</p>
 
       <h2>Data collection and sharing</h2>
-      <p>Tiny Day does not transmit personal information or app activity to the developer. The app has no account system, advertising, analytics, cloud sync, or third-party tracking SDK. We do not sell or share your information.</p>
-      <p>If you contact the developer by email or GitHub, that service processes the information you choose to send under its own privacy terms. Support messages are used only to respond to your request and maintain the app.</p>
+      <p>Northern Day does not transmit personal information or app activity to the developer. The app has no account system, advertising, analytics, or third-party tracking SDK. We do not sell or share your information.</p>
+      <p>Optional features only connect to external services when you explicitly configure or invoke them:</p>
+      <ul>
+        <li><strong>Local weather</strong> fetches forecasts from Open-Meteo using your GPS coordinates (only when requested) or a city you search manually.</li>
+        <li><strong>AI agent</strong> sends prompts you submit directly from your device to the provider you choose (OpenAI, Google Gemini, Anthropic Claude, xAI Grok, or Meta Muse) using your own API key. Keys are kept in memory or opt-in SecureStore and are excluded from backups.</li>
+        <li><strong>Calendar sync</strong> reads/exports device calendars, subscribed <code>.ics</code> / <code>webcal://</code> feeds, or Google Calendar only when you connect them.</li>
+      </ul>
 
       <h2>Notifications</h2>
-      <p>If you grant notification permission, Tiny Day schedules reminders locally on your device. Task names may appear in notifications unless you enable Privacy Mode, which uses generic reminder text. Notification permission is optional and can be changed in Tiny Day or Android settings.</p>
+      <p>If you grant notification permission, Northern Day schedules reminders locally on your device. Task names may appear in notifications unless you enable Privacy Mode, which uses generic reminder text. Notification permission is optional and can be changed in Northern Day or device settings.</p>
 
       <h2>Permissions</h2>
-      <p>Tiny Day requests notification permission only when you choose to enable reminders. If you choose Connect &amp; import, it requests calendar access and reads timed events for the next seven days. Imported event titles, times, and locations are copied only into Tiny Day's private on-device storage; they are not transmitted, and Tiny Day never writes to your calendar. You can deny or revoke this permission at any time. Tiny Day does not request access to your location, contacts, camera, microphone, photos, or files. Cloud synchronization is not implemented.</p>
+      <p>Northern Day requests permissions only when you use the corresponding feature: notifications for reminders, calendar access for device calendar sync, location for GPS weather (optional; manual city search works without it), and photo library access only when you tap Upload photo for your profile avatar. You can deny or revoke any permission at any time.</p>
 
       <h2>Storage, security, and retention</h2>
-      <p>App data remains in Tiny Day's private application storage for as long as the app data remains on your device. Android's operating-system protections and device backup settings may apply. Tiny Day does not add separate database encryption.</p>
+      <p>App data remains in Northern Day's private application storage for as long as the app data remains on your device. Operating-system protections and device backup settings may apply. Optional AI API keys saved across launches are stored using SecureStore.</p>
 
       <h2>Delete your data</h2>
-      <p>You can delete individual tasks and routines inside the app. To erase all Tiny Day data, use Android Settings → Apps → Tiny Day → Storage → Clear storage, or uninstall the app. Because there is no Tiny Day account or server copy, there is no separate account-deletion request.</p>
+      <p>You can delete individual tasks, routines, and AI keys inside the app. To erase all Northern Day data, use Settings → Apps → Northern Day → Storage → Clear storage (Android), or uninstall the app. Because there is no Northern Day account or server copy, there is no separate account-deletion request.</p>
 
       <h2>Children's privacy</h2>
-      <p>Tiny Day is a general productivity tool and is not directed to children under 13. The developer does not knowingly collect personal information from children.</p>
+      <p>Northern Day is a general productivity tool and is not directed to children under 13. The developer does not knowingly collect personal information from children.</p>
 
       <h2>Changes to this policy</h2>
       <p>Material changes will be published on this page and the effective date will be updated. Release notes may also summarize privacy-related changes.</p>
 
       <h2>Contact</h2>
-      <p>Questions about this policy can be sent to <a href="mailto:royalpinto007@gmail.com">royalpinto007@gmail.com</a> or raised in the <a href="https://github.com/royalpinto007/Tiny-Day">Tiny Day repository</a>.</p>
+      <p>Questions about this policy can be raised in the <a href="https://github.com/bparish0619-cyber/Northern-Day">Northern Day repository</a>.</p>
 
-      <footer><a href="https://github.com/royalpinto007/Tiny-Day">Tiny Day on GitHub</a></footer>
+      <footer><a href="https://github.com/bparish0619-cyber/Northern-Day">Northern Day on GitHub</a></footer>
     </main>
   </body>
 </html>

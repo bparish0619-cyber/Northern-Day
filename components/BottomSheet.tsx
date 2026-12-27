@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { GlassSurface } from './GlassSurface';
@@ -17,10 +17,11 @@ export function BottomSheet({ visible, onClose, children }: Props) {
   const y = useSharedValue(480);
 
   useEffect(() => {
-    y.value = visible
-      ? t.reduceMotion ? 0 : withSpring(0, t.motion.springGentle)
-      : t.reduceMotion ? 480 : withTiming(480, { duration: 180 });
-  }, [visible, t.reduceMotion, t.motion.springGentle, y]);
+    y.value = withTiming(visible ? 0 : 480, {
+      duration: t.reduceMotion ? 0 : visible ? 220 : 160,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [visible, t.reduceMotion, y]);
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
 

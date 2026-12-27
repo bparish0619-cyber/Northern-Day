@@ -1,4 +1,4 @@
-// Pure TypeScript offline stereo WAV synthesizer implementing StudyFlow's soundscapes.
+// Pure TypeScript offline stereo WAV synthesizer for Northern Day's ambient soundscapes.
 // Generates seamless crossfaded PCM loops directly on-device (no streaming, no downloads).
 
 export type SoundscapeId =

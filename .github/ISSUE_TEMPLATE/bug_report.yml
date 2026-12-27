@@ -1,16 +1,16 @@
 name: Bug report
-description: Report a reproducible problem in Tiny Day
+description: Report a reproducible problem in Northern Day
 title: "[Bug]: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Thanks for helping improve Tiny Day. Please remove personal task data from screenshots and logs.
+      value: Thanks for helping improve Northern Day. Please remove personal task data from screenshots and logs.
   - type: input
     id: version
     attributes:
-      label: Tiny Day version
-      placeholder: v1.0.0
+      label: Northern Day version
+      placeholder: v2.1.0
     validations:
       required: true
   - type: input

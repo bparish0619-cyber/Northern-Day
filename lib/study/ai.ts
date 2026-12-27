@@ -20,6 +20,9 @@ export interface AiProviderSpec {
   badgeColor: string;
   keyPlaceholder: string;
   docsHint: string;
+  keyUrl: string;
+  docsUrl: string;
+  keySteps: string[];
   defaultModel: string;
   models: AiModelOption[];
 }
@@ -30,9 +33,16 @@ export const AI_PROVIDERS: AiProviderSpec[] = [
     name: 'OpenAI',
     shortName: 'OpenAI',
     vendor: 'api.openai.com',
-    badgeColor: '#5E7F5B',
+    badgeColor: '#587855',
     keyPlaceholder: 'sk-proj-…',
-    docsHint: 'platform.openai.com',
+    docsHint: 'platform.openai.com/api-keys',
+    keyUrl: 'https://platform.openai.com/api-keys',
+    docsUrl: 'https://developers.openai.com/api/docs/models',
+    keySteps: [
+      'Open platform.openai.com/api-keys and sign in.',
+      'Tap “Create new secret key”, name it Northern Day, and copy it.',
+      'Ensure billing credit is added if required, then paste the key below.',
+    ],
     defaultModel: 'gpt-6.1-terra',
     models: [
       { id: 'gpt-6-luna', label: 'GPT-6 Luna · lightweight', tier: 'fast' },
@@ -46,9 +56,16 @@ export const AI_PROVIDERS: AiProviderSpec[] = [
     name: 'Google Gemini',
     shortName: 'Gemini',
     vendor: 'generativelanguage.googleapis.com',
-    badgeColor: '#4F6F92',
+    badgeColor: '#4A6B8E',
     keyPlaceholder: 'AIza…',
-    docsHint: 'aistudio.google.com',
+    docsHint: 'aistudio.google.com/apikey',
+    keyUrl: 'https://aistudio.google.com/apikey',
+    docsUrl: 'https://aistudio.google.com/docs/models',
+    keySteps: [
+      'Open Google AI Studio using the link below and sign in with Google.',
+      'Tap “Get API key” → “Create API key”.',
+      'Copy the generated key and paste it below (free tier available on supported models).',
+    ],
     defaultModel: 'gemini-3.5-flash-lite',
     models: [
       { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite · fast', tier: 'fast' },
@@ -65,7 +82,14 @@ export const AI_PROVIDERS: AiProviderSpec[] = [
     vendor: 'api.anthropic.com',
     badgeColor: '#B55B3A',
     keyPlaceholder: 'sk-ant-…',
-    docsHint: 'console.anthropic.com',
+    docsHint: 'console.anthropic.com/settings/keys',
+    keyUrl: 'https://console.anthropic.com/settings/keys',
+    docsUrl: 'https://platform.claude.com/docs/en/models/overview',
+    keySteps: [
+      'Open console.anthropic.com and sign in to your developer account.',
+      'Go to API Keys → “Create Key” and copy the sk-ant-… value.',
+      'Add API credits under Billing if needed, then paste the key below.',
+    ],
     defaultModel: 'claude-sonnet-5-6',
     models: [
       { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · fast', tier: 'fast' },
@@ -81,6 +105,13 @@ export const AI_PROVIDERS: AiProviderSpec[] = [
     badgeColor: '#6E7896',
     keyPlaceholder: 'xai-…',
     docsHint: 'console.x.ai',
+    keyUrl: 'https://console.x.ai',
+    docsUrl: 'https://docs.grok.com/developers/models',
+    keySteps: [
+      'Open console.x.ai and sign in with your X or xAI account.',
+      'Select “API Keys” → “Create API key” and copy the xai-… key.',
+      'Paste the key below and tap Save key.',
+    ],
     defaultModel: 'grok-4.7',
     models: [
       { id: 'grok-4.7', label: 'Grok 4.7 · reasoning & code', tier: 'flagship' },
@@ -93,7 +124,14 @@ export const AI_PROVIDERS: AiProviderSpec[] = [
     vendor: 'api.meta.ai',
     badgeColor: '#4D8382',
     keyPlaceholder: 'meta-…',
-    docsHint: 'dev.meta.ai',
+    docsHint: 'dev.meta.ai/docs/overview',
+    keyUrl: 'https://dev.meta.ai/docs/overview',
+    docsUrl: 'https://dev.meta.ai/docs/models',
+    keySteps: [
+      'Open Meta Model API at dev.meta.ai and sign in.',
+      'Generate a Bearer API key in your developer dashboard.',
+      'Paste the key below and select Muse Ember, Spark, or Wonder.',
+    ],
     defaultModel: 'muse-spark-1.3',
     models: [
       { id: 'muse-ember-1.1', label: 'Muse Ember 1.1 · fast', tier: 'fast' },

@@ -185,7 +185,7 @@ export const useTasks = create<TasksState>()(
       })),
     }),
     {
-      name: 'tinyday-data',
+      name: 'northernday-data',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => ({
         tasks: s.tasks,

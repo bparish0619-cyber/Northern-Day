@@ -1,4 +1,4 @@
-// Enhanced quick-capture date & time parser folded from StudyFlow.
+// Enhanced quick-capture date & time parser for Northern Day.
 import { addDaysISO, todayISO } from '../types';
 
 export interface QuickCaptureResult {

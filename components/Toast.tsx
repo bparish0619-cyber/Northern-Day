@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { Text } from './Text';
@@ -35,8 +35,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       {toast && (
         <Animated.View
-          entering={t.reduceMotion ? undefined : FadeInDown.springify().damping(18)}
-          exiting={t.reduceMotion ? undefined : FadeOutDown.duration(160)}
+          entering={t.reduceMotion ? undefined : FadeIn.duration(150)}
+          exiting={t.reduceMotion ? undefined : FadeOut.duration(140)}
           accessibilityLiveRegion="polite"
           style={{
             position: 'absolute',
@@ -59,7 +59,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             elevation: 8,
           }}
         >
-          <Icon name="check" size={16} color={t.dark ? t.colors.sageDeep : '#A8CFA4'} strokeWidth={2.5} />
+          <Icon name="check" size={16} color={t.dark ? '#3F6A3C' : '#A8CFA4'} strokeWidth={2.5} />
           <View style={{ flex: 1 }}>
             <Text variant="taskTitle" color={t.colors.toastText} numberOfLines={2}>
               {toast.message}
@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 setToast(null);
               }}
             >
-              <Text variant="bodyBold" color={t.colors.terra}>{toast.actionLabel}</Text>
+              <Text variant="bodyBold" color={t.dark ? '#A64D2C' : t.colors.peach}>{toast.actionLabel}</Text>
             </Pressable>
           )}
         </Animated.View>

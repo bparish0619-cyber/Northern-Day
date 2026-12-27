@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTheme } from '../theme';
 import { GlassSurface } from './GlassSurface';
 import { Icon, IconName } from './Icons';
@@ -11,12 +11,12 @@ const STEPS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'sun',
     title: 'Welcome to Northern Day',
-    body: 'A warm, offline-first planner blending Tiny Day’s calm timeline with StudyFlow’s smart scheduling, soundscapes, insights, and multi-provider AI.',
+    body: 'A calm, offline-first daily planner with gentle timelines, smart 7-day scheduling, ambient soundscapes, insights, and optional AI assistance.',
   },
   {
     icon: 'rain',
-    title: 'Your Living Weather Room',
-    body: 'The Room reflects your real clock, progress, and live local weather (GPS or manual city). Pair it with 8 offline soundscapes or your own music files.',
+    title: 'Your Mountain Cabin & Rooms',
+    body: 'Start in a cozy mountain cabin — or switch between Skyline Loft, Botanical Nook, and Quiet Study anytime. The window sky reacts to your clock and live local weather.',
   },
   {
     icon: 'bolt',
@@ -26,12 +26,12 @@ const STEPS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'calendar',
     title: '7-Day Planner & Calendar Sync',
-    body: 'Track subjects, exams, and habits. Sync iOS/Android calendars, iCloud/Google .ics feeds, or Google Calendar directly — and never lose locked blocks.',
+    body: 'Track subjects, exams, and habits. Sync iOS/Android device calendars, iCloud/Google .ics feeds, or Google Calendar directly without overwriting locked blocks.',
   },
   {
     icon: 'sparkles',
     title: 'Choose Your AI Agent',
-    body: 'Optionally connect OpenAI, Gemini, Claude, Grok, or Meta Muse with your own API key in Profile. Import custom personas or stay 100% offline.',
+    body: 'Optionally connect OpenAI, Gemini, Claude, Grok, or Meta Muse with step-by-step API key setup links in Profile. Import custom personas or stay 100% offline.',
   },
 ];
 
@@ -43,10 +43,10 @@ export function AppTourModal({ visible, onClose }: { visible: boolean; onClose: 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Animated.View
-        entering={FadeIn.duration(200)}
+        entering={t.reduceMotion ? undefined : FadeIn.duration(160)}
         style={{ flex: 1, backgroundColor: t.colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 24 }}
       >
-        <Animated.View entering={t.reduceMotion ? undefined : ZoomIn.springify().damping(18)} style={{ width: '100%', maxWidth: 400 }}>
+        <View style={{ width: '100%', maxWidth: 400 }}>
           <GlassSurface strong borderRadius={t.radius.xl} contentStyle={{ padding: t.spacing.xl, alignItems: 'center' }}>
             <View
               style={{
@@ -93,7 +93,7 @@ export function AppTourModal({ visible, onClose }: { visible: boolean; onClose: 
               )}
             </View>
           </GlassSurface>
-        </Animated.View>
+        </View>
       </Animated.View>
     </Modal>
   );

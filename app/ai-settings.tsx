@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
+import * as WebBrowser from 'expo-web-browser';
 import { File } from 'expo-file-system';
 import { Screen } from '../components/Screen';
 import { Text } from '../components/Text';
@@ -16,6 +17,14 @@ import { BUILTIN_PERSONAS, parsePersonaJson } from '../lib/study/persona';
 import { clearAllStoredAiKeys, loadAiKey, saveAiKey } from '../lib/secureKeys';
 import { AiProviderId } from '../lib/types';
 import { useToast } from '../components/Toast';
+
+async function openExternal(url: string) {
+  try {
+    await WebBrowser.openBrowserAsync(url);
+  } catch {
+    await Linking.openURL(url).catch(() => {});
+  }
+}
 
 export default function AiSettingsScreen() {
   const t = useTheme();
@@ -121,11 +130,57 @@ export default function AiSettingsScreen() {
         })}
       </View>
 
+      {/* Easy API Key Guide with Direct Hyperlinks */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>How to get your {spec.name} key</Text>
+      <Card variant="tonal" style={{ marginTop: t.spacing.sm, gap: 10 }}>
+        {spec.keySteps.map((step, i) => (
+          <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
+            <View
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                backgroundColor: c.sage,
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginTop: 1,
+              }}
+            >
+              <Text variant="caption" color={c.onSage} style={{ fontFamily: 'Karla_700Bold', fontSize: 11 }}>
+                {i + 1}
+              </Text>
+            </View>
+            <Text variant="body" color={c.ink} style={{ flex: 1 }}>{step}</Text>
+          </View>
+        ))}
+
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+          <Button
+            title={`Open ${spec.shortName} keys`}
+            icon="key"
+            compact
+            style={{ flex: 1 }}
+            onPress={() => openExternal(spec.keyUrl)}
+          />
+          <Button
+            title="Model docs"
+            kind="secondary"
+            compact
+            onPress={() => openExternal(spec.docsUrl)}
+          />
+        </View>
+        <Pressable onPress={() => openExternal(spec.keyUrl)}>
+          <Text variant="caption" color={c.blueText} style={{ textDecorationLine: 'underline' }}>
+            {spec.keyUrl}
+          </Text>
+        </Pressable>
+      </Card>
+
       {/* API Key Vault */}
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>{spec.name} API key</Text>
       <Card style={{ marginTop: t.spacing.sm, gap: 12 }}>
         <Text variant="caption" color={c.sub}>
-          Get a key from {spec.docsHint}. Keys are never included in backups or logs.
+          Keys are never included in backups, exports, or logs.
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TextField
@@ -184,15 +239,17 @@ export default function AiSettingsScreen() {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingVertical: 8,
-                paddingHorizontal: 10,
+                paddingVertical: 10,
+                paddingHorizontal: 12,
                 borderRadius: t.radius.sm,
                 backgroundColor: isCurrent ? c.primaryContainer : c.surfaceAlt,
               }}
             >
               <View style={{ flex: 1 }}>
                 <Text variant="taskTitle" color={isCurrent ? c.onPrimaryContainer : c.ink}>{m.label}</Text>
-                <Text variant="caption" color={c.sub}>{m.id}</Text>
+                <Text variant="caption" color={isCurrent ? c.onPrimaryContainer : c.sub} style={{ opacity: isCurrent ? 0.85 : 1 }}>
+                  {m.id}
+                </Text>
               </View>
               {isCurrent && <Icon name="check" size={16} color={c.onPrimaryContainer} strokeWidth={2.6} />}
             </Pressable>
@@ -221,7 +278,7 @@ export default function AiSettingsScreen() {
         </View>
       </Card>
 
-      {/* StudyFlow Personas */}
+      {/* Personas */}
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>Persona</Text>
       <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
         <Text variant="caption" color={c.sub}>

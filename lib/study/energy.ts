@@ -1,4 +1,4 @@
-// Deterministic, explainable energy-fit & gentle rescue recommendations adapted from StudyFlow.
+// Deterministic, explainable energy-fit & gentle rescue recommendations for Northern Day.
 import { Task, todayISO } from '../types';
 
 export type EnergyChoice = 'high' | 'medium' | 'low';

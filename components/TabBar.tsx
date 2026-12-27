@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useTheme, MIN_TOUCH } from '../theme';
 import { Text } from './Text';
 import { QuickAddSheet } from './QuickAddSheet';
@@ -20,23 +19,16 @@ const TAB_META: Record<string, { label: string }> = {
   profile: { label: 'Profile' },
 };
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [quickAdd, setQuickAdd] = useState(false);
-  const fabScale = useSharedValue(1);
 
   const routes = state.routes.filter((r: { name: string; key: string }) => TAB_META[r.name]);
   const left = routes.slice(0, 2);
   const right = routes.slice(2);
   const activeRoute = state.routes[state.index]?.name;
   const quickAddDate = activeRoute === 'plan' ? addDaysISO(todayISO(), 1) : todayISO();
-
-  const fabStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: fabScale.value }],
-  }));
 
   const renderTab = (route: (typeof routes)[number]) => {
     const index = state.routes.findIndex((r: { key: string }) => r.key === route.key);
@@ -99,35 +91,29 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           {right.map(renderTab)}
         </GlassSurface>
 
-        <AnimatedPressable
+        <Pressable
           accessibilityRole="button"
           accessibilityLabel="Quick add task"
-          onPressIn={() => {
-            if (!t.reduceMotion) fabScale.value = withSpring(0.92, t.motion.springBouncy);
-          }}
-          onPressOut={() => {
-            if (!t.reduceMotion) fabScale.value = withSpring(1, t.motion.springSnappy);
-          }}
           onPress={() => setQuickAdd(true)}
-          style={[
+          style={({ pressed }) => [
             styles.fab,
-            fabStyle,
             {
               bottom: Math.max(insets.bottom, 10) + 18,
               borderColor: t.colors.glassBorder,
               shadowColor: t.colors.glassShadow,
+              opacity: pressed ? 0.88 : 1,
             },
           ]}
         >
           <LinearGradient
-            colors={[t.colors.sageDeep, t.colors.sage]}
+            colors={t.dark ? ['#5C8A5A', t.colors.sage] : [t.colors.sageDeep, t.colors.sage]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.fabGrad}
           >
             <Icon name="plus" size={26} color={t.colors.onSage} strokeWidth={2.5} />
           </LinearGradient>
-        </AnimatedPressable>
+        </Pressable>
       </View>
       <QuickAddSheet visible={quickAdd} onClose={() => setQuickAdd(false)} defaultDate={quickAddDate} />
     </>
@@ -163,9 +149,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     overflow: 'hidden',
     shadowOpacity: 0.48,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 7,
   },
   fabGrad: {
     flex: 1,

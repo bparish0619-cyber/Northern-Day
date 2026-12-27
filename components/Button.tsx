@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme, MIN_TOUCH } from '../theme';
 import { Text } from './Text';
 import { Icon, IconName } from './Icons';
@@ -23,7 +23,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Button({ title, onPress, kind = 'primary', disabled, style, compact, icon, accessibilityHint }: Props) {
   const t = useTheme();
   const c = t.colors;
-  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
 
   const bg =
     disabled ? c.beige
@@ -41,7 +41,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, style, comp
     : c.ink;
 
   const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    opacity: opacity.value,
   }));
 
   return (
@@ -53,14 +53,12 @@ export function Button({ title, onPress, kind = 'primary', disabled, style, comp
       disabled={disabled}
       android_ripple={disabled ? undefined : { color: c.ripple, borderless: false }}
       onPressIn={() => {
-        if (!disabled && !t.reduceMotion) {
-          scale.value = withSpring(0.97, t.motion.springSnappy);
+        if (!disabled) {
+          opacity.value = withTiming(0.84, { duration: t.reduceMotion ? 0 : 90, easing: Easing.out(Easing.quad) });
         }
       }}
       onPressOut={() => {
-        if (!t.reduceMotion) {
-          scale.value = withSpring(1, t.motion.springGentle);
-        }
+        opacity.value = withTiming(1, { duration: t.reduceMotion ? 0 : 120, easing: Easing.out(Easing.quad) });
       }}
       onPress={() => {
         if (!disabled) onPress?.();
@@ -81,9 +79,9 @@ export function Button({ title, onPress, kind = 'primary', disabled, style, comp
           overflow: 'hidden',
           shadowColor: kind === 'primary' && !disabled ? c.shadow : 'transparent',
           shadowOpacity: kind === 'primary' && !disabled ? 0.45 : 0,
-          shadowRadius: 10,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: kind === 'primary' && !disabled ? 3 : 0,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: kind === 'primary' && !disabled ? 2 : 0,
         },
         style,
       ]}

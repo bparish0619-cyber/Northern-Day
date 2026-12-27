@@ -1,4 +1,4 @@
-// Versioned JSON workspace backup & validated restore folded from StudyFlow.
+// Versioned JSON workspace backup & validated restore for Northern Day.
 // API keys are intentionally NEVER included in backups.
 import { useSettings } from '../store/settings';
 import { useTasks } from '../store/tasks';

@@ -1,4 +1,4 @@
-# Contributing to Tiny Day
+# Contributing to Northern Day
 
 Thanks for helping make daily planning calmer and more accessible. Contributions
 can be code, documentation, design feedback, testing, translations, or clear bug
@@ -8,7 +8,7 @@ reports.
 
 - Search existing issues and pull requests to avoid duplicate work.
 - Open an issue before a large feature, data-model change, or visual redesign.
-- Keep proposals aligned with Tiny Day's offline-first, low-pressure approach.
+- Keep proposals aligned with Northern Day's offline-first, low-pressure approach.
 - Never add analytics, account requirements, cloud storage, guilt mechanics, or
   haptics without an explicit project decision.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -20,8 +20,8 @@ Small fixes and documentation improvements can go directly to a pull request.
 You need Node.js 20 or newer and npm.
 
 ```bash
-git clone https://github.com/royalpinto007/Tiny-Day.git
-cd Tiny-Day
+git clone https://github.com/bparish0619-cyber/Northern-Day.git
+cd Northern-Day
 npm install
 npx expo start
 ```

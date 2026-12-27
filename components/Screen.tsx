@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
@@ -11,9 +11,17 @@ interface Props {
   style?: ViewStyle;
   padBottom?: number;
   ambientOrbs?: boolean;
+  scrollRef?: React.RefObject<ScrollView | null>;
 }
 
-export function Screen({ children, scroll = true, style, padBottom = 112, ambientOrbs = true }: Props) {
+export function Screen({
+  children,
+  scroll = true,
+  style,
+  padBottom = 124,
+  ambientOrbs = true,
+  scrollRef,
+}: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const isTablet = useIsTablet();
@@ -49,19 +57,27 @@ export function Screen({ children, scroll = true, style, padBottom = 112, ambien
 
   if (!scroll) {
     return (
-      <View style={base}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={base}
+      >
         {backdrop}
         <View style={[{ flex: 1, paddingTop: insets.top, paddingHorizontal: t.spacing.lg }, width, style]}>
           {children}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <View style={base}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}
+      style={base}
+    >
       {backdrop}
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={[
           {
@@ -77,6 +93,6 @@ export function Screen({ children, scroll = true, style, padBottom = 112, ambien
       >
         {children}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

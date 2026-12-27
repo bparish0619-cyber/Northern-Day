@@ -4,11 +4,14 @@ import { useRouter } from 'expo-router';
 import { EncodingType, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { Screen } from '../../components/Screen';
 import { Text } from '../../components/Text';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { Icon, IconName } from '../../components/Icons';
+import { AVATAR_OPTIONS, UserAvatar } from '../../components/Avatar';
+import { normalizeRoomTheme, ROOM_THEME_OPTIONS } from '../../components/Room';
 import { SegmentedControl, TextField, Toggle } from '../../components/controls';
 import { AppTourModal } from '../../components/AppTourModal';
 import { useTheme } from '../../theme';
@@ -18,7 +21,7 @@ import { useStudy } from '../../lib/store/study';
 import { useWeather } from '../../lib/store/weather';
 import { getProviderSpec } from '../../lib/study/ai';
 import { buildWorkspaceBackup, validateAndApplyBackup } from '../../lib/study/backup';
-import { formatTemp } from '../../lib/weather';
+import { formatTemp, formatWind } from '../../lib/weather';
 import { minToLabel, todayISO } from '../../lib/types';
 import { useToast } from '../../components/Toast';
 
@@ -79,9 +82,11 @@ export default function ProfileScreen() {
   const clearStudyDemo = useStudy((x) => x.clearStudyDemoData);
   const weatherSnap = useWeather((x) => x.snapshot);
   const tempUnit = useWeather((x) => x.tempUnit);
+  const windUnit = useWeather((x) => x.windUnit);
   const [tourOpen, setTourOpen] = useState(false);
 
   const activeProvider = getProviderSpec(s.aiProvider);
+  const activeRoom = normalizeRoomTheme(s.roomTheme);
   const stats = useMemo(() => {
     const all = Object.values(snapshots);
     const totalSec = focusSessions.reduce((acc, fs) => acc + (fs.status === 'abandoned' ? 0 : fs.elapsedSeconds), 0);
@@ -91,6 +96,28 @@ export default function ProfileScreen() {
       focusH: Math.round((totalSec / 3600) * 10) / 10,
     };
   }, [snapshots, focusSessions]);
+
+  const pickAvatarImage = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        toast.show({ message: 'Photo library permission is needed to upload an avatar.' });
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.75,
+      });
+      if (!res.canceled && res.assets?.[0]?.uri) {
+        s.set({ avatarUri: res.assets[0].uri });
+        toast.show({ message: 'Avatar photo updated.' });
+      }
+    } catch {
+      toast.show({ message: 'Could not select image.' });
+    }
+  };
 
   const exportBackup = async () => {
     try {
@@ -122,21 +149,70 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <Text variant="display">{s.name ? s.name : 'You'}</Text>
-      <Text variant="body" color={c.sub} style={{ marginTop: 2 }}>
-        {stats.days === 0 && focusSessions.length === 0
-          ? 'Your Northern Day rhythm gathers here.'
-          : `${stats.days} days closed · ${stats.done} tasks done · ${stats.focusH}h logged focus`}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <UserAvatar avatarId={s.avatarId} avatarUri={s.avatarUri} size={64} />
+        <View style={{ flex: 1 }}>
+          <Text variant="display">{s.name ? s.name : 'You'}</Text>
+          <Text variant="body" color={c.sub} style={{ marginTop: 2 }}>
+            {stats.days === 0 && focusSessions.length === 0
+              ? 'Your Northern Day rhythm gathers here.'
+              : `${stats.days} days closed · ${stats.done} tasks done · ${stats.focusH}h logged focus`}
+          </Text>
+        </View>
+      </View>
 
-      <Card style={{ marginTop: t.spacing.lg }}>
-        <Text variant="label" color={c.sub}>Name</Text>
-        <TextField
-          value={s.name}
-          onChangeText={(v) => s.set({ name: v })}
-          placeholder="Your name"
-          style={{ marginTop: 8 }}
-        />
+      {/* Name & Avatar Picker / Image Upload */}
+      <Card style={{ marginTop: t.spacing.lg, gap: 14 }}>
+        <View>
+          <Text variant="label" color={c.sub}>Display name</Text>
+          <TextField
+            value={s.name}
+            onChangeText={(v) => s.set({ name: v })}
+            placeholder="Your name"
+            style={{ marginTop: 8 }}
+          />
+        </View>
+        <View>
+          <Text variant="label" color={c.sub}>Profile avatar</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
+            {AVATAR_OPTIONS.map((av) => {
+              const active = !s.avatarUri && s.avatarId === av.id;
+              return (
+                <Pressable
+                  key={av.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => s.set({ avatarId: av.id, avatarUri: null })}
+                  style={{ alignItems: 'center', width: 60, gap: 4 }}
+                >
+                  <View
+                    style={{
+                      padding: 2,
+                      borderRadius: 99,
+                      borderWidth: active ? 2 : 0,
+                      borderColor: c.sage,
+                    }}
+                  >
+                    <UserAvatar avatarId={av.id} size={46} />
+                  </View>
+                  <Text
+                    variant="caption"
+                    color={active ? c.sageDeep : c.sub}
+                    style={{ fontSize: 10, fontFamily: active ? 'Karla_700Bold' : 'Karla_400Regular' }}
+                  >
+                    {av.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <Button title="Upload photo" icon="upload" kind="secondary" compact style={{ flex: 1 }} onPress={pickAvatarImage} />
+            {s.avatarUri && (
+              <Button title="Use emblem" kind="tertiary" compact onPress={() => s.set({ avatarUri: null })} />
+            )}
+          </View>
+        </View>
       </Card>
 
       {/* Integrations Hub */}
@@ -155,10 +231,10 @@ export default function ProfileScreen() {
           title="Calendar Sync"
           subtitle={
             s.calendarConnected || s.googleConnected || s.icsSubscriptions.length > 0
-              ? `Active · iOS/Device, Google & ${s.icsSubscriptions.length} .ics feeds`
+              ? `Active · ${s.selectedCalendarIds.length || 'All'} device, Google & ${s.icsSubscriptions.length} feeds`
               : 'iOS, Android, Google Calendar & .ics feeds'
           }
-          color={c.blue}
+          color={c.blueText}
           onPress={() => router.push('/calendar-sync' as never)}
         />
         <View style={{ height: 1, backgroundColor: c.border }} />
@@ -167,8 +243,8 @@ export default function ProfileScreen() {
           title="Local Weather"
           subtitle={
             weatherSnap
-              ? `${weatherSnap.location.name} · ${formatTemp(weatherSnap.tempC, tempUnit)} ${weatherSnap.conditionLabel}`
-              : 'GPS or manual city (Open-Meteo)'
+              ? `${weatherSnap.location.name} · ${formatTemp(weatherSnap.tempC, tempUnit)}, ${formatWind(weatherSnap.windKph, windUnit)}`
+              : 'GPS or manual city · Imperial / Metric units'
           }
           color={c.amber}
           onPress={() => router.push('/weather-settings' as never)}
@@ -191,7 +267,7 @@ export default function ProfileScreen() {
         />
       </Card>
 
-      {/* Appearance */}
+      {/* Appearance & Room Theme */}
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>Appearance</Text>
       <Card style={{ marginTop: t.spacing.md, gap: t.spacing.lg }}>
         <View>
@@ -206,6 +282,30 @@ export default function ProfileScreen() {
             onChange={(v) => s.set({ appearance: v })}
             style={{ marginTop: 8 }}
           />
+        </View>
+        <View>
+          <Text variant="label" color={c.sub}>Room style</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {ROOM_THEME_OPTIONS.map((opt) => {
+              const selected = activeRoom === opt.id;
+              return (
+                <Pressable
+                  key={opt.id}
+                  onPress={() => s.set({ roomTheme: opt.id })}
+                  style={{
+                    paddingHorizontal: 13,
+                    paddingVertical: 8,
+                    borderRadius: t.radius.pill,
+                    backgroundColor: selected ? c.sage : c.surfaceAlt,
+                  }}
+                >
+                  <Text variant="caption" color={selected ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
         <SettingRow label="Reduce motion" note="Calmer transitions, static Room & ring.">
           <Toggle value={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} label="Reduce motion" />
@@ -287,7 +387,7 @@ export default function ProfileScreen() {
       </Card>
 
       <Text variant="caption" color={c.faint} center style={{ marginTop: t.spacing.xl }}>
-        Northern Day v2.0.0 · blending Tiny Day & StudyFlow · {todayISO()}
+        Northern Day v2.1.0 · {todayISO()}
       </Text>
 
       <AppTourModal visible={tourOpen} onClose={() => setTourOpen(false)} />

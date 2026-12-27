@@ -1,4 +1,4 @@
-// Persona JSON validation adapted from StudyFlow.
+// Persona JSON validation for Northern Day.
 import { AiPersona } from '../types';
 
 export const PERSONA_MAX_FILE_BYTES = 64 * 1024;

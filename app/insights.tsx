@@ -78,7 +78,7 @@ export default function InsightsScreen() {
           <Text variant="caption" color={c.faint}>best {rhythm.longestStreakDays}d</Text>
         </Card>
         <Card variant="glass" style={{ flex: 1, alignItems: 'center' }}>
-          <Text variant="display" color={c.blue}>{rhythm.studyDaysLast30}</Text>
+          <Text variant="display" color={c.blueText}>{rhythm.studyDaysLast30}</Text>
           <Text variant="caption" color={c.sub}>days / 30d</Text>
           <Text variant="caption" color={c.faint}>{sessions.length} logs</Text>
         </Card>

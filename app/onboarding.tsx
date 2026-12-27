@@ -66,7 +66,7 @@ export default function OnboardingScreen() {
   const [dinner, setDinner] = useState(settings.dinnerMin);
   const [style, setStyle] = useState<PlanningStyle>('flexible');
   const [level, setLevel] = useState<NotificationLevel>('important');
-  const [roomTheme, setRoomTheme] = useState<RoomTheme>('cozy');
+  const [roomTheme, setRoomTheme] = useState<RoomTheme>('cabin');
   const [calendarBusy, setCalendarBusy] = useState(false);
   const [calendarMessage, setCalendarMessage] = useState('');
 
@@ -262,12 +262,14 @@ export default function OnboardingScreen() {
             <Text variant="display">Pick your room</Text>
             <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>A tiny companion space that lives through your day.</Text>
             <View style={{ gap: t.spacing.md, marginTop: t.spacing.xl }}>
-              {(['cozy', 'plant', 'minimal'] as RoomTheme[]).map((rt) => (
+              {(['cabin', 'loft', 'greenhouse', 'library'] as const).map((rt) => (
                 <Pressable key={rt} accessibilityRole="radio" accessibilityState={{ selected: roomTheme === rt }} onPress={() => setRoomTheme(rt)}>
                   <View style={{ borderRadius: t.radius.lg, borderWidth: roomTheme === rt ? 2 : 0, borderColor: t.colors.sage, overflow: 'hidden' }}>
-                    <Room state={rt === 'plant' ? 'afternoon' : rt === 'minimal' ? 'night' : 'morning'} height={110} />
+                    <Room themeOverride={rt} state={rt === 'library' ? 'night' : rt === 'loft' ? 'sunset' : rt === 'greenhouse' ? 'afternoon' : 'morning'} height={106} />
                   </View>
-                  <Text variant="caption" color={t.colors.sub} style={{ marginTop: 4, textTransform: 'capitalize' }}>{rt}</Text>
+                  <Text variant="caption" color={t.colors.sub} style={{ marginTop: 4, textTransform: 'capitalize' }}>
+                    {rt === 'cabin' ? 'Mountain Cabin' : rt === 'loft' ? 'Skyline Loft' : rt === 'greenhouse' ? 'Botanical Nook' : 'Quiet Study'}
+                  </Text>
                 </Pressable>
               ))}
             </View>

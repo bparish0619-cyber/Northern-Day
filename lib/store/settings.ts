@@ -1,17 +1,19 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AiPersona, AiProviderId, IcsSubscription } from '../types';
+import { AiPersona, AiProviderId, AvatarId, IcsSubscription } from '../types';
 
 export type Appearance = 'system' | 'light' | 'dark';
 export type NotificationLevel = 'all' | 'important' | 'minimal' | 'none';
 export type PlanningStyle = 'structured' | 'flexible' | 'minimal';
-export type RoomTheme = 'cozy' | 'plant' | 'minimal';
+export type RoomTheme = 'cabin' | 'loft' | 'greenhouse' | 'library' | 'cozy' | 'plant' | 'minimal';
 
 export interface SettingsState {
   onboarded: boolean;
   tourSeen: boolean;
   name: string;
+  avatarId: AvatarId;
+  avatarUri: string | null;
   wakeMin: number;
   sleepMin: number;
   lunchMin: number;
@@ -36,7 +38,7 @@ export interface SettingsState {
   appearance: Appearance;
   reduceMotion: boolean;
   highContrast: boolean;
-  // StudyFlow focus & scheduler preferences
+  // Focus & scheduler preferences
   dailyGoalMin: number;
   preferredSessionMin: number;
   shortBreakMin: number;
@@ -55,6 +57,8 @@ export const useSettings = create<SettingsState>()(
       onboarded: false,
       tourSeen: false,
       name: '',
+      avatarId: 'cabin',
+      avatarUri: null,
       wakeMin: 7 * 60,
       sleepMin: 23 * 60,
       lunchMin: 12 * 60 + 30,
@@ -73,7 +77,7 @@ export const useSettings = create<SettingsState>()(
       googleClientId: '',
       googleAccountEmail: '',
       icsSubscriptions: [],
-      roomTheme: 'cozy',
+      roomTheme: 'cabin',
       appearance: 'system',
       reduceMotion: false,
       highContrast: false,
@@ -88,7 +92,7 @@ export const useSettings = create<SettingsState>()(
       set: (patch) => set(patch),
     }),
     {
-      name: 'tinyday-settings',
+      name: 'northernday-settings',
       storage: createJSONStorage(() => AsyncStorage),
     }
   )

@@ -37,6 +37,8 @@ export default function CalendarSyncScreen() {
   const s = useSettings();
 
   const [deviceCals, setDeviceCals] = useState<DeviceCalendarInfo[]>([]);
+  const [draftSelected, setDraftSelected] = useState<string[]>(s.selectedCalendarIds);
+  const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -58,6 +60,21 @@ export default function CalendarSyncScreen() {
     },
     GOOGLE_DISCOVERY
   );
+
+  // Auto-load device calendars if already connected so choices appear right away
+  useEffect(() => {
+    if (!s.calendarConnected) return;
+    listDeviceCalendars()
+      .then((list) => {
+        setDeviceCals(list);
+        setLoaded(true);
+        if (s.selectedCalendarIds.length > 0) {
+          setDraftSelected(s.selectedCalendarIds.filter((id) => list.some((cal) => cal.id === id)));
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (response?.type === 'success' && response.params.code && s.googleClientId) {
@@ -87,32 +104,50 @@ export default function CalendarSyncScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response]);
 
-  const loadDeviceCals = async () => {
-    const list = await listDeviceCalendars();
-    setDeviceCals(list);
-    return list;
-  };
-
-  const toggleCalendarId = (id: string) => {
-    const cur = s.selectedCalendarIds;
-    s.set({
-      selectedCalendarIds: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
-    });
-  };
-
-  const runDeviceSync = async () => {
+  const loadCalendars = async () => {
     setBusy(true);
     setStatusMsg('');
     try {
+      const list = await listDeviceCalendars();
+      setDeviceCals(list);
+      setLoaded(true);
+      if (list.length === 0) {
+        setStatusMsg('No calendars found or permission denied. Check system Settings → Permissions → Calendar.');
+      } else {
+        setStatusMsg(`Found ${list.length} calendars. Tap each calendar you want to include, then tap “Save selection & sync”.`);
+      }
+    } catch {
+      setStatusMsg('Could not read device calendars.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleDraftId = (id: string) => {
+    setDraftSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  };
+
+  const saveAndSyncDevice = async () => {
+    setBusy(true);
+    setStatusMsg('');
+    try {
+      s.set({ selectedCalendarIds: draftSelected });
       const res = await connectAndSyncCalendar({
-        selectedCalendarIds: s.selectedCalendarIds,
+        selectedCalendarIds: draftSelected,
         windowDays: s.syncWindowDays,
         exportTasks: s.twoWayExportEnabled,
       });
       if (res.status === 'synced') {
         s.set({ calendarConnected: true });
-        await loadDeviceCals();
-        setStatusMsg(`Device synced (${res.calendarsCount} calendars): ${res.imported} imported, ${res.exported} exported.`);
+        if (!loaded) {
+          const list = await listDeviceCalendars();
+          setDeviceCals(list);
+          setLoaded(true);
+        }
+        const label =
+          draftSelected.length === 0 ? `all ${res.calendarsCount}` : `${draftSelected.length} selected`;
+        setStatusMsg(`Saved ${label} calendar${res.calendarsCount === 1 ? '' : 's'} — ${res.imported} imported, ${res.exported} exported.`);
+        toast.show({ message: `Saved & synced (${res.imported} new events).` });
       } else if (res.status === 'denied') {
         setStatusMsg('Calendar permission was denied. Enable it in system Settings to sync.');
       } else {
@@ -160,6 +195,9 @@ export default function CalendarSyncScreen() {
     }
   };
 
+  const hasUnsavedChanges =
+    JSON.stringify([...draftSelected].sort()) !== JSON.stringify([...s.selectedCalendarIds].sort());
+
   return (
     <Screen padBottom={48}>
       <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 }}>
@@ -169,11 +207,11 @@ export default function CalendarSyncScreen() {
 
       <Text variant="display" style={{ marginTop: 4 }}>Calendar Sync</Text>
       <Text variant="body" color={c.sub} style={{ marginTop: 4 }}>
-        Sync iOS / iCloud EventKit, Android device calendars, Google Calendar API, or any .ics / webcal:// feed.
+        Choose exactly which calendars sync into Northern Day — works with iOS/iCloud, Android device accounts, .ics feeds, and Google Calendar.
       </Text>
 
       {!!statusMsg && (
-        <Card variant="tonal" style={{ marginTop: t.spacing.md }}>
+        <Card variant="tonal" style={{ marginTop: t.spacing.md, borderWidth: 1, borderColor: c.sage }}>
           <Text variant="bodyBold" color={c.sageDeep}>{statusMsg}</Text>
         </Card>
       )}
@@ -198,46 +236,105 @@ export default function CalendarSyncScreen() {
         </View>
       </Card>
 
-      {/* Device Calendar (iOS EventKit & Android Calendar Provider) */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>iOS & Device Calendar</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
-        <Text variant="caption" color={c.sub}>
-          On iOS, this connects directly to iCloud / Apple Calendar via EventKit. On Android, it syncs any Google or Exchange calendar already signed into your phone.
-        </Text>
+      {/* Guided 3-step Device Calendar Selector */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Device & iOS Calendars</Text>
+      <Card style={{ marginTop: t.spacing.sm, gap: 12 }}>
+        <View style={{ gap: 4 }}>
+          <Text variant="label" color={c.sageDeep}>How to choose & save calendars</Text>
+          <Text variant="caption" color={c.sub}>
+            1. Load the calendars signed into your phone.{'\n'}
+            2. Tap the checkboxes next to the calendars you want to include (leave all unchecked to include every calendar).{'\n'}
+            3. Tap “Save selection & sync” to keep your choice.
+          </Text>
+        </View>
+
         <Button
-          title={busy ? 'Syncing…' : s.calendarConnected ? 'Sync device calendars now' : 'Connect & sync device'}
-          icon="calendar"
+          title={busy ? 'Loading…' : loaded ? 'Refresh calendar list' : '1. Load device calendars'}
+          icon="refresh"
+          kind="secondary"
           disabled={busy}
-          onPress={runDeviceSync}
+          onPress={loadCalendars}
         />
+
         {deviceCals.length > 0 && (
-          <View style={{ gap: 6, marginTop: 6 }}>
-            <Text variant="label" color={c.sub}>Choose calendars (empty = all)</Text>
+          <View style={{ gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text variant="label" color={c.sub}>
+                2. Select calendars ({draftSelected.length === 0 ? 'All included' : `${draftSelected.length} selected`})
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Pressable onPress={() => setDraftSelected(deviceCals.map((cal) => cal.id))}>
+                  <Text variant="caption" color={c.sageDeep} style={{ fontFamily: 'Karla_700Bold' }}>Select all</Text>
+                </Pressable>
+                <Pressable onPress={() => setDraftSelected([])}>
+                  <Text variant="caption" color={c.sub} style={{ fontFamily: 'Karla_700Bold' }}>Reset (all)</Text>
+                </Pressable>
+              </View>
+            </View>
+
             {deviceCals.map((cal) => {
-              const on = s.selectedCalendarIds.includes(cal.id);
+              const checked = draftSelected.includes(cal.id);
               return (
                 <Pressable
                   key={cal.id}
-                  onPress={() => toggleCalendarId(cal.id)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked }}
+                  onPress={() => toggleDraftId(cal.id)}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    gap: 10,
-                    padding: 10,
+                    gap: 12,
+                    padding: 12,
                     borderRadius: t.radius.sm,
-                    backgroundColor: on ? c.primaryContainer : c.surfaceAlt,
+                    borderWidth: checked ? 1.6 : 1,
+                    borderColor: checked ? c.sage : c.border,
+                    backgroundColor: checked ? c.primaryContainer : c.surfaceAlt,
                   }}
                 >
+                  <View
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 7,
+                      borderWidth: checked ? 0 : 1.6,
+                      borderColor: c.borderStrong,
+                      backgroundColor: checked ? c.sage : 'transparent',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {checked && <Icon name="check" size={14} color={c.onSage} strokeWidth={2.8} />}
+                  </View>
                   <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: cal.color }} />
                   <View style={{ flex: 1 }}>
-                    <Text variant="taskTitle">{cal.title}</Text>
-                    <Text variant="caption" color={c.sub}>{cal.sourceName}</Text>
+                    <Text variant="taskTitle" color={checked ? c.onPrimaryContainer : c.ink}>{cal.title}</Text>
+                    <Text variant="caption" color={checked ? c.onPrimaryContainer : c.sub} style={{ opacity: checked ? 0.82 : 1 }}>
+                      {cal.sourceName}{cal.allowsModifications ? ' · writable' : ' · read-only'}
+                    </Text>
                   </View>
-                  {on && <Icon name="check" size={16} color={c.onPrimaryContainer} />}
                 </Pressable>
               );
             })}
           </View>
+        )}
+
+        <Button
+          title={
+            busy
+              ? 'Saving & syncing…'
+              : hasUnsavedChanges
+              ? '3. Save selection & sync *'
+              : '3. Save selection & sync'
+          }
+          icon="check"
+          disabled={busy}
+          onPress={saveAndSyncDevice}
+        />
+
+        {s.calendarConnected && (
+          <Text variant="caption" color={c.sub}>
+            Currently saved: {s.selectedCalendarIds.length === 0 ? 'All device calendars' : `${s.selectedCalendarIds.length} chosen calendar(s)`}.
+          </Text>
         )}
       </Card>
 
@@ -245,7 +342,7 @@ export default function CalendarSyncScreen() {
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>iCloud / Google .ics Feeds</Text>
       <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
         <Text variant="caption" color={c.sub}>
-          Paste a public iOS iCloud share link (webcal://) or Google Calendar secret iCal address (.ics) to sync cross-platform with zero OAuth setup.
+          Paste a public iOS iCloud share link (webcal://) or Google Calendar secret iCal address (.ics) to sync cross-platform without OAuth.
         </Text>
         <SegmentedControl<IcsSubscription['sourceLabel']>
           options={[

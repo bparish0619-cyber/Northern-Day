@@ -1,4 +1,4 @@
-// Pure timestamp-based focus timing and Flowtime helpers adapted from StudyFlow.
+// Pure timestamp-based focus timing and Flowtime helpers for Northern Day.
 import { ActiveFocusState, FocusMode } from '../types';
 
 export const FOCUS_DURATION_PRESETS = [25, 60] as const;

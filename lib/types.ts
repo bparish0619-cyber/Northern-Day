@@ -27,6 +27,16 @@ export type Mood = 'calm' | 'productive' | 'chaotic' | 'heavy';
 export type Flexibility = 'fixed' | 'flexible';
 export type CalendarSource = 'device' | 'google' | 'ics';
 
+export type AvatarId =
+  | 'cabin'
+  | 'peaks'
+  | 'pine'
+  | 'sun'
+  | 'moon'
+  | 'lantern'
+  | 'compass'
+  | 'leaf';
+
 export interface Subtask {
   id: string;
   name: string;
@@ -51,7 +61,7 @@ export interface Task {
   reminderMinBefore: number | null;
   notes?: string;
   subtasks: Subtask[];
-  /** optional StudyFlow subject link */
+  /** optional subject link */
   subjectId?: string | null;
   /** bookmark where you left off during a focus session */
   resumePoint?: string;
@@ -93,7 +103,7 @@ export interface DaySnapshot {
   isDemo?: boolean;
 }
 
-// --- StudyFlow folded domain types ---
+// --- Subjects, exams, focus sessions, habits, brain dump ---
 
 export interface Subject {
   id: string;
@@ -219,6 +229,11 @@ export type WeatherCondition =
   | 'snow'
   | 'storm';
 
+export type TempUnit = 'F' | 'C';
+export type WindUnit = 'mph' | 'kmh' | 'ms' | 'kn';
+export type PrecipUnit = 'in' | 'mm';
+export type UnitSystem = 'imperial' | 'metric';
+
 export interface SavedLocation {
   name: string;
   region?: string;
@@ -233,6 +248,7 @@ export interface WeatherHourPoint {
   tempC: number;
   condition: WeatherCondition;
   precipProb: number;
+  precipMm?: number;
 }
 
 export interface WeatherDayPoint {
@@ -241,6 +257,7 @@ export interface WeatherDayPoint {
   maxC: number;
   condition: WeatherCondition;
   precipProb: number;
+  precipMm?: number;
 }
 
 export interface WeatherSnapshot {
@@ -249,6 +266,8 @@ export interface WeatherSnapshot {
   feelsLikeC: number;
   humidity: number;
   windKph: number;
+  precipMm?: number;
+  rainMm?: number;
   weatherCode: number;
   condition: WeatherCondition;
   conditionLabel: string;

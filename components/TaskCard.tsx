@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTheme, MIN_TOUCH } from '../theme';
 import { Card } from './Card';
 import { Text } from './Text';
@@ -23,48 +23,33 @@ export function TaskCard({ task, onPress, onToggleComplete, compact, index = 0, 
   const c = t.colors;
   const done = task.status === 'completed';
   const subject = useStudy((s) => (task.subjectId ? s.subjects.find((sub) => sub.id === task.subjectId) : undefined));
-  const checkScale = useSharedValue(1);
-
-  const checkAnim = useAnimatedStyle(() => ({
-    transform: [{ scale: checkScale.value }],
-  }));
 
   return (
     <Animated.View
-      entering={t.reduceMotion ? undefined : FadeInDown.delay(Math.min(index * 45, 220)).springify().damping(20)}
+      entering={t.reduceMotion ? undefined : FadeIn.delay(Math.min(index * 28, 120)).duration(180)}
     >
       <Card style={{ padding: compact ? t.spacing.md : t.spacing.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
-          <Animated.View style={checkAnim}>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: done }}
-              accessibilityLabel={toggleAccessibilityLabel ?? (done ? `Mark ${task.name} as not done` : `Complete ${task.name}`)}
-              hitSlop={10}
-              onPress={() => {
-                if (!t.reduceMotion) {
-                  checkScale.value = withSequence(
-                    withSpring(0.82, t.motion.springSnappy),
-                    withSpring(1.12, t.motion.springBouncy),
-                    withSpring(1, t.motion.springGentle)
-                  );
-                }
-                onToggleComplete?.();
-              }}
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 9,
-                borderWidth: done ? 0 : 1.7,
-                borderColor: done ? c.sage : c.borderStrong,
-                backgroundColor: done ? c.sage : 'transparent',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {done && <Icon name="check" size={16} color={c.onSage} strokeWidth={2.8} />}
-            </Pressable>
-          </Animated.View>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: done }}
+            accessibilityLabel={toggleAccessibilityLabel ?? (done ? `Mark ${task.name} as not done` : `Complete ${task.name}`)}
+            hitSlop={10}
+            onPress={onToggleComplete}
+            style={({ pressed }) => ({
+              width: 28,
+              height: 28,
+              borderRadius: 9,
+              borderWidth: done ? 0 : 1.7,
+              borderColor: done ? c.sage : c.borderStrong,
+              backgroundColor: done ? c.sage : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.78 : 1,
+            })}
+          >
+            {done && <Icon name="check" size={16} color={c.onSage} strokeWidth={2.8} />}
+          </Pressable>
 
           <Pressable
             accessibilityRole="button"
@@ -93,7 +78,7 @@ export function TaskCard({ task, onPress, onToggleComplete, compact, index = 0, 
                 </View>
               )}
               {task.calendarSource && (
-                <Icon name="calendar" size={12} color={c.blue} />
+                <Icon name="calendar" size={12} color={c.blueText} />
               )}
               <Text variant="caption" color={c.sub}>
                 {durationLabel(task.durationMin)} · {task.flexibility === 'fixed' ? 'Fixed' : 'Flexible'}

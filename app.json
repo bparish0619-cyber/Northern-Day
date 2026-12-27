@@ -2,7 +2,7 @@
   "expo": {
     "name": "Northern Day",
     "slug": "northern-day",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "northernday",
@@ -13,7 +13,8 @@
       "infoPlist": {
         "NSCalendarsUsageDescription": "Allow Northern Day to read and optionally export scheduled tasks to your iOS and iCloud calendars.",
         "NSCalendarsFullAccessUsageDescription": "Allow Northern Day to sync events and scheduled focus blocks with your iOS and iCloud calendars.",
-        "NSLocationWhenInUseUsageDescription": "Allow Northern Day to check local weather so the Room sky and forecast match where you are."
+        "NSLocationWhenInUseUsageDescription": "Allow Northern Day to check local weather so your room sky and forecast match where you are.",
+        "NSPhotoLibraryUsageDescription": "Allow Northern Day to pick a photo from your library for your profile avatar."
       }
     },
     "android": {
@@ -24,7 +25,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.northernday.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
       "backgroundColor": "#F2E8D5",
@@ -42,6 +43,7 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      "expo-asset",
       [
         "expo-calendar",
         {
@@ -51,7 +53,13 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow Northern Day to show local weather and reflect it inside your Room window."
+          "locationWhenInUsePermission": "Allow Northern Day to show local weather and reflect it inside your room window."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Northern Day to choose a profile avatar photo from your gallery."
         }
       ],
       [
@@ -90,8 +98,7 @@
       "expo-secure-store",
       "expo-sharing",
       "expo-audio",
-      "expo-web-browser",
-      "expo-asset"
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

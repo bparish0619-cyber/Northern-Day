@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build a standalone Tiny Day APK that runs with no Metro dev server.
+# Build a standalone Northern Day APK that runs with no Metro dev server.
 #
 # Why this exists: on this stack a production bundle (__DEV__ false) leaves the
 # JS scheduler unpumped, so timers never fire and nothing paints — see the
@@ -13,16 +13,16 @@
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="${1:-$PROJECT_ROOT/TinyDay-standalone.apk}"
+OUT="${1:-$PROJECT_ROOT/NorthernDay-standalone.apk}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 : "${ANDROID_HOME:=$HOME/Android/Sdk}"
 export ANDROID_HOME
 BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-KEYSTORE="${TINYDAY_KEYSTORE:-$HOME/.android/debug.keystore}"
-KS_PASS="${TINYDAY_KEYSTORE_PASS:-android}"
-KEY_ALIAS="${TINYDAY_KEY_ALIAS:-androiddebugkey}"
+KEYSTORE="${NORTHERNDAY_KEYSTORE:-$HOME/.android/debug.keystore}"
+KS_PASS="${NORTHERNDAY_KEYSTORE_PASS:-android}"
+KEY_ALIAS="${NORTHERNDAY_KEY_ALIAS:-androiddebugkey}"
 
 cd "$PROJECT_ROOT"
 
