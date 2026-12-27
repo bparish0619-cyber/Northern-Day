@@ -1,22 +1,46 @@
 # Changelog
 
-All notable changes to Tiny Day are documented here. The format follows
+All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-26
+
+### Added
+- **Folded StudyFlow features** from [`Msrfr4/StudyFlow`](https://github.com/Msrfr4/StudyFlow):
+  - **Focus Room upgrades**: 25m / 60m / custom (1–480m) presets, open-ended **Flowtime** mode with gentle break suggestions, timestamp-based recovery checkpoints across restarts, auto-restart option, **Resume Points** ("where I left off"), and in-session distraction brain dump capture.
+  - **Energy Match & Rescue Step**: deterministic, explainable task recommendations for High / Medium / Low energy levels plus gentle tiny recovery steps that leave your schedule untouched.
+  - **Offline Ambience & My Music**: pure TypeScript stereo WAV synthesizer powering 8 offline soundscapes (*Rain on glass*, *Quiet ocean*, *Forest dusk*, *Soft keys*, *Gentle piano*, *Fireplace*, *Slow wind*, *Quiet night*), animated Liquid Glass mini-player bar with equalizer visualizer, volume controls, and local device audio playback via `expo-document-picker`.
+  - **Subjects, Exams & Topics**: color-coded subjects, upcoming exam countdowns, and preparation topic checklists.
+  - **7-Day Auto-Scheduler** in Plan → Study: deterministic proposal engine respecting locked/fixed blocks, breaks, and daily focus capacity caps, always requiring user approval before scheduling.
+  - **Habits & Quick Brain Dump Inbox**: daily habit pills on Today and quick-capture NL date/time parsing with AM/PM clarification.
+  - **Insights & Rhythm**: 7-day bar chart, 12-week SVG activity heatmap, subject balance bars, peak focus window & trend insights, exam countdowns, and **Planned Rest / Exception** markers.
+  - **Guided Spotlight Tour**: first-run walkthrough replayable anytime from Profile.
+  - **Versioned JSON Backup & Restore**: export and restore the complete local workspace (tasks, routines, subjects, exams, sessions, habits, brain dump, markers, preferences — excluding API keys).
+- **Multi-provider AI Agent settings & chat**:
+  - Choose between **OpenAI** (`gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`), **Google Gemini** (`gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-helium`, `gemini-4-neon`, `gemini-4-carbon`), **Anthropic Claude** (`claude-haiku-5-5`, `claude-sonnet-5-6`, `claude-opus-5-6`), **xAI Grok** (`grok-4.7`), or **Meta Muse** (`muse-ember-1.1`, `muse-spark-1.3`, `muse-spark-1.1`, `muse-wonder-1.0`), plus custom model IDs.
+  - Bring-your-own-key vault (memory-only by default, optional `expo-secure-store`), built-in calm personas, custom Persona JSON import, Translator mode, safe Markdown-lite rendering, and key redaction.
+- **iOS & Google Calendar Sync**:
+  - iOS EventKit & Android device calendar picker with selective sync, 7/14-day windows, and optional two-way task export.
+  - Cross-platform iCloud / Google `.ics` & `webcal://` feed subscriptions with zero OAuth setup.
+  - Direct Google Calendar REST API integration via PKCE OAuth 2.0 (`expo-auth-session`).
+- **Local Weather (GPS or Manual)**:
+  - Open-Meteo integration (no API key required) supporting foreground GPS lookup (`expo-location`) with reverse geocoding and manual city search.
+  - °F / °C toggle, current conditions, 5-day forecast, and honest error banners.
+  - Live weather conditions drive the Room window sky (clear, clouds, fog, rain, snow, storm, moon & stars).
+- **Android APK Release Workflow**:
+  - Added `.github/workflows/android-release.yml` to build signed ARM64 APKs via Expo Prebuild + Gradle and publish directly to GitHub Releases with SHA-256 checksums.
+
+### Changed
+- **Rebranded** app name, package ID (`com.northernday.app`, `versionCode` 4), URL scheme (`northernday`), splash colors, README, and UI copy to **Northern Day**.
+- **Warm Sepia Light Mode & Deep Velvet Dark Mode**: replaced bright white light-mode surfaces with warm parchment tones (`#F2E8D5`, `#EAE0CA`, `#E1D4B8`, `#F6EFE0`) and refined dark mode to velvet dusk slate (`#16141B`, `#211E29`, `#2A2634`).
+- **Material Design 3 & Liquid Glass UI**:
+  - Added `GlassSurface` (`expo-blur` + specular sheen gradient + hairline rim highlights) on the floating capsule TabBar, utility pills, BottomSheets, MiniAmbienceBar, and studio cards with high-contrast solid fallbacks.
+  - Upgraded `Button`, `TaskCard`, `Card`, `ProgressRing`, `Room`, `controls`, and `Toast` with M3 tonal hierarchy, 48dp touch targets, vector SVG icon system (`Icons.tsx`), animated checkbox bounce, breathing Room & Focus ring auras, and smooth spring transitions.
+- Updated `TaskCard` to display subject tags, lock badges, calendar source icons, and Focus resume points.
 
 ### Fixed
-
-- Updated the Expo 57 patch set and build dependencies for compatibility and security fixes.
-
-- Free time on Today and the timeline now opens up when you complete a task, and it no longer reports a free slot that runs past bedtime.
-
-### Documentation
-
-- Updated README, architecture, Play Store preparation, and security-support
-  documentation for the released v1.1.0 navigation, task flows, APK, and
-  supported version.
+- Preserved backward compatibility with existing `tinyday-data` and `tinyday-settings` AsyncStorage keys during upgrade.
 
 ## [1.1.0] - 2026-07-22
 
@@ -28,95 +52,22 @@ All notable changes to Tiny Day are documented here. The format follows
 - Simplified Today to the room overview and timeline, moved compact Now/Next actions into Room, placed progress/replan after the timeline, and reordered navigation to Today, Room, Plan, Profile.
 
 ### Added
-
-- Explicit calendar-date and time pickers in New Task, allowing tasks to be
-  scheduled on any day while retaining natural-language suggestions.
-- Reminder and flexibility controls remain directly visible in New Task for
-  quicker review and fewer taps.
+- Explicit calendar-date and time pickers in New Task, allowing tasks to be scheduled on any day while retaining natural-language suggestions.
+- Reminder and flexibility controls remain directly visible in New Task.
 - Custom reminder lead times in New Task.
-- Expandable Week days in Plan with full task controls, including restoring a
-  task accidentally marked complete.
-- Reversible demo tasks, routines, and day history from Profile for testing all
-  major flows without changing personal data.
-- Optional, read-only device calendar connection with permission handling,
-  seven-day event import, duplicate protection, manual resync, and disconnect.
-- Community documentation and GitHub contribution templates.
-- GitHub Actions validation for TypeScript and Expo project health on pushes
-  and pull requests.
-- Play Store listing copy, privacy disclosures, graphic assets, and production
-  release preparation.
+- Expandable Week days in Plan with full task controls.
+- Reversible demo tasks, routines, and day history from Profile.
+- Optional, read-only device calendar connection with duplicate protection.
+- GitHub Actions validation for TypeScript and Expo project health.
 
 ### Changed
-
-- Android release builds now exclude emulator-only x86 binaries and enable R8
-  code minification plus unused-resource shrinking to reduce APK size while
-  targeting the ARM64 architecture used by current test devices.
-- Today, Plan, and Room now explain their roles and how today’s completion
-  progress connects them.
-- Today’s task time picker lists only future 15-minute slots; elapsed times are
-  neither shown nor saved.
-- Font loading now references only the five faces actually used by the UI.
-
-### Fixed
-
-- Onboarding day-shape setup now provides a one-tap reset to default times.
-- Replaced the unclear static “open” Week cards with explicit View/Hide day
-  controls and useful empty-day guidance.
-- Replaced font-based Week arrows with consistently centered vector chevrons.
-- Bottom sheets now scroll when their content and keyboard cannot fit on a
-  short phone display.
-- New Task no longer permits selecting or saving dates earlier than today.
-- Focus mode now gives the Complete action a full-width row so its label does
-  not wrap on narrow Android screens or with larger text.
-- Quick Add now defaults to tomorrow when opened from the Plan tab instead of
-  incorrectly adding an unspecified task to today.
-- The Quick Add sheet now resizes and stays above the Android keyboard on
-  shorter phone displays.
+- Android release builds exclude emulator-only x86 binaries and enable R8 minification plus resource shrinking.
+- Font loading references only the five faces actually used by the UI.
 
 ## [1.0.0] - 2026-07-19
 
-### Added
+- Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated Room, local notifications, and tablet layout.
 
-- Offline-first Expo application with local Zustand and AsyncStorage data.
-- Guided onboarding for name, day shape, planning style, notifications,
-  calendar preference, and room theme.
-- Natural-language task capture, review, prioritization, duration estimates,
-  and gentle timeline generation.
-- Today dashboard with Now, Next, and Important views plus expanded timeline.
-- Focus timer with pause, extend, and completion controls.
-- “My day went wrong” repair flow that protects must-do and fixed tasks while
-  moving or shortening flexible work.
-- Evening reflection with mood, gentle statistics, and explicit leftover-task
-  choices instead of automatic carry-over.
-- Tomorrow, Week, Backlog, and Routine planning views.
-- Layered illustrated Room that responds to time of day, weather, and progress.
-- Local priority-based notifications, quiet hours, privacy-safe lock-screen
-  text, notification center, and settings.
-- Light, dark, reduced-motion, and high-contrast preferences.
-- Responsive tablet navigation and layouts.
-- Expo EAS preview APK workflow and experimental local standalone build script.
-- Complete 65-screen visual design reference under `docs/screens/`.
-
-### Changed
-
-- Replaced placeholder branding with the Tiny Day sage, amber, and paper mark
-  across the launcher icon, adaptive icon, splash, favicon, and app UI.
-- Removed the logo's background tile on the welcome screen and adjusted sizing
-  to prevent clipping.
-- Added setup progress, step count, and back navigation to onboarding.
-- Replaced font-glyph tab icons with consistent drawn icons.
-- Updated date formatting to match the product design.
-- Removed all haptic feedback to preserve the app's quiet interaction model.
-- Hardened font and splash startup behavior and deferred notification syncing
-  away from the first frame.
-
-### Fixed
-
-- Corrected the EAS dependency/lockfile state so cloud Android builds succeed.
-- Replaced the white Android launch screen with theme-aware branding.
-- Prevented font-loading errors from blocking the app indefinitely.
-- Verified the EAS APK on two physical Android devices over wireless debugging.
-
-[Unreleased]: https://github.com/royalpinto007/Tiny-Day/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/royalpinto007/Tiny-Day/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/royalpinto007/Tiny-Day/releases/tag/v1.0.0
+[2.0.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/bparish0619-cyber/Northern-Day/releases/tag/v1.0.0

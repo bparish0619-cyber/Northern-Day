@@ -1,66 +1,205 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { EncodingType, File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import * as DocumentPicker from 'expo-document-picker';
 import { Screen } from '../../components/Screen';
 import { Text } from '../../components/Text';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
+import { Icon, IconName } from '../../components/Icons';
 import { SegmentedControl, TextField, Toggle } from '../../components/controls';
+import { AppTourModal } from '../../components/AppTourModal';
 import { useTheme } from '../../theme';
 import { Appearance, PlanningStyle, useSettings } from '../../lib/store/settings';
 import { useTasks } from '../../lib/store/tasks';
+import { useStudy } from '../../lib/store/study';
+import { useWeather } from '../../lib/store/weather';
+import { getProviderSpec } from '../../lib/study/ai';
+import { buildWorkspaceBackup, validateAndApplyBackup } from '../../lib/study/backup';
+import { formatTemp } from '../../lib/weather';
 import { minToLabel, todayISO } from '../../lib/types';
-import { connectAndSyncCalendar } from '../../lib/calendar';
 import { useToast } from '../../components/Toast';
+
+function NavRow({
+  icon,
+  title,
+  subtitle,
+  color,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  subtitle: string;
+  color: string;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      android_ripple={{ color: t.colors.ripple }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}
+    >
+      <View
+        style={{
+          width: 38,
+          height: 38,
+          borderRadius: 12,
+          backgroundColor: t.colors.surfaceAlt,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon name={icon} size={18} color={color} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="cardTitle">{title}</Text>
+        <Text variant="caption" color={t.colors.sub}>{subtitle}</Text>
+      </View>
+      <Icon name="chevronRight" size={18} color={t.colors.faint} />
+    </Pressable>
+  );
+}
 
 export default function ProfileScreen() {
   const t = useTheme();
+  const c = t.colors;
   const router = useRouter();
   const s = useSettings();
   const toast = useToast();
   const snapshots = useTasks((x) => x.snapshots);
+  const focusSessions = useStudy((x) => x.focusSessions);
   const hasDemoData = useTasks((x) => x.tasks.some((task) => task.isDemo));
   const loadDemoData = useTasks((x) => x.loadDemoData);
   const clearDemoData = useTasks((x) => x.clearDemoData);
-  const [calendarBusy, setCalendarBusy] = useState(false);
-  const [calendarMessage, setCalendarMessage] = useState('');
+  const loadStudyDemo = useStudy((x) => x.loadStudyDemoData);
+  const clearStudyDemo = useStudy((x) => x.clearStudyDemoData);
+  const weatherSnap = useWeather((x) => x.snapshot);
+  const tempUnit = useWeather((x) => x.tempUnit);
+  const [tourOpen, setTourOpen] = useState(false);
+
+  const activeProvider = getProviderSpec(s.aiProvider);
   const stats = useMemo(() => {
     const all = Object.values(snapshots);
+    const totalSec = focusSessions.reduce((acc, fs) => acc + (fs.status === 'abandoned' ? 0 : fs.elapsedSeconds), 0);
     return {
       days: all.length,
       done: all.reduce((n, d) => n + d.completedCount, 0),
-      focusH: Math.round(all.reduce((n, d) => n + d.focusMinutes, 0) / 6) / 10,
+      focusH: Math.round((totalSec / 3600) * 10) / 10,
     };
-  }, [snapshots]);
+  }, [snapshots, focusSessions]);
+
+  const exportBackup = async () => {
+    try {
+      const json = JSON.stringify(buildWorkspaceBackup(), null, 2);
+      const file = new File(Paths.cache, `northern-day-backup-${todayISO()}.json`);
+      file.write(json, { encoding: EncodingType.UTF8 });
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export Northern Day Backup' });
+      } else {
+        toast.show({ message: `Saved backup to ${file.name}` });
+      }
+    } catch {
+      toast.show({ message: 'Could not export backup.' });
+    }
+  };
+
+  const importBackup = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true });
+      if (res.canceled || !res.assets?.[0]) return;
+      const file = new File(res.assets[0].uri);
+      const raw = await file.text();
+      const applied = validateAndApplyBackup(raw);
+      toast.show({ message: applied.ok ? applied.summary : applied.error });
+    } catch {
+      toast.show({ message: 'Failed to read backup file.' });
+    }
+  };
 
   return (
     <Screen>
       <Text variant="display">{s.name ? s.name : 'You'}</Text>
-      <Text variant="body" color={t.colors.sub} style={{ marginTop: 2 }}>
-        {stats.days === 0
-          ? 'Your tiny days will gather here.'
-          : `${stats.days} days closed · ${stats.done} things done · ${stats.focusH}h of focus`}
+      <Text variant="body" color={c.sub} style={{ marginTop: 2 }}>
+        {stats.days === 0 && focusSessions.length === 0
+          ? 'Your Northern Day rhythm gathers here.'
+          : `${stats.days} days closed · ${stats.done} tasks done · ${stats.focusH}h logged focus`}
       </Text>
 
       <Card style={{ marginTop: t.spacing.lg }}>
-        <Text variant="label" color={t.colors.sub}>Name</Text>
+        <Text variant="label" color={c.sub}>Name</Text>
         <TextField
           value={s.name}
           onChangeText={(v) => s.set({ name: v })}
           placeholder="Your name"
           style={{ marginTop: 8 }}
-          accessibilityLabel="Your name"
         />
       </Card>
 
+      {/* Integrations Hub */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Connected features</Text>
+      <Card variant="glass" style={{ marginTop: t.spacing.md, paddingVertical: 8 }}>
+        <NavRow
+          icon="sparkles"
+          title="AI Agent"
+          subtitle={`${activeProvider.name} · OpenAI, Gemini, Claude, Grok, Meta Muse`}
+          color={c.sageDeep}
+          onPress={() => router.push('/ai-settings' as never)}
+        />
+        <View style={{ height: 1, backgroundColor: c.border }} />
+        <NavRow
+          icon="calendar"
+          title="Calendar Sync"
+          subtitle={
+            s.calendarConnected || s.googleConnected || s.icsSubscriptions.length > 0
+              ? `Active · iOS/Device, Google & ${s.icsSubscriptions.length} .ics feeds`
+              : 'iOS, Android, Google Calendar & .ics feeds'
+          }
+          color={c.blue}
+          onPress={() => router.push('/calendar-sync' as never)}
+        />
+        <View style={{ height: 1, backgroundColor: c.border }} />
+        <NavRow
+          icon="sun"
+          title="Local Weather"
+          subtitle={
+            weatherSnap
+              ? `${weatherSnap.location.name} · ${formatTemp(weatherSnap.tempC, tempUnit)} ${weatherSnap.conditionLabel}`
+              : 'GPS or manual city (Open-Meteo)'
+          }
+          color={c.amber}
+          onPress={() => router.push('/weather-settings' as never)}
+        />
+        <View style={{ height: 1, backgroundColor: c.border }} />
+        <NavRow
+          icon="chart"
+          title="Insights & Rhythm"
+          subtitle="12-week heatmap, streaks & rest markers"
+          color={c.terra}
+          onPress={() => router.push('/insights' as never)}
+        />
+        <View style={{ height: 1, backgroundColor: c.border }} />
+        <NavRow
+          icon="book"
+          title="Subjects & Exams"
+          subtitle="Course colors, exam countdowns & topics"
+          color={c.sageDeep}
+          onPress={() => router.push('/subjects' as never)}
+        />
+      </Card>
+
+      {/* Appearance */}
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>Appearance</Text>
       <Card style={{ marginTop: t.spacing.md, gap: t.spacing.lg }}>
         <View>
-          <Text variant="label" color={t.colors.sub}>Theme</Text>
+          <Text variant="label" color={c.sub}>Theme (Sepia Light / Velvet Dark)</Text>
           <SegmentedControl<Appearance>
             options={[
               { key: 'system', label: 'System' },
-              { key: 'light', label: 'Light' },
+              { key: 'light', label: 'Sepia Light' },
               { key: 'dark', label: 'Dark' },
             ]}
             value={s.appearance}
@@ -68,26 +207,19 @@ export default function ProfileScreen() {
             style={{ marginTop: 8 }}
           />
         </View>
-        <SettingRow label="Reduce motion" note="Calmer transitions, no room animation.">
+        <SettingRow label="Reduce motion" note="Calmer transitions, static Room & ring.">
           <Toggle value={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} label="Reduce motion" />
         </SettingRow>
-        <SettingRow label="High contrast" note="Stronger borders and text.">
+        <SettingRow label="High contrast" note="Solid surfaces and stronger outlines.">
           <Toggle value={s.highContrast} onChange={(v) => s.set({ highContrast: v })} label="High contrast" />
         </SettingRow>
       </Card>
 
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Notifications</Text>
-      <Card style={{ marginTop: t.spacing.md }}>
-        <Text variant="body" color={t.colors.sub}>
-          ▲ Must = remind + one follow-up · ● Should = one reminder · ○ Optional = silent.
-        </Text>
-        <Button title="Notification settings" kind="secondary" compact onPress={() => router.push('/notification-settings')} style={{ marginTop: t.spacing.md }} />
-      </Card>
-
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Planning</Text>
+      {/* Planning & Focus */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Planning & Focus</Text>
       <Card style={{ marginTop: t.spacing.md, gap: t.spacing.lg }}>
         <View>
-          <Text variant="label" color={t.colors.sub}>Planning style</Text>
+          <Text variant="label" color={c.sub}>Planning style</Text>
           <SegmentedControl<PlanningStyle>
             options={[
               { key: 'structured', label: 'Structured' },
@@ -100,71 +232,34 @@ export default function ProfileScreen() {
           />
         </View>
         <SettingRow label="Day window" note={`${minToLabel(s.wakeMin)} – ${minToLabel(s.sleepMin)}`}>
-          <View />
+          <Text variant="caption" color={c.sub}>Cap: {s.dailyGoalMin}m/d</Text>
         </SettingRow>
-        <View>
-          <Text variant="taskTitle">Calendar</Text>
-          <Text variant="caption" color={t.colors.sub} style={{ marginTop: 2 }}>
-            {s.calendarConnected ? 'Connected · read-only · next 7 days' : 'Not connected'}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-            <Button
-              title={calendarBusy ? 'Syncing…' : s.calendarConnected ? 'Sync now' : 'Connect & import'}
-              kind="secondary"
-              compact
-              disabled={calendarBusy}
-              onPress={async () => {
-                setCalendarBusy(true);
-                setCalendarMessage('');
-                try {
-                  const result = await connectAndSyncCalendar();
-                  if (result.status === 'synced') {
-                    s.set({ calendarConnected: true });
-                    setCalendarMessage(result.imported > 0
-                      ? `${result.imported} new ${result.imported === 1 ? 'event' : 'events'} imported.`
-                      : 'Calendar is up to date.');
-                  } else {
-                    s.set({ calendarConnected: false });
-                    setCalendarMessage(result.status === 'denied'
-                      ? 'Calendar access was not allowed. Check Android Settings if needed.'
-                      : 'No device calendars were found.');
-                  }
-                } catch {
-                  s.set({ calendarConnected: false });
-                  setCalendarMessage('Could not read the calendar. Please try again.');
-                } finally {
-                  setCalendarBusy(false);
-                }
-              }}
-            />
-            {s.calendarConnected && (
-              <Button title="Disconnect" kind="tertiary" compact onPress={() => {
-                s.set({ calendarConnected: false });
-                setCalendarMessage('Disconnected. Previously imported appointments remain in your plan.');
-              }} />
-            )}
-          </View>
-          {!!calendarMessage && <Text variant="caption" color={t.colors.sub} style={{ marginTop: 8 }}>{calendarMessage}</Text>}
-        </View>
+        <SettingRow label="Auto-restart focus" note="Automatically begin the next timed block after completion.">
+          <Toggle value={s.autoRestartFocus} onChange={(v) => s.set({ autoRestartFocus: v })} label="Auto restart focus" />
+        </SettingRow>
+        <Button title="Notification settings" kind="secondary" compact onPress={() => router.push('/notification-settings')} />
       </Card>
 
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Privacy</Text>
-      <Card style={{ marginTop: t.spacing.md, gap: t.spacing.lg }}>
-        <Text variant="body" color={t.colors.sub}>
-          Everything lives on your phone. No account, no cloud, no analytics. Tiny Day works fully offline — that’s the whole point.
+      {/* Backup & Restore */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Data & Privacy</Text>
+      <Card style={{ marginTop: t.spacing.md, gap: t.spacing.md }}>
+        <Text variant="body" color={c.sub}>
+          All tasks, routines, subjects, focus history, and insights stay locally on your device. Backups exclude API keys.
         </Text>
-        <SettingRow label="Private lock screen" note="Reminders say “Important reminder due now” instead of the task name.">
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button title="Export JSON" icon="upload" kind="secondary" compact style={{ flex: 1 }} onPress={exportBackup} />
+          <Button title="Restore JSON" icon="download" kind="secondary" compact style={{ flex: 1 }} onPress={importBackup} />
+        </View>
+        <SettingRow label="Private lock screen" note="Hide task names on reminder notifications.">
           <Toggle value={s.privacyMode} onChange={(v) => s.set({ privacyMode: v })} label="Private lock screen" />
         </SettingRow>
       </Card>
 
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Testing</Text>
-      <Card style={{ marginTop: t.spacing.md }}>
-        <Text variant="body" color={t.colors.sub}>
-          Load sample tasks, routines, and recent days to exercise Today, Plan,
-          Focus, Room, Backlog, and task recovery. Your own data is left untouched.
-        </Text>
-        <View style={{ flexDirection: 'row', gap: t.spacing.md, marginTop: t.spacing.md }}>
+      {/* Tour & Testing */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Explore & Testing</Text>
+      <Card style={{ marginTop: t.spacing.md, gap: t.spacing.md }}>
+        <Button title="Replay guided tour" icon="tour" kind="secondary" compact onPress={() => setTourOpen(true)} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button
             title={hasDemoData ? 'Reset demo data' : 'Load demo data'}
             kind="secondary"
@@ -172,7 +267,8 @@ export default function ProfileScreen() {
             style={{ flex: 1 }}
             onPress={() => {
               loadDemoData();
-              toast.show({ message: hasDemoData ? 'Demo data reset.' : 'Demo data loaded.' });
+              loadStudyDemo();
+              toast.show({ message: hasDemoData ? 'Demo data reset.' : 'Sample tasks, subjects & sessions loaded.' });
             }}
           />
           {hasDemoData && (
@@ -180,19 +276,21 @@ export default function ProfileScreen() {
               title="Remove demo"
               kind="tertiary"
               compact
-              style={{ flex: 1 }}
               onPress={() => {
                 clearDemoData();
-                toast.show({ message: 'Demo data removed. Your data is safe.' });
+                clearStudyDemo();
+                toast.show({ message: 'Demo data removed safely.' });
               }}
             />
           )}
         </View>
       </Card>
 
-      <Text variant="caption" color={t.colors.faint} center style={{ marginTop: t.spacing.xl }}>
-        Tiny Day · your day, made manageable · {todayISO()}
+      <Text variant="caption" color={c.faint} center style={{ marginTop: t.spacing.xl }}>
+        Northern Day v2.0.0 · blending Tiny Day & StudyFlow · {todayISO()}
       </Text>
+
+      <AppTourModal visible={tourOpen} onClose={() => setTourOpen(false)} />
     </Screen>
   );
 }

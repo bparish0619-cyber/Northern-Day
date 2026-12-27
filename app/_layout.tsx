@@ -11,6 +11,9 @@ import { ThemeProvider, useTheme } from '../theme';
 import { ToastProvider } from '../components/Toast';
 import { useSettings } from '../lib/store/settings';
 import { useTasks } from '../lib/store/tasks';
+import { useStudy } from '../lib/store/study';
+import { recoverFocusState } from '../lib/study/focus';
+import { refreshSavedWeatherIfStale } from '../lib/weather';
 import { todayISO } from '../lib/types';
 import { syncTodayReminders } from '../lib/notifications';
 
@@ -27,19 +30,29 @@ function AppStack() {
 
   useEffect(() => {
     seedRoutines(todayISO());
+    // Recover any interrupted focus session cleanly on startup
+    const cur = useStudy.getState().activeFocus;
+    if (cur && cur.running) {
+      const recovered = recoverFocusState(cur, Date.now());
+      useStudy.getState().setActiveFocus(recovered);
+    }
+    // Gently refresh stale weather cache off the critical frame
+    const weatherTimer = setTimeout(() => {
+      refreshSavedWeatherIfStale().catch(() => {});
+    }, 600);
+    return () => clearTimeout(weatherTimer);
   }, [seedRoutines]);
 
-  // Reminder sync touches the notification service; keep it off the first frame.
   useEffect(() => {
     const id = setTimeout(() => {
       syncTodayReminders(tasks, {
-        notificationLevel, quietStartMin, quietEndMin, privacyMode, notificationsGranted,
+        notificationLevel,
+        quietStartMin,
+        quietEndMin,
+        privacyMode,
+        notificationsGranted,
       }).then(async ({ failed }) => {
         if (failed === 0 || !notificationsGranted) return;
-        // Scheduling failed while we believed permission was granted — the
-        // most common cause is the user revoking it in OS settings after the
-        // fact. Re-check and correct the stale flag so the notifications
-        // settings screen reflects reality instead of a silent no-op.
         try {
           const { granted } = await Notifications.getPermissionsAsync();
           if (!granted) setSettings({ notificationsGranted: false });
@@ -58,6 +71,7 @@ function AppStack() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: t.colors.bg },
+          animation: t.reduceMotion ? 'none' : 'fade_from_bottom',
         }}
       />
     </ToastProvider>
@@ -66,7 +80,7 @@ function AppStack() {
 
 export default function RootLayout() {
   const scheme = useColorScheme();
-  const rootBg = scheme === 'dark' ? '#26232A' : '#FAF6F0';
+  const rootBg = scheme === 'dark' ? '#16141B' : '#F2E8D5';
   const [fontsLoaded, fontError] = useFonts({
     Quicksand_600SemiBold: require('@expo-google-fonts/quicksand/600SemiBold/Quicksand_600SemiBold.ttf'),
     Quicksand_700Bold: require('@expo-google-fonts/quicksand/700Bold/Quicksand_700Bold.ttf'),
@@ -80,15 +94,9 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
-  // Text is measured with the font that will actually draw it, so hold the
-  // first frame until the faces resolve (~200ms) rather than letting a
-  // fallback-metrics layout clip labels when Quicksand/Karla swap in. A font
-  // error still lets the app through, on system fallbacks.
   if (!ready) return null;
 
   return (
-    // Paint the root in the theme colour so no white frame shows between the
-    // splash screen tearing down and the first rendered screen.
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: rootBg }}>
       <SafeAreaProvider>
         <ThemeProvider>

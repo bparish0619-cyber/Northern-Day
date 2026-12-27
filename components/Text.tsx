@@ -2,7 +2,7 @@ import React from 'react';
 import { Text as RNText, TextProps, TextStyle } from 'react-native';
 import { useTheme } from '../theme';
 
-type Variant = 'display' | 'title' | 'cardTitle' | 'taskTitle' | 'body' | 'bodyBold' | 'label' | 'caption';
+type Variant = 'display' | 'headline' | 'title' | 'cardTitle' | 'taskTitle' | 'body' | 'bodyBold' | 'label' | 'caption';
 
 interface Props extends TextProps {
   variant?: Variant;

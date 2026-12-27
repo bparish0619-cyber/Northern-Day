@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '../../components/Screen';
@@ -6,14 +6,24 @@ import { Text } from '../../components/Text';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { Room } from '../../components/Room';
+import { GlassSurface } from '../../components/GlassSurface';
+import { Icon, weatherIconName } from '../../components/Icons';
+import { TextField } from '../../components/controls';
+import { AppTourModal } from '../../components/AppTourModal';
 import { useIsTablet, useTheme } from '../../theme';
 import { useSettings } from '../../lib/store/settings';
 import { tasksForDate, useTasks } from '../../lib/store/tasks';
+import { useStudy } from '../../lib/store/study';
+import { useWeather } from '../../lib/store/weather';
+import { formatTemp } from '../../lib/weather';
+import { EnergyChoice, recommendEnergyTasks, recommendRescueAction } from '../../lib/study/energy';
+import { parseQuickCapture } from '../../lib/study/quickCapture';
 import { minToLabel, todayISO } from '../../lib/types';
 import { longDateLabel } from '../../lib/format';
 import { BrandMark } from '../../components/BrandMark';
 import { TaskCard } from '../../components/TaskCard';
 import { freeSlots } from '../../lib/schedule';
+import { useToast } from '../../components/Toast';
 
 function greeting(name: string): string {
   const h = new Date().getHours();
@@ -21,77 +31,253 @@ function greeting(name: string): string {
   return name ? `${part}, ${name}` : part;
 }
 
-
-
 export default function TodayScreen() {
   const t = useTheme();
+  const c = t.colors;
   const isTablet = useIsTablet();
   const router = useRouter();
+  const toast = useToast();
   const name = useSettings((s) => s.name);
   const wakeMin = useSettings((s) => s.wakeMin);
   const sleepMin = useSettings((s) => s.sleepMin);
-  const tasks = useTasks((s) => s.tasks);
-  const setStatus = useTasks((s) => s.setStatus);
+  const tourSeen = useSettings((s) => s.tourSeen);
+  const setSettings = useSettings((s) => s.set);
 
-  const today = useMemo(() => tasksForDate(tasks, todayISO()), [tasks]);
+  const tasks = useTasks((s) => s.tasks);
+  const addTask = useTasks((s) => s.addTask);
+  const setStatus = useTasks((s) => s.setStatus);
+  const setFocusTask = useTasks((s) => s.setFocusTask);
+
+  const habits = useStudy((s) => s.habits);
+  const habitLogs = useStudy((s) => s.habitLogs);
+  const toggleHabit = useStudy((s) => s.toggleHabitForDate);
+  const brainDump = useStudy((s) => s.brainDump);
+  const addBrainDump = useStudy((s) => s.addBrainDump);
+  const updateBrainDumpState = useStudy((s) => s.updateBrainDumpState);
+
+  const weatherSnap = useWeather((s) => s.snapshot);
+  const tempUnit = useWeather((s) => s.tempUnit);
+
+  const [energy, setEnergy] = useState<EnergyChoice>('medium');
+  const [dumpInput, setDumpInput] = useState('');
+
+  const todayKey = todayISO();
+  const today = useMemo(() => tasksForDate(tasks, todayKey), [tasks, todayKey]);
   const done = today.filter((x) => x.status === 'completed');
   const free = useMemo(() => freeSlots(today, wakeMin, sleepMin, 45), [sleepMin, today, wakeMin]);
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-
   const completion = today.length ? done.length / today.length : 0;
+
+  const energyRecs = useMemo(() => recommendEnergyTasks(tasks, energy, new Date(), 2), [tasks, energy]);
+  const rescue = useMemo(() => recommendRescueAction(tasks, energy, new Date(), sleepMin), [tasks, energy, sleepMin]);
+  const openDump = useMemo(() => brainDump.filter((b) => b.state === 'open').slice(0, 3), [brainDump]);
+  const todayHabitIds = habitLogs[todayKey] ?? [];
+
+  const captureThought = () => {
+    const clean = dumpInput.trim();
+    if (!clean) return;
+    addBrainDump(clean);
+    setDumpInput('');
+    toast.show({ message: 'Captured to inbox.' });
+  };
+
+  const convertDump = (id: string, content: string) => {
+    const parsed = parseQuickCapture(content);
+    const created = addTask({
+      name: parsed.title || content,
+      date: parsed.date ?? todayKey,
+      startMin: parsed.startMin,
+      durationMin: 30,
+      priority: 'should',
+      category: 'personal',
+    });
+    updateBrainDumpState(id, 'converted', created.id);
+    toast.show({ message: `Added “${created.name}” to your plan.` });
+  };
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* Header */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Text variant="display">{greeting(name)}</Text>
-          <Text variant="body" color={t.colors.sub} style={{ marginTop: 2 }}>{longDateLabel()}</Text>
-          <Text variant="caption" color={t.colors.sub} style={{ marginTop: 4 }}>
-            Do today’s tasks here. Use Plan to arrange upcoming days.
-          </Text>
+          <Text variant="body" color={c.sub} style={{ marginTop: 2 }}>{longDateLabel()}</Text>
         </View>
-        <BrandMark size={52} />
+        <BrandMark size={48} />
       </View>
 
+      {/* Quick Liquid Glass utility strip: Weather, AI Chat, Insights */}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: t.spacing.md, flexWrap: 'wrap' }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/weather-settings' as never)}>
+          <GlassSurface
+            borderRadius={t.radius.pill}
+            intensity={28}
+            contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
+          >
+            <Icon
+              name={weatherSnap ? weatherIconName(weatherSnap.condition, weatherSnap.isDay) : 'location'}
+              size={15}
+              color={weatherSnap ? c.amber : c.sub}
+            />
+            <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: c.ink }}>
+              {weatherSnap
+                ? `${formatTemp(weatherSnap.tempC, tempUnit)} ${weatherSnap.location.name}`
+                : 'Set weather'}
+            </Text>
+          </GlassSurface>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/study-ai' as never)}>
+          <GlassSurface
+            borderRadius={t.radius.pill}
+            intensity={28}
+            contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
+          >
+            <Icon name="sparkles" size={15} color={c.sageDeep} />
+            <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: c.ink }}>Ask AI</Text>
+          </GlassSurface>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/insights' as never)}>
+          <GlassSurface
+            borderRadius={t.radius.pill}
+            intensity={28}
+            contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 }}
+          >
+            <Icon name="chart" size={15} color={c.blue} />
+            <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: c.ink }}>Insights</Text>
+          </GlassSurface>
+        </Pressable>
+      </View>
+
+      {/* Hero Room */}
       <View style={{ marginTop: t.spacing.lg }}>
-        <Room completion={completion} height={isTablet ? 240 : 170} />
+        <Room completion={completion} height={isTablet ? 240 : 178} />
       </View>
 
+      {/* StudyFlow Energy Match & Rescue */}
+      <Card variant="glass" style={{ marginTop: t.spacing.lg }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon name="bolt" size={16} color={c.sageDeep} />
+            <Text variant="label" color={c.sageDeep}>Energy match</Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(['low', 'medium', 'high'] as EnergyChoice[]).map((lvl) => {
+              const active = energy === lvl;
+              return (
+                <Pressable
+                  key={lvl}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setEnergy(lvl)}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    borderRadius: t.radius.pill,
+                    backgroundColor: active ? c.sage : c.surfaceAlt,
+                  }}
+                >
+                  <Text
+                    variant="caption"
+                    color={active ? c.onSage : c.sub}
+                    style={{ fontFamily: 'Karla_700Bold', textTransform: 'capitalize' }}
+                  >
+                    {lvl}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {energyRecs.length > 0 ? (
+          <View style={{ marginTop: t.spacing.md, gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text variant="cardTitle" numberOfLines={1}>{energyRecs[0].task.name}</Text>
+                <Text variant="caption" color={c.sub} style={{ marginTop: 2 }}>
+                  {energyRecs[0].fitLabel} · {energyRecs[0].reason}
+                </Text>
+              </View>
+              <Button
+                title="Focus"
+                compact
+                icon="play"
+                onPress={() => {
+                  setFocusTask(energyRecs[0].task.id);
+                  router.push('/focus');
+                }}
+              />
+            </View>
+            {rescue.status === 'ready' && rescue.action && energy === 'low' && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setFocusTask(rescue.action!.task.id);
+                  router.push('/focus');
+                }}
+                style={{
+                  marginTop: 4,
+                  paddingHorizontal: 12,
+                  paddingVertical: 9,
+                  borderRadius: t.radius.sm,
+                  backgroundColor: c.mustFill,
+                }}
+              >
+                <Text variant="caption" color={c.mustText} style={{ fontFamily: 'Karla_700Bold' }}>
+                  Rescue step ({rescue.action.durationMinutes} min): Start tiny on “{rescue.action.task.name}” →
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        ) : (
+          <Text variant="body" color={c.sub} style={{ marginTop: 8 }}>
+            Add a task or plan your morning to get calm energy-matched suggestions.
+          </Text>
+        )}
+      </Card>
+
+      {/* Empty Day */}
       {today.length === 0 && (
         <Card style={{ marginTop: t.spacing.lg, alignItems: 'center', paddingVertical: t.spacing.xl }}>
           <Text variant="title" center>A fresh, open day</Text>
-          <Text variant="body" color={t.colors.sub} center style={{ marginTop: 6 }}>
-            Nothing planned yet. Empty your head and Tiny Day will shape it into a gentle plan.
+          <Text variant="body" color={c.sub} center style={{ marginTop: 6 }}>
+            Nothing planned yet. Brain-dump what matters and Northern Day shapes a gentle timeline.
           </Text>
-          <Button title="Plan my morning" onPress={() => router.push('/planning')} style={{ marginTop: t.spacing.lg, alignSelf: 'stretch' }} />
+          <Button title="Plan my morning" icon="sparkles" onPress={() => router.push('/planning')} style={{ marginTop: t.spacing.lg, alignSelf: 'stretch' }} />
         </Card>
       )}
 
+      {/* Timeline */}
       {today.length > 0 && (
         <View style={{ marginTop: t.spacing.xl }}>
-          <Text variant="title">Today’s timeline</Text>
-          <Text variant="caption" color={t.colors.sub} style={{ marginTop: 4 }}>
-            Everything planned today, including what you’ve finished.
-          </Text>
-          <View style={{ gap: t.spacing.md, marginTop: t.spacing.lg }}>
-            {today.map((task) => {
-              const completedSlotPassed = task.status === 'completed' && task.startMin != null
-                && task.startMin + task.durationMin <= nowMin;
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <Text variant="title">Today’s timeline</Text>
+            <Pressable onPress={() => router.push('/evening')}>
+              <Text variant="bodyBold" color={c.sageDeep}>Evening wrap →</Text>
+            </Pressable>
+          </View>
+          <View style={{ gap: t.spacing.md, marginTop: t.spacing.md }}>
+            {today.map((task, idx) => {
+              const completedSlotPassed =
+                task.status === 'completed' && task.startMin != null && task.startMin + task.durationMin <= nowMin;
               return (
                 <View key={task.id} style={{ flexDirection: 'row', gap: t.spacing.md }}>
                   <View style={{ width: 48, paddingTop: 14 }}>
                     {task.startMin != null ? (
                       <>
-                        <Text variant="bodyBold" color={t.colors.sub}>{minToLabel(task.startMin).replace(/ (AM|PM)/, '')}</Text>
-                        <Text variant="caption" color={t.colors.faint}>{task.durationMin}m</Text>
+                        <Text variant="bodyBold" color={c.sub}>{minToLabel(task.startMin).replace(/ (AM|PM)/, '')}</Text>
+                        <Text variant="caption" color={c.faint}>{task.durationMin}m</Text>
                       </>
                     ) : (
-                      <Text variant="caption" color={t.colors.faint}>any{'\n'}time</Text>
+                      <Text variant="caption" color={c.faint}>any{'\n'}time</Text>
                     )}
                   </View>
                   <View style={{ flex: 1 }}>
                     <TaskCard
                       task={task}
+                      index={idx}
                       onPress={() => router.push(`/task/${task.id}`)}
                       toggleAccessibilityLabel={completedSlotPassed ? `View ${task.name} to reschedule it` : undefined}
                       onToggleComplete={() => {
@@ -107,18 +293,20 @@ export default function TodayScreen() {
               );
             })}
           </View>
+
           {free.length > 0 && (
-            <View style={{ marginTop: t.spacing.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.colors.borderStrong, borderRadius: t.radius.md, padding: t.spacing.lg }}>
-              <Text variant="body" color={t.colors.sub} center>
+            <View style={{ marginTop: t.spacing.lg, borderWidth: 1.4, borderStyle: 'dashed', borderColor: c.borderStrong, borderRadius: t.radius.md, padding: t.spacing.md }}>
+              <Text variant="body" color={c.sub} center>
                 Free slot · {minToLabel(free[0][0])} – {minToLabel(free[0][1])}
               </Text>
             </View>
           )}
+
           <View style={{ flexDirection: 'row', gap: t.spacing.md, marginTop: t.spacing.lg }}>
             <Card style={{ flex: 1 }}>
-              <Text variant="label" color={t.colors.sub}>Day progress</Text>
-              <View style={{ height: 6, backgroundColor: t.colors.trackFill, borderRadius: 3, marginTop: 10, overflow: 'hidden' }}>
-                <View style={{ height: 6, width: `${Math.round(completion * 100)}%`, backgroundColor: t.colors.sage }} />
+              <Text variant="label" color={c.sub}>Day progress</Text>
+              <View style={{ height: 7, backgroundColor: c.trackFill, borderRadius: 4, marginTop: 10, overflow: 'hidden' }}>
+                <View style={{ height: 7, width: `${Math.round(completion * 100)}%`, backgroundColor: c.sage, borderRadius: 4 }} />
               </View>
               <Text variant="bodyBold" style={{ marginTop: 8 }}>{done.length} of {today.length}</Text>
             </Card>
@@ -126,13 +314,97 @@ export default function TodayScreen() {
               accessibilityRole="button"
               accessibilityLabel="My day went wrong — replan gently"
               onPress={() => router.push('/replan')}
-              style={{ flex: 1, borderRadius: t.radius.md, borderWidth: 1.5, borderColor: t.colors.terra, alignItems: 'center', justifyContent: 'center', padding: t.spacing.md, backgroundColor: t.colors.surface }}
+              style={{
+                flex: 1,
+                borderRadius: t.radius.md,
+                borderWidth: 1.5,
+                borderColor: c.terra,
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: t.spacing.md,
+                backgroundColor: c.mustFill,
+                gap: 4,
+              }}
             >
-              <Text variant="taskTitle" color={t.colors.terra} center>↺ My day went wrong</Text>
+              <Icon name="refresh" size={18} color={c.mustText} />
+              <Text variant="taskTitle" color={c.mustText} center>Repair my day</Text>
             </Pressable>
           </View>
         </View>
       )}
+
+      {/* Daily Habits (from StudyFlow) */}
+      {habits.length > 0 && (
+        <View style={{ marginTop: t.spacing.xl }}>
+          <Text variant="title">Daily habits</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: t.spacing.sm }}>
+            {habits.filter((h) => h.active).map((h) => {
+              const checked = todayHabitIds.includes(h.id);
+              return (
+                <Pressable
+                  key={h.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked }}
+                  onPress={() => toggleHabit(h.id, todayKey)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    paddingHorizontal: 13,
+                    paddingVertical: 9,
+                    borderRadius: t.radius.pill,
+                    backgroundColor: checked ? c.sage : c.surface,
+                    borderWidth: 1,
+                    borderColor: checked ? c.sage : c.border,
+                  }}
+                >
+                  {checked && <Icon name="check" size={14} color={c.onSage} strokeWidth={2.5} />}
+                  <Text variant="caption" color={checked ? c.onSage : c.ink} style={{ fontFamily: 'Karla_700Bold' }}>
+                    {h.title}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
+      {/* Quick Brain Dump Inbox (from StudyFlow) */}
+      <View style={{ marginTop: t.spacing.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="inbox" size={18} color={c.sub} />
+          <Text variant="title">Brain dump</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: t.spacing.sm }}>
+          <TextField
+            value={dumpInput}
+            onChangeText={setDumpInput}
+            placeholder="Capture a thought or 'Call lab tomorrow 2pm'…"
+            returnKeyType="done"
+            onSubmitEditing={captureThought}
+            style={{ flex: 1 }}
+            accessibilityLabel="Quick brain dump"
+          />
+          <Button title="Save" compact onPress={captureThought} disabled={!dumpInput.trim()} />
+        </View>
+        {openDump.length > 0 && (
+          <View style={{ gap: 8, marginTop: t.spacing.sm }}>
+            {openDump.map((item) => (
+              <Card key={item.id} variant="tonal" style={{ padding: t.spacing.md, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text variant="body" style={{ flex: 1 }}>{item.content}</Text>
+                <Pressable onPress={() => convertDump(item.id, item.content)} hitSlop={8}>
+                  <Text variant="caption" color={c.sageDeep} style={{ fontFamily: 'Karla_700Bold' }}>+ Task</Text>
+                </Pressable>
+                <Pressable onPress={() => updateBrainDumpState(item.id, 'resolved')} hitSlop={8}>
+                  <Icon name="check" size={16} color={c.sub} />
+                </Pressable>
+              </Card>
+            ))}
+          </View>
+        )}
+      </View>
+
+      <AppTourModal visible={!tourSeen} onClose={() => setSettings({ tourSeen: true })} />
     </Screen>
   );
 }

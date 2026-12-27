@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AiPersona, AiProviderId, IcsSubscription } from '../types';
 
 export type Appearance = 'system' | 'light' | 'dark';
 export type NotificationLevel = 'all' | 'important' | 'minimal' | 'none';
@@ -9,6 +10,7 @@ export type RoomTheme = 'cozy' | 'plant' | 'minimal';
 
 export interface SettingsState {
   onboarded: boolean;
+  tourSeen: boolean;
   name: string;
   wakeMin: number;
   sleepMin: number;
@@ -20,11 +22,30 @@ export interface SettingsState {
   quietEndMin: number; // default 7:00
   privacyMode: boolean; // generic lock-screen text
   notificationsGranted: boolean;
+  // Calendar sync (iOS EventKit, Android Calendar, Google OAuth, ICS feeds)
   calendarConnected: boolean;
+  selectedCalendarIds: string[];
+  syncWindowDays: 7 | 14;
+  twoWayExportEnabled: boolean;
+  googleConnected: boolean;
+  googleClientId: string;
+  googleAccountEmail: string;
+  icsSubscriptions: IcsSubscription[];
+  // Room & theme
   roomTheme: RoomTheme;
   appearance: Appearance;
   reduceMotion: boolean;
   highContrast: boolean;
+  // StudyFlow focus & scheduler preferences
+  dailyGoalMin: number;
+  preferredSessionMin: number;
+  shortBreakMin: number;
+  autoRestartFocus: boolean;
+  // Multi-provider AI agent settings (keys live in secureKeys, NEVER here)
+  aiProvider: AiProviderId;
+  aiModels: Partial<Record<AiProviderId, string>>;
+  aiPersona: AiPersona | null;
+  rememberAiKeys: boolean;
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
 }
 
@@ -32,6 +53,7 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       onboarded: false,
+      tourSeen: false,
       name: '',
       wakeMin: 7 * 60,
       sleepMin: 23 * 60,
@@ -44,10 +66,25 @@ export const useSettings = create<SettingsState>()(
       privacyMode: false,
       notificationsGranted: false,
       calendarConnected: false,
+      selectedCalendarIds: [],
+      syncWindowDays: 7,
+      twoWayExportEnabled: false,
+      googleConnected: false,
+      googleClientId: '',
+      googleAccountEmail: '',
+      icsSubscriptions: [],
       roomTheme: 'cozy',
       appearance: 'system',
       reduceMotion: false,
       highContrast: false,
+      dailyGoalMin: 180,
+      preferredSessionMin: 45,
+      shortBreakMin: 10,
+      autoRestartFocus: false,
+      aiProvider: 'gemini',
+      aiModels: {},
+      aiPersona: null,
+      rememberAiKeys: false,
       set: (patch) => set(patch),
     }),
     {

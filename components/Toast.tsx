@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { Text } from './Text';
+import { Icon } from './Icons';
 
 interface ToastState {
   message: string;
@@ -34,24 +35,35 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       {toast && (
         <Animated.View
-          entering={t.reduceMotion ? undefined : FadeInDown.duration(180)}
-          exiting={t.reduceMotion ? undefined : FadeOutDown.duration(180)}
+          entering={t.reduceMotion ? undefined : FadeInDown.springify().damping(18)}
+          exiting={t.reduceMotion ? undefined : FadeOutDown.duration(160)}
           accessibilityLiveRegion="polite"
           style={{
             position: 'absolute',
             left: t.spacing.lg,
             right: t.spacing.lg,
-            bottom: insets.bottom + 88,
+            bottom: insets.bottom + 94,
             backgroundColor: t.colors.toastBg,
-            borderRadius: t.radius.md,
+            borderRadius: t.radius.pill,
             paddingHorizontal: t.spacing.lg,
-            paddingVertical: t.spacing.md,
+            paddingVertical: 13,
             flexDirection: 'row',
             alignItems: 'center',
+            gap: 10,
+            borderWidth: 1,
+            borderColor: t.dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,248,232,0.18)',
+            shadowColor: '#000',
+            shadowOpacity: 0.28,
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 6 },
+            elevation: 8,
           }}
         >
+          <Icon name="check" size={16} color={t.dark ? t.colors.sageDeep : '#A8CFA4'} strokeWidth={2.5} />
           <View style={{ flex: 1 }}>
-            <Text variant="taskTitle" color={t.colors.toastText}>✓ {toast.message}</Text>
+            <Text variant="taskTitle" color={t.colors.toastText} numberOfLines={2}>
+              {toast.message}
+            </Text>
           </View>
           {toast.actionLabel && (
             <Pressable

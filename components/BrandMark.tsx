@@ -9,7 +9,7 @@ interface Props {
 export function BrandMark({ size = 48, style }: Props) {
   return (
     <Image
-      accessibilityLabel="Tiny Day logo"
+      accessibilityLabel="Northern Day logo"
       resizeMode="contain"
       source={require('../assets/logo-mark.png')}
       style={[{ width: size, height: size }, style]}

@@ -1,26 +1,39 @@
 {
   "expo": {
-    "name": "Tiny Day",
-    "slug": "tiny-day",
-    "version": "1.1.0",
+    "name": "Northern Day",
+    "slug": "northern-day",
+    "version": "2.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "scheme": "tinyday",
+    "scheme": "northernday",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.northernday.app",
+      "infoPlist": {
+        "NSCalendarsUsageDescription": "Allow Northern Day to read and optionally export scheduled tasks to your iOS and iCloud calendars.",
+        "NSCalendarsFullAccessUsageDescription": "Allow Northern Day to sync events and scheduled focus blocks with your iOS and iCloud calendars.",
+        "NSLocationWhenInUseUsageDescription": "Allow Northern Day to check local weather so the Room sky and forecast match where you are."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FAF6F0",
+        "backgroundColor": "#F2E8D5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.tinyday.app",
+      "package": "com.northernday.app",
+      "versionCode": 4,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
-      "backgroundColor": "#FAF6F0"
+      "backgroundColor": "#F2E8D5",
+      "permissions": [
+        "READ_CALENDAR",
+        "WRITE_CALENDAR",
+        "ACCESS_COARSE_LOCATION",
+        "INTERNET"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -32,7 +45,13 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Tiny Day to read your calendar and import upcoming events into your local plan."
+          "calendarPermission": "Allow Northern Day to read and sync your calendar events with your local plan."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Northern Day to show local weather and reflect it inside your Room window."
         }
       ],
       [
@@ -48,10 +67,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#FAF6F0",
+          "backgroundColor": "#F2E8D5",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#26232A"
+            "backgroundColor": "#16141B"
           }
         }
       ],
@@ -67,17 +86,19 @@
             "enableShrinkResourcesInReleaseBuilds": true
           }
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-audio",
+      "expo-web-browser",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "backgroundColor": "#FAF6F0",
+    "backgroundColor": "#F2E8D5",
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "5376c116-c2ab-4dd4-a5d6-5c2b4dbedb0f"
-      }
+      "router": {}
     }
   }
 }

@@ -18,7 +18,7 @@ function inQuietHours(min: number, quietStart: number, quietEnd: number): boolea
 
 function bodyFor(task: Task, privacyMode: boolean, followUp: boolean): { title: string; body: string } {
   if (privacyMode) {
-    return { title: 'Tiny Day', body: 'Important reminder due now' };
+    return { title: 'Northern Day', body: 'Important reminder due now' };
   }
   return {
     title: followUp ? 'Still on your plate' : 'Coming up',
@@ -92,7 +92,7 @@ export async function scheduleReplanPrompt(behindCount: number, privacyMode: boo
   try {
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Tiny Day',
+        title: 'Northern Day',
         body: privacyMode
           ? 'Your afternoon could use a little reshaping.'
           : 'Plans changed. That’s okay — want to reshape the afternoon?',

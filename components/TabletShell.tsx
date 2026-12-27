@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-type BottomTabBarProps = { state: any; navigation: any; descriptors?: any; insets?: any };
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, MIN_TOUCH } from '../theme';
 import { Text } from './Text';
 import { QuickAddSheet } from './QuickAddSheet';
 import { TabIcon, TabName } from './TabIcon';
+import { Icon } from './Icons';
 import { addDaysISO, todayISO } from '../lib/types';
+
+type BottomTabBarProps = { state: any; navigation: any; descriptors?: any; insets?: any };
 
 const TAB_META: Record<string, { label: string }> = {
   today: { label: 'Today' },
-  plan: { label: 'Plan' },
   room: { label: 'Room' },
+  plan: { label: 'Plan' },
   profile: { label: 'Profile' },
 };
 
-/** ≥768px: left sidebar navigation (8a tablet dashboard). */
 export function TabletShell({ state, navigation }: BottomTabBarProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -28,29 +29,35 @@ export function TabletShell({ state, navigation }: BottomTabBarProps) {
     <>
       <View
         style={{
-          width: 96,
-          backgroundColor: t.colors.surface,
+          width: 100,
+          backgroundColor: t.colors.glassBgStrong,
           borderRightWidth: 1,
-          borderRightColor: t.colors.border,
+          borderRightColor: t.colors.borderStrong,
           paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 16,
           alignItems: 'center',
           gap: 8,
         }}
       >
-        <Text variant="cardTitle" color={t.colors.sageDeep} style={{ marginBottom: 12 }}>
-          Tiny{'\n'}Day
+        <Text variant="cardTitle" color={t.colors.sageDeep} center style={{ marginBottom: 12 }}>
+          Northern{'\n'}Day
         </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Quick add task"
           onPress={() => setQuickAdd(true)}
           style={{
-            width: 52, height: 52, borderRadius: 26, backgroundColor: t.colors.sage,
-            alignItems: 'center', justifyContent: 'center', marginBottom: 16,
+            width: 52,
+            height: 52,
+            borderRadius: 26,
+            backgroundColor: t.colors.sage,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 16,
+            elevation: 3,
           }}
         >
-          <Text style={{ fontSize: 24, lineHeight: 28 }} color={t.colors.onSage}>+</Text>
+          <Icon name="plus" size={24} color={t.colors.onSage} strokeWidth={2.5} />
         </Pressable>
         {routes.map((route: { name: string; key: string }) => {
           const index = state.routes.findIndex((r: { key: string }) => r.key === route.key);
@@ -62,24 +69,22 @@ export function TabletShell({ state, navigation }: BottomTabBarProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={meta.label}
-              onPress={() => {
-                navigation.navigate(route.name as never);
-              }}
+              onPress={() => navigation.navigate(route.name as never)}
               style={{
-                width: 72,
-                minHeight: MIN_TOUCH + 12,
+                width: 76,
+                minHeight: MIN_TOUCH + 10,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: t.radius.md,
-                backgroundColor: focused ? t.colors.successFill : 'transparent',
+                backgroundColor: focused ? t.colors.primaryContainer : 'transparent',
               }}
             >
               <TabIcon
                 name={route.name as TabName}
-                color={focused ? t.colors.sage : t.colors.faint}
+                color={focused ? t.colors.onPrimaryContainer : t.colors.faint}
                 focused={focused}
               />
-              <Text variant="caption" color={focused ? t.colors.sageDeep : t.colors.sub}>
+              <Text variant="caption" color={focused ? t.colors.onPrimaryContainer : t.colors.sub}>
                 {meta.label}
               </Text>
             </Pressable>

@@ -36,7 +36,7 @@ export default function NotificationSettingsScreen() {
       {!s.notificationsGranted && (
         <Card style={{ marginTop: t.spacing.lg, backgroundColor: t.colors.surfaceAlt, borderColor: 'transparent' }}>
           <Text variant="body" color={t.colors.sub}>
-            Notifications are off at the system level. Tiny Day works fine without them — reminders just stay in the app.
+            Notifications are off at the system level. Northern Day works fine without them — reminders just stay in the app.
           </Text>
           <Button
             title="Allow notifications"
@@ -88,7 +88,7 @@ export default function NotificationSettingsScreen() {
       </Card>
 
       <Text variant="caption" color={t.colors.faint} style={{ marginTop: t.spacing.lg }} center>
-        When you fall behind, Tiny Day offers one gentle replan prompt — never a guilt loop.
+        When you fall behind, Northern Day offers one gentle replan prompt — never a guilt loop.
       </Text>
     </Screen>
   );

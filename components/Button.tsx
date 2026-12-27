@@ -1,9 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useTheme, MIN_TOUCH } from '../theme';
 import { Text } from './Text';
+import { Icon, IconName } from './Icons';
 
-type Kind = 'primary' | 'secondary' | 'tertiary' | 'careful' | 'toastAction';
+type Kind = 'primary' | 'secondary' | 'tertiary' | 'careful' | 'glass' | 'toastAction';
 
 interface Props {
   title: string;
@@ -12,57 +14,91 @@ interface Props {
   disabled?: boolean;
   style?: ViewStyle;
   compact?: boolean;
+  icon?: IconName;
   accessibilityHint?: string;
 }
 
-export function Button({ title, onPress, kind = 'primary', disabled, style, compact, accessibilityHint }: Props) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+export function Button({ title, onPress, kind = 'primary', disabled, style, compact, icon, accessibilityHint }: Props) {
   const t = useTheme();
   const c = t.colors;
+  const scale = useSharedValue(1);
+
   const bg =
     disabled ? c.beige
     : kind === 'primary' ? c.sage
     : kind === 'careful' ? c.mustFill
-    : kind === 'secondary' ? c.surface
+    : kind === 'secondary' ? c.surfaceElevated
+    : kind === 'glass' ? c.glassBg
     : 'transparent';
+
   const textColor =
     disabled ? c.faint
     : kind === 'primary' ? c.onSage
-    : kind === 'careful' ? (t.dark ? c.terra : '#B4552E')
+    : kind === 'careful' ? c.mustText
     : kind === 'tertiary' ? c.sageDeep
     : c.ink;
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      onPress={() => {
-        if (!disabled) {
-          onPress?.();
+      android_ripple={disabled ? undefined : { color: c.ripple, borderless: false }}
+      onPressIn={() => {
+        if (!disabled && !t.reduceMotion) {
+          scale.value = withSpring(0.97, t.motion.springSnappy);
         }
       }}
-      style={({ pressed }) => [
+      onPressOut={() => {
+        if (!t.reduceMotion) {
+          scale.value = withSpring(1, t.motion.springGentle);
+        }
+      }}
+      onPress={() => {
+        if (!disabled) onPress?.();
+      }}
+      style={[
         styles.base,
+        animStyle,
         {
           backgroundColor: bg,
-          borderColor: kind === 'secondary' ? c.borderStrong : 'transparent',
-          borderWidth: kind === 'secondary' ? 1 : 0,
+          borderColor:
+            kind === 'secondary' ? c.borderStrong
+            : kind === 'glass' ? c.glassBorder
+            : 'transparent',
+          borderWidth: kind === 'secondary' || kind === 'glass' ? 1 : 0,
           minHeight: compact ? MIN_TOUCH : 52,
           borderRadius: t.radius.pill,
-          opacity: pressed ? 0.85 : 1,
           paddingHorizontal: compact ? t.spacing.lg : t.spacing.xl,
+          overflow: 'hidden',
+          shadowColor: kind === 'primary' && !disabled ? c.shadow : 'transparent',
+          shadowOpacity: kind === 'primary' && !disabled ? 0.45 : 0,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: 4 },
+          elevation: kind === 'primary' && !disabled ? 3 : 0,
         },
         style,
       ]}
     >
-      <Text variant="cardTitle" color={textColor} center style={{ fontSize: compact ? 14 : 16 }}>
-        {title}
-      </Text>
-    </Pressable>
+      <View style={styles.row}>
+        {icon && <Icon name={icon} size={compact ? 16 : 18} color={textColor} strokeWidth={2.1} />}
+        <Text variant="cardTitle" color={textColor} center style={{ fontSize: compact ? 14 : 15.5 }}>
+          {title}
+        </Text>
+      </View>
+    </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

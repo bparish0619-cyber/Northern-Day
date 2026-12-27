@@ -1,149 +1,102 @@
-# Tiny Day
+# Northern Day
 
-A cozy daily planner. Your day, made manageable.
+A cozy, offline-first daily planner and calm study companion. Your day, made manageable.
 
-[![GitHub release](https://img.shields.io/github/v/release/royalpinto007/Tiny-Day)](https://github.com/royalpinto007/Tiny-Day/releases/latest)
-[![CI](https://github.com/royalpinto007/Tiny-Day/actions/workflows/ci.yml/badge.svg)](https://github.com/royalpinto007/Tiny-Day/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-7E9B77.svg)](LICENSE)
+[![CI](https://github.com/bparish0619-cyber/Northern-Day/actions/workflows/ci.yml/badge.svg)](https://github.com/bparish0619-cyber/Northern-Day/actions/workflows/ci.yml)
+[![Android Release](https://github.com/bparish0619-cyber/Northern-Day/actions/workflows/android-release.yml/badge.svg)](https://github.com/bparish0619-cyber/Northern-Day/actions/workflows/android-release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-5E7F5B.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
 
-Tiny Day is a fully offline React Native (Expo) app: no account, no cloud, no analytics. You brain-dump your day in plain language, it shapes a gentle timeline, and a tiny illustrated room lives alongside you — brightening as things get done, dimming into lamplight at night. When life happens, one tap repairs the day without guilt.
+**Northern Day v2.0.0** unifies the warm daily planning philosophy of **Tiny Day** with the focus, scheduling, ambience, insights, and optional AI capabilities of **[StudyFlow](https://github.com/Msrfr4/StudyFlow)** — redesigned with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **deep velvet dark mode**.
 
-<p align="center">
-  <img src="docs/screens/1a-today-morning.png" width="240" alt="Today dashboard, morning" />
-  <img src="docs/screens/1f-focus-mode.png" width="240" alt="Focus mode" />
-  <img src="docs/screens/1b-today-evening-dark.png" width="240" alt="Today, evening dark mode" />
-</p>
+Core planning, focus, soundscapes, subjects, insights, and backups live locally on your device with no account required and zero analytics.
 
-## Features
+## What's Inside
 
-- **The Room** — a layered SVG scene (window sky, lamp glow, tint overlay, tiny character) with four time states plus a rain variant. It follows the real clock and reflects completion.
-- **Morning planning** — brain-dump text is parsed into task cards (name, category, duration, priority, time heuristics), then a priority and energy pass builds a timeline with protected meals and free time kept open on purpose.
-- **Today timeline** — Today keeps the room overview and the complete daily timeline together, including finished tasks, free time, progress, and gentle replanning.
-- **Room actions** — compact Now and Next cards live beside the room, with direct Focus and Done actions without crowding the Today landing page.
-- **Task control** — quick-add accepts natural language or explicit future date/time choices; existing tasks can be edited in place or rescheduled to a specific future date and time.
-- **Focus** — a real countdown timer with pause, +10 minutes, completion, and continuity when the attached task is edited.
-- **"My day went wrong"** — pick what changed (woke late, ran long, too tired, urgent thing); Tiny Day moves optionals, shortens flexibles, protects ▲ musts and fixed appointments, inserts rest, and shows the changes before applying. *"Your day has been repaired."*
-- **Evening** — mood check-in, gentle stats, leftovers triage (tomorrow / backlog / let go — never auto-carry). *"You did enough for today."*
-- **Notifications** — ▲ must = remind + one follow-up · ● should = one reminder · ○ optional = silent. Quiet hours, privacy mode ("Important reminder due now"), and at most one gentle replan prompt. No streaks, no guilt.
-- **Plan tab** — Tomorrow, expandable Week days, Backlog, and a Routine builder with per-day scheduling and task recovery.
-- **Testing data** — Profile can load and remove reversible sample tasks, routines, and recent-day history without touching personal content.
-- **Accessibility** — 44px+ touch targets, dynamic type, reduce-motion and high-contrast toggles, screen-reader labels, and priority always shown as glyph + label, never color alone. No haptics: the app never vibrates.
-- **Tablet** — sidebar navigation and wide layouts at ≥768px.
+### Daily Planning & Living Weather Room
+- **Living Weather Room** — a richly layered SVG scene driven by the real clock, task completion, room theme (`cozy`, `plant`, `minimal`), and live **local weather** via **GPS** or **manual city search** (Open-Meteo, no API key required). The window sky reacts to sun, clouds, fog, rain, snow, storms, moon, and stars.
+- **Morning brain-dump & timeline** — plain-language parsing builds a gentle daily schedule protecting meals, fixed blocks, and free slots.
+- **Quick Brain Dump inbox** — capture stray thoughts anytime (even inside Focus mode) with natural-language date/time parsing and AM/PM clarification.
+- **Repair my day & Evening wrap** — guilt-free replanning protects `▲ Must` and locked appointments; evening check-in logs mood and lets you triage leftovers explicitly.
+- **Plan tab** — Tomorrow, expandable 7-day Week view, Backlog, Routines, and StudyFlow's **Study** tab with a **deterministic 7-day auto-scheduler** that respects daily caps, breaks, and locked blocks and always waits for your approval.
 
-<p align="center">
-  <img src="docs/screens/3f.png" width="240" alt="Generated plan" />
-  <img src="docs/screens/4a.png" width="240" alt="My day went wrong" />
-  <img src="docs/screens/5h.png" width="240" alt="Evening review" />
-</p>
+### Folded StudyFlow Features
+- **Focus Room with Timestamp Recovery** — 25m, 60m, custom (1–480m), and open-ended **Flowtime** mode with gentle break suggestions, pulsing breathing ring aura, crash/restart recovery checkpoints, auto-restart option, **Resume Points** ("where I left off"), and distraction brain-dump capture.
+- **Energy Match & Rescue Step** — pick High, Medium, or Low energy for deterministic, explainable task recommendations plus one-tap tiny recovery steps.
+- **Offline Ambience & My Music** — 8 locally synthesized stereo WAV soundscapes (*Rain on glass*, *Quiet ocean*, *Forest dusk*, *Soft keys*, *Gentle piano*, *Fireplace*, *Slow wind*, *Quiet night*) with zero streaming, plus **My Music** to play your own device audio files offline.
+- **Subjects, Exams & Topics** — manage color-coded subjects, upcoming exam countdowns, and preparation topic checklists that feed into the 7-day scheduler.
+- **Insights & Rhythm** — 7-day focus bar chart, **12-week SVG activity heatmap**, subject balance bars, plain-language focus window/trend insights, and **Planned Rest / Exception** markers to preserve streak continuity honestly without guilt.
+- **Guided Spotlight Tour** — step-by-step first-run tour (replayable anytime from Profile).
+- **Versioned JSON Backup & Restore** — export and restore tasks, routines, subjects, exams, sessions, habits, brain dump, markers, and preferences locally (API keys are never exported).
 
-## Design system
+### Multi-Provider AI Agent (Optional, BYOK)
+Choose your preferred AI provider in **Profile → AI Agent**:
+- **OpenAI** (`gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`, or custom model ID)
+- **Google Gemini** (`gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-helium`, `gemini-4-neon`, `gemini-4-carbon`, or custom)
+- **Anthropic Claude** (`claude-haiku-5-5`, `claude-sonnet-5-6`, `claude-opus-5-6`, or custom)
+- **xAI Grok** (`grok-4.7`, or custom)
+- **Meta Muse** (`muse-ember-1.1`, `muse-spark-1.3`, `muse-spark-1.1`, `muse-wonder-1.0`, or custom)
 
-Quicksand (display) + Karla (UI) · 4px spacing grid · radii 12/16/20/pill.
+Includes **Study & Plan Chat**, **Translator** mode, safe React-native Markdown rendering, built-in calm personas + **custom Persona JSON import**, and key redaction. API keys stay in memory by default or opt into `expo-secure-store` (encrypted Android Keystore / iOS Keychain) — never written to AsyncStorage or backups.
 
-Light: paper `#FAF6F0`, ink `#3A3532`, sage `#7E9B77`, dusty blue `#7D97B8`, terracotta `#C4714F`, peach `#F2CDB4`, beige `#E8D8C2`.
-Dark (never pure black): bg `#26232A`, surface `#312D34`, ink `#F3EDE6`, with 18% tint chip fills and white borders at 6–8%.
+### iOS & Google Calendar Sync
+Open **Profile → Calendar Sync** to connect:
+- **iOS EventKit & Android Device Calendar** — selective calendar picker, 7/14-day window, and optional two-way export back to your device calendar.
+- **iCloud / Google `.ics` / `webcal://` Feed Subscriptions** — paste an Apple iCloud public share URL or Google Calendar secret iCal address to sync seamlessly across platforms with zero OAuth setup.
+- **Direct Google Calendar REST API** — optional PKCE OAuth 2.0 flow using your own Google Cloud OAuth Client ID.
 
-<p align="center">
-  <img src="docs/screens/1g-design-system.png" width="380" alt="Design system" />
-  <img src="docs/screens/9e-dark-tokens.png" width="380" alt="Dark mode tokens" />
-</p>
+### Local Weather (GPS or Manual)
+Open **Profile → Local Weather** (or tap the weather pill on Today):
+- **GPS** foreground location lookup via `expo-location` with reverse geocoding.
+- **Manual** city search via Open-Meteo Geocoding API.
+- **°F / °C** toggle, current conditions, feels-like/humidity/wind, and 5-day forecast.
+- Honest error banners when offline or permission is denied — never fabricates location or weather data.
 
-The full 65-screen design spec lives in [docs/screens/](docs/screens/) — see [INDEX.txt](docs/screens/INDEX.txt) for the naming scheme ([10a](docs/screens/10a-navigation-map.png) is the navigation map, [10b](docs/screens/10b-user-flow.png) the user journey).
+## Design System: Material Design 3 + Liquid Glass
 
-## Stack
+- **Typography**: Quicksand (display/headings) + Karla (UI/body)
+- **Light Mode (Warm Sepia Paper — never bright white)**: bg `#F2E8D5`, surface `#EAE0CA`, surfaceAlt `#E1D4B8`, elevated `#F6EFE0`, espresso ink `#2E241C`, botanical sage `#5E7F5B`, slate blue `#4F6F92`, sienna terracotta `#B55B3A`, antique gold `#B17B26`
+- **Dark Mode (Velvet Dusk Slate)**: bg `#16141B`, surface `#211E29`, surfaceAlt `#2A2634`, elevated `#312C3D`, warm ink `#F2EBE0`, soft sage `#87B084`, sky slate `#8EB2DA`, warm terra `#E08C68`
+- **Liquid Glass**: `expo-blur` + directional specular highlight gradients + hairline rim borders across the floating capsule tab bar, weather/AI pills, bottom sheets, mini ambience bar, and feature cards — with automatic high-contrast solid fallbacks.
+- **Accessibility & Motion**: 48dp touch targets, semantic priority glyphs (`▲`, `●`, `○`), spring micro-interactions via Reanimated, and full Reduce Motion & High Contrast toggles.
 
-- Expo SDK 57 · TypeScript · expo-router
-- Zustand + AsyncStorage (all data local; works fully offline)
-- react-native-svg (the Room) · react-native-reanimated
-- expo-notifications (local only) · expo-google-fonts (Quicksand, Karla)
+## Install the Android APK
 
-## Run it
+Download the latest APK directly to your Android phone from the
+[**GitHub Releases page**](https://github.com/bparish0619-cyber/Northern-Day/releases/latest):
 
-Requirements: Node.js 20 or newer and npm. For native device/emulator workflows,
-install the relevant Android or iOS tooling as described in the Expo docs.
+1. Tap the `.apk` asset under **Assets** (`NorthernDay-v2.0.0-arm64.apk`).
+2. When Android prompts, allow installing unknown apps for your browser or file manager.
+3. Confirm **Install** and open **Northern Day**.
+
+Current release: **v2.0.0** (`versionCode` 4, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
+
+## Run Locally
 
 ```bash
 npm install
-npx expo start        # then press a for Android, i for iOS, w for web
+npx expo start        # press a for Android, i for iOS, w for web
 npm run typecheck     # tsc --noEmit
 ```
 
-## Install the Android app
+## Build the Android APK
 
-Download the APK from the [latest GitHub release](https://github.com/royalpinto007/Tiny-Day/releases/latest),
-allow installation from your browser or file manager when Android asks, and
-open the downloaded file. Tiny Day currently targets Android 7.0 (API 24) and
-newer. The v1.1.0 APK is ARM64-only, which covers most modern Android phones
-and tablets; a 32-bit-only device needs a separately configured build.
+Automated CI releases are built via [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) using Expo Prebuild + Gradle (`assembleRelease`) and published directly to GitHub Releases with SHA-256 checksums.
 
-Current release: **v1.1.0** (`versionCode` 3), approximately 33.4 MB. Its
-checksum and device-test notes are published on the release page.
-
-## Build an Android preview
-
-EAS is the supported path for producing the installable test APK:
+To build locally with Android SDK + JDK 17/21 + NDK:
 
 ```bash
-npx eas-cli build -p android --profile preview
+npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease
 ```
-
-The `preview` profile in `eas.json` produces an APK. Production builds use the
-`production` profile and should only be published after device testing.
-
-For local Android debugging:
-
-```bash
-npm run android
-```
-
-An experimental local standalone script is also available:
-
-```bash
-scripts/build-standalone.sh            # -> TinyDay-standalone.apk
-adb install -r TinyDay-standalone.apk
-```
-
-This script creates a development-signed diagnostic build and is not the release
-pipeline. Set `TINYDAY_KEYSTORE`, `TINYDAY_KEYSTORE_PASS`, and
-`TINYDAY_KEY_ALIAS` if you need a specific local signing key.
-
-## Project layout
-
-```
-app/            expo-router screens (tabs, onboarding, planning, replan, evening, focus…)
-components/     design-system components (TaskCard, chips, ProgressRing, BottomSheet, Room…)
-theme/          light/dark tokens, type scale, ThemeProvider
-lib/            types, zustand stores, NL parsing, scheduler, repair engine, notifications
-docs/screens/   the 65-screen design reference
-```
-
-For the main modules and data flow, see [Architecture](docs/ARCHITECTURE.md).
-
-## A note on text rendering
-
-If text looks outlined or "stroked", especially in light mode, check
-**Settings → Accessibility → High contrast text** on the device. Android draws
-an outline around all text system-wide when that is on, which reads very
-differently from the design. It is a device preference, not an app setting, and
-the app cannot (and should not) override it.
 
 ## Privacy
 
-Tiny Day stores planning data locally with AsyncStorage. It does not require an
-account and does not include cloud sync, advertising, or analytics. Local
-notifications are scheduled on the device. Read the public
-[Privacy Policy](https://royalpinto007.github.io/Tiny-Day/privacy-policy.html)
-and see [Security](SECURITY.md) for responsible vulnerability reporting and the
-current support policy.
+- Core planning, focus logs, subjects, habits, soundscapes, and backups are stored **locally** on your device.
+- Weather requests go directly from your device to Open-Meteo only when you enable GPS or manual weather.
+- AI prompts go directly from your device to the provider you choose (**OpenAI**, **Gemini**, **Claude**, **Grok**, or **Meta Muse**) using your own API key.
+- Calendar feeds and OAuth talk directly to your device/chosen calendar providers.
 
-## Contributing
+## Credits & License
 
-Bug reports, accessibility feedback, documentation improvements, and focused
-pull requests are welcome. Read [Contributing](CONTRIBUTING.md) before starting,
-and review the [Code of Conduct](CODE_OF_CONDUCT.md). Release history is tracked
-in the [Changelog](CHANGELOG.md).
-
-## License
-
-Tiny Day is available under the [MIT License](LICENSE).
+Northern Day is released under the [MIT License](LICENSE). Built with gratitude upon the MIT-licensed foundations of **Tiny Day** (`royalpinto007/Tiny-Day`) and **[StudyFlow](https://github.com/Msrfr4/StudyFlow)** (`Msrfr4/StudyFlow`). Release history is documented in [CHANGELOG.md](CHANGELOG.md).

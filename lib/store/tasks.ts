@@ -8,7 +8,6 @@ interface TasksState {
   routines: Routine[];
   snapshots: Record<string, DaySnapshot>;
   focusTaskId: string | null;
-  /** dates for which routine tasks have already been generated */
   routineSeededDates: string[];
 
   addTask: (partial: Partial<Task> & { name: string }) => Task;
@@ -43,16 +42,23 @@ export const useTasks = create<TasksState>()(
           date: partial.date === undefined ? todayISO() : partial.date,
           startMin: partial.startMin ?? null,
           durationMin: partial.durationMin ?? 30,
+          actualMinutes: partial.actualMinutes ?? 0,
           priority: partial.priority ?? 'should',
           category: partial.category ?? 'personal',
           status: partial.status ?? 'not_started',
           flexibility: partial.flexibility ?? 'flexible',
+          locked: partial.locked ?? false,
           energy: partial.energy,
           reminderMinBefore: partial.reminderMinBefore ?? 15,
           notes: partial.notes,
           subtasks: partial.subtasks ?? [],
+          subjectId: partial.subjectId ?? null,
+          resumePoint: partial.resumePoint,
+          resumeUpdatedAt: partial.resumeUpdatedAt ?? null,
           routineId: partial.routineId,
           calendarEventKey: partial.calendarEventKey,
+          calendarSource: partial.calendarSource,
+          exportedCalendarEventId: partial.exportedCalendarEventId,
           isDemo: partial.isDemo,
           createdAt: Date.now(),
         };
@@ -103,6 +109,7 @@ export const useTasks = create<TasksState>()(
           date,
           startMin: r.startMin,
           durationMin: r.durationMin,
+          actualMinutes: 0,
           priority: 'should',
           category: r.category,
           status: 'not_started',
@@ -128,26 +135,30 @@ export const useTasks = create<TasksState>()(
           date: partial.date,
           startMin: partial.startMin ?? null,
           durationMin: partial.durationMin ?? 30,
+          actualMinutes: partial.actualMinutes ?? 0,
           priority: partial.priority ?? 'should',
           category: partial.category ?? 'personal',
           status: partial.status ?? 'not_started',
           flexibility: partial.flexibility ?? 'flexible',
+          locked: partial.locked ?? false,
+          energy: partial.energy,
           reminderMinBefore: partial.reminderMinBefore ?? null,
           notes: partial.notes,
           subtasks: partial.subtasks ?? [],
+          resumePoint: partial.resumePoint,
           createdAt: Date.now(),
           completedAt: partial.completedAt,
           isDemo: true,
         });
         const demoTasks: Task[] = [
-          demoTask({ name: 'Morning stretch', date: today, startMin: 8 * 60, durationMin: 15, category: 'health', status: 'completed', completedAt: Date.now() - 3600000 }),
-          demoTask({ name: 'Review project proposal', date: today, startMin: Math.min(23 * 60, Math.ceil((nowMin + 15) / 15) * 15), durationMin: 45, priority: 'must', category: 'work', flexibility: 'fixed', reminderMinBefore: 15, subtasks: [{ id: makeId('sub'), name: 'Check budget', done: true }, { id: makeId('sub'), name: 'Send final notes', done: false }] }),
-          demoTask({ name: 'Pick up groceries', date: today, durationMin: 30, category: 'errand', priority: 'optional' }),
-          demoTask({ name: 'Dentist appointment', date: addDaysISO(today, 1), startMin: 10 * 60 + 30, durationMin: 60, category: 'appointment', priority: 'must', flexibility: 'fixed', reminderMinBefore: 30 }),
+          demoTask({ name: 'Morning stretch', date: today, startMin: 8 * 60, durationMin: 15, category: 'health', status: 'completed', actualMinutes: 15, completedAt: Date.now() - 3600000 }),
+          demoTask({ name: 'Review project proposal', date: today, startMin: Math.min(23 * 60, Math.ceil((nowMin + 15) / 15) * 15), durationMin: 45, priority: 'must', category: 'work', flexibility: 'fixed', energy: 'high', reminderMinBefore: 15, resumePoint: 'Section 3: timeline milestones', subtasks: [{ id: makeId('sub'), name: 'Check budget', done: true }, { id: makeId('sub'), name: 'Send final notes', done: false }] }),
+          demoTask({ name: 'Outline organic chemistry notes', date: today, durationMin: 35, priority: 'should', category: 'study', energy: 'high' }),
+          demoTask({ name: 'Pick up groceries', date: today, durationMin: 30, category: 'errand', priority: 'optional', energy: 'low' }),
+          demoTask({ name: 'Dentist appointment', date: addDaysISO(today, 1), startMin: 10 * 60 + 30, durationMin: 60, category: 'appointment', priority: 'must', flexibility: 'fixed', locked: true, reminderMinBefore: 30 }),
           demoTask({ name: 'Write weekly update', date: addDaysISO(today, 1), startMin: 15 * 60, durationMin: 45, category: 'work' }),
           demoTask({ name: 'Evening walk', date: addDaysISO(today, 2), startMin: 18 * 60, durationMin: 30, category: 'health' }),
-          demoTask({ name: 'Call family', date: addDaysISO(today, 3), startMin: 20 * 60, durationMin: 30, category: 'personal' }),
-          demoTask({ name: 'Read saved article', date: null, durationMin: 25, category: 'study', priority: 'optional' }),
+          demoTask({ name: 'Read saved article', date: null, durationMin: 25, category: 'study', priority: 'optional', energy: 'low' }),
         ];
         const demoRoutines: Routine[] = [{
           id: makeId('demo-routine'), name: 'Plan tomorrow', category: 'routine',
@@ -156,7 +167,7 @@ export const useTasks = create<TasksState>()(
         const demoSnapshots: DaySnapshot[] = [
           { date: addDaysISO(today, -1), mood: 'productive', plannedCount: 5, completedCount: 4, focusMinutes: 80, closedAt: Date.now() - 86400000, isDemo: true },
           { date: addDaysISO(today, -2), mood: 'calm', plannedCount: 4, completedCount: 3, focusMinutes: 45, closedAt: Date.now() - 172800000, isDemo: true },
-          { date: addDaysISO(today, -3), mood: 'heavy', plannedCount: 6, completedCount: 2, focusMinutes: 20, closedAt: Date.now() - 259200000, isDemo: true },
+          { date: addDaysISO(today, -3), mood: 'heavy', plannedCount: 6, completedCount: 2, focusMinutes: 25, closedAt: Date.now() - 259200000, isDemo: true },
         ];
         const snapshots = Object.fromEntries(Object.entries(s.snapshots).filter(([, snap]) => !snap.isDemo));
         for (const snap of demoSnapshots) snapshots[snap.date] = snap;

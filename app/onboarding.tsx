@@ -128,7 +128,7 @@ export default function OnboardingScreen() {
         {step === 'welcome' && (
           <View style={{ alignItems: 'center', marginTop: 80 }}>
             <BrandMark size={136} />
-            <Text variant="display" style={{ marginTop: t.spacing.xl }}>Tiny Day</Text>
+            <Text variant="display" style={{ marginTop: t.spacing.xl }}>Northern Day</Text>
             <Text variant="body" color={t.colors.sub} style={{ marginTop: 6 }}>Your day, made manageable.</Text>
             <Button title="Get started" onPress={next} style={{ marginTop: 48, alignSelf: 'stretch' }} />
           </View>
@@ -199,7 +199,7 @@ export default function OnboardingScreen() {
           <>
             <Text variant="display">Gentle reminders</Text>
             <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>
-              Tiny Day only reminds you about what you asked it to — never guilt, never streaks. You can change this anytime.
+              Northern Day only reminds you about what you asked it to — never guilt, never streaks. You can change this anytime.
             </Text>
             <Button
               title="Allow notifications"
@@ -222,7 +222,7 @@ export default function OnboardingScreen() {
           <>
             <Text variant="display">Your calendar{'\n'}(optional)</Text>
             <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>
-              Tiny Day can plan around existing events. It never writes to your calendar. Totally optional.
+              Northern Day can plan around existing events. It never writes to your calendar. Totally optional.
             </Text>
             <Button
               title={calendarBusy ? 'Connecting…' : 'Connect & import'}
@@ -246,7 +246,7 @@ export default function OnboardingScreen() {
                   }
                 } catch {
                   settings.set({ calendarConnected: false });
-                  setCalendarMessage('Tiny Day could not read your calendar. Please retry or skip for now.');
+                  setCalendarMessage('Northern Day could not read your calendar. Please retry or skip for now.');
                 } finally {
                   setCalendarBusy(false);
                 }
@@ -278,7 +278,7 @@ export default function OnboardingScreen() {
         {step === 'ready' && (
           <View style={{ marginTop: 24 }}>
             <Room state="morning" height={190} />
-            <Text variant="display" center style={{ marginTop: t.spacing.xl }}>Your Tiny Day{'\n'}is ready</Text>
+            <Text variant="display" center style={{ marginTop: t.spacing.xl }}>Your Northern Day{'\n'}is ready</Text>
             <Text variant="body" color={t.colors.sub} center style={{ marginTop: 8 }}>
               Morning light is coming through the window.{'\n'}Let’s decide what today holds.
             </Text>
