@@ -1,19 +1,68 @@
-import React, { useState } from 'react';
-import { Pressable, Switch, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme, MIN_TOUCH } from '../theme';
+import { Icon } from './Icons';
 import { Text } from './Text';
 import { Energy, Mood } from '../lib/types';
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   const t = useTheme();
+  const pos = useSharedValue(value ? 1 : 0);
+
+  useEffect(() => {
+    pos.value = withTiming(value ? 1 : 0, {
+      duration: t.reduceMotion ? 0 : 140,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [pos, t.reduceMotion, value]);
+
+  const thumbStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: pos.value * 20 }],
+  }));
+
+  const onTrack = t.dark ? '#5DA059' : '#4B7549';
+  const offTrack = t.dark ? '#231F2C' : '#DDD2BC';
+  const onBorder = t.dark ? '#8AD085' : '#3E623C';
+  const offBorder = t.dark ? 'rgba(255,255,255,0.34)' : 'rgba(46,36,28,0.30)';
+  const onThumb = '#FBF8F1';
+  const offThumb = t.dark ? '#9A92A6' : '#786958';
+
   return (
-    <Switch
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
       accessibilityLabel={label}
-      value={value}
-      onValueChange={onChange}
-      trackColor={{ false: t.colors.trackFill, true: t.colors.sage }}
-      thumbColor={value ? t.colors.onSage : t.dark ? '#D6CFC6' : '#FAF3E7'}
-    />
+      hitSlop={6}
+      onPress={() => onChange(!value)}
+      style={{
+        width: 52,
+        height: 32,
+        borderRadius: 16,
+        padding: 3,
+        justifyContent: 'center',
+        backgroundColor: value ? onTrack : offTrack,
+        borderWidth: 1.6,
+        borderColor: value ? onBorder : offBorder,
+      }}
+    >
+      <Animated.View
+        style={[
+          {
+            width: value ? 24 : 20,
+            height: value ? 24 : 20,
+            borderRadius: 12,
+            marginLeft: value ? 0 : 2,
+            backgroundColor: value ? onThumb : offThumb,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          thumbStyle,
+        ]}
+      >
+        {value && <Icon name="check" size={13} color={t.dark ? '#244A22' : '#2F522E'} strokeWidth={3} />}
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -61,6 +110,8 @@ export function SegmentedControl<T extends string>({
               borderRadius: t.radius.pill,
               paddingHorizontal: 6,
               backgroundColor: selected ? t.colors.sage : 'transparent',
+              borderWidth: selected ? 1 : 0,
+              borderColor: selected ? (t.dark ? '#82C37E' : '#405E3E') : 'transparent',
               shadowColor: selected ? t.colors.shadow : 'transparent',
               shadowOpacity: selected ? 0.35 : 0,
               shadowRadius: 6,

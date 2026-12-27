@@ -23,6 +23,13 @@ import { useWeather } from '../../lib/store/weather';
 import { getProviderSpec } from '../../lib/study/ai';
 import { buildWorkspaceBackup, validateAndApplyBackup } from '../../lib/study/backup';
 import { formatTemp, formatWind } from '../../lib/weather';
+import {
+  checkForAppUpdate,
+  downloadAndInstallApk,
+  formatBytesMB,
+  getInstalledVersion,
+  UpdateInfo,
+} from '../../lib/updater';
 import { minToLabel, todayISO } from '../../lib/types';
 import { useToast } from '../../components/Toast';
 
@@ -85,6 +92,49 @@ export default function ProfileScreen() {
   const tempUnit = useWeather((x) => x.tempUnit);
   const windUnit = useWeather((x) => x.windUnit);
   const [tourOpen, setTourOpen] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateError, setUpdateError] = useState('');
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [installProgress, setInstallProgress] = useState(0);
+  const appVersion = getInstalledVersion();
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true);
+    setUpdateError('');
+    try {
+      const info = await checkForAppUpdate();
+      setUpdateInfo(info);
+      toast.show({
+        message: info.hasUpdate
+          ? `Update ${info.tagName} is available.`
+          : `You’re up to date (v${info.currentVersion}).`,
+      });
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Could not check for updates.');
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (!updateInfo || installingUpdate) return;
+    setInstallingUpdate(true);
+    setInstallProgress(0);
+    setUpdateError('');
+    try {
+      const outcome = await downloadAndInstallApk(updateInfo, (f) => setInstallProgress(f));
+      if (outcome === 'installed') {
+        toast.show({ message: 'Opening installer…' });
+      } else {
+        toast.show({ message: 'Opened update download in browser.' });
+      }
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Could not install update.');
+    } finally {
+      setInstallingUpdate(false);
+    }
+  };
 
   const activeProvider = getProviderSpec(s.aiProvider);
   const activeRoom = normalizeRoomTheme(s.roomTheme);
@@ -222,7 +272,7 @@ export default function ProfileScreen() {
         <NavRow
           icon="sparkles"
           title="AI Agent"
-          subtitle={`${activeProvider.name} · OpenAI, Gemini, Claude, Grok, Meta Muse`}
+          subtitle={`Optional · ${activeProvider.shortName} (BYO key)`}
           color={c.sageDeep}
           onPress={() => router.push('/ai-settings' as never)}
         />
@@ -369,7 +419,7 @@ export default function ProfileScreen() {
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>Data & Privacy</Text>
       <Card style={{ marginTop: t.spacing.md, gap: t.spacing.md }}>
         <Text variant="body" color={c.sub}>
-          All tasks, routines, subjects, focus history, and insights stay locally on your device. Backups exclude API keys.
+          All tasks, routines, subjects, focus history, and insights stay locally on your device. Backups exclude API keys. AI is optional and opt-in.
         </Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button title="Export JSON" icon="upload" kind="secondary" compact style={{ flex: 1 }} onPress={exportBackup} />
@@ -378,6 +428,14 @@ export default function ProfileScreen() {
         <SettingRow label="Private lock screen" note="Hide task names on reminder notifications.">
           <Toggle value={s.privacyMode} onChange={(v) => s.set({ privacyMode: v })} label="Private lock screen" />
         </SettingRow>
+        <View style={{ height: 1, backgroundColor: c.border }} />
+        <NavRow
+          icon="shield"
+          title="About & Privacy Policy"
+          subtitle="Optional AI disclosure, permissions & local-first terms"
+          color={c.blueText}
+          onPress={() => router.push('/about' as never)}
+        />
       </Card>
 
       {/* Tour & Testing */}
@@ -411,8 +469,76 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
+      {/* App Updates */}
+      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Updates</Text>
+      <Card style={{ marginTop: t.spacing.md, gap: t.spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="taskTitle">Northern Day v{appVersion}</Text>
+            <Text variant="caption" color={c.sub}>
+              {updateInfo
+                ? updateInfo.hasUpdate
+                  ? `${updateInfo.tagName} available${updateInfo.apkSizeBytes ? ` · ${formatBytesMB(updateInfo.apkSizeBytes)}` : ''}`
+                  : 'You’re running the latest release'
+                : 'Check GitHub Releases for newer APKs'}
+            </Text>
+          </View>
+          {updateInfo && !updateInfo.hasUpdate && (
+            <Icon name="check" size={18} color={c.sageDeep} strokeWidth={2.6} />
+          )}
+        </View>
+
+        {!!updateError && (
+          <View
+            accessibilityRole="alert"
+            style={{ padding: 10, borderRadius: t.radius.sm, backgroundColor: c.mustFill }}
+          >
+            <Text variant="caption" color={c.mustText}>{updateError}</Text>
+          </View>
+        )}
+
+        {updateInfo?.hasUpdate && !!updateInfo.notesPreview && (
+          <View style={{ padding: 10, borderRadius: t.radius.sm, backgroundColor: c.surfaceAlt }}>
+            <Text variant="caption" color={c.sub}>{updateInfo.notesPreview}</Text>
+          </View>
+        )}
+
+        {installingUpdate && (
+          <View style={{ gap: 4 }}>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: c.trackFill, overflow: 'hidden' }}>
+              <View style={{ height: 6, width: `${Math.max(5, Math.round(installProgress * 100))}%`, backgroundColor: c.sage, borderRadius: 3 }} />
+            </View>
+            <Text variant="caption" color={c.sub}>
+              Downloading update… {Math.round(installProgress * 100)}%
+            </Text>
+          </View>
+        )}
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button
+            title={checkingUpdate ? 'Checking…' : 'Check for updates'}
+            icon="refresh"
+            kind="secondary"
+            compact
+            style={{ flex: 1 }}
+            disabled={checkingUpdate || installingUpdate}
+            onPress={handleCheckUpdate}
+          />
+          {updateInfo?.hasUpdate && (
+            <Button
+              title={installingUpdate ? 'Installing…' : 'Install update'}
+              icon="download"
+              compact
+              style={{ flex: 1 }}
+              disabled={installingUpdate}
+              onPress={handleInstallUpdate}
+            />
+          )}
+        </View>
+      </Card>
+
       <Text variant="caption" color={c.faint} center style={{ marginTop: t.spacing.xl }}>
-        Northern Day v2.2.0 · {todayISO()}
+        Northern Day v{appVersion} · {todayISO()}
       </Text>
 
       <AppTourModal visible={tourOpen} onClose={() => setTourOpen(false)} />

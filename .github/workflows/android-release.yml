@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.2.0)'
+        description: 'Release tag to publish (e.g. v2.3.0)'
         required: true
-        default: 'v2.2.0'
+        default: 'v2.3.0'
 
 permissions:
   contents: write
@@ -132,11 +132,12 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **Animated Room Pets**: Choose from 5 gently animated companions — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — anchored directly onto each room's rug and selectable on the **Room** tab and in **Profile → Appearance**.
-          - **Voice Capture & AI Sorting**: Built-in microphone dictation (\`expo-speech-recognition\`) in both **Brain dump** and **Plan my day**, plus optional **AI** / **Sort with AI** deciphering into structured tasks.
-          - **Simplified AI Agent Page**: Streamlined provider pills, inline **Get key ↗** link, compact model chips, and collapsible *How to get a key* and *Advanced* sections.
-          - **Keyboard White Bar & Placeholder Fixes**: Eliminated the white bar gap above the Android keyboard via \`expo-system-ui\` root background sync and native resize handling; replaced verbose/truncated field placeholders with short generic prompts.
-          - **Uniform UI Formatting**: Consistent Back headers, calm non-springy transitions, high-contrast Velvet Dark pills, and warm Sepia light mode throughout.
+          - **In-Room Tamagotchi Pets**: Interactive **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** care built right inside the Room illustration — status chip (\`Full\`, \`Joy\`, \`Rest\`, Bond Level), tappable pet, and **Feed / Pet / Play / Nap** dock, plus task-completion bonuses.
+          - **Richer Pet Animations**: Auto eye-blinking, gentle rug wandering, sleeping \`Zzz\` drift, and heart/treat/sparkle reaction bursts (all calm easing, respecting \`Reduce motion\`).
+          - **About & Privacy Policy Page**: Clear local-first policy inside **Profile → Data & Privacy → About & Privacy Policy** confirming that **AI is optional and opt-in, never required**.
+          - **In-App Check & Install Updates**: New **Updates** card at the bottom of **Profile** checking GitHub Releases, showing download progress, and launching the Android APK installer directly.
+          - **New Alpine Dawn App Icon**: Full-bleed mountain peaks, pine ridge, glowing cabin window, sun halo, and North Star across launcher, splash, and monochrome themed icons.
+          - **Dark Mode Toggle Contrast Fix**: Replaced low-contrast switches with crisp M3 toggles (bright pine ON track + checkmark vs. outlined dark OFF track) and stronger selected segment borders.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

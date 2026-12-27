@@ -2,7 +2,7 @@
   "expo": {
     "name": "Northern Day",
     "slug": "northern-day",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "northernday",
@@ -21,13 +21,13 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F2E8D5",
+        "backgroundColor": "#233429",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.northernday.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
       "backgroundColor": "#16141B",
@@ -36,6 +36,7 @@
         "WRITE_CALENDAR",
         "ACCESS_COARSE_LOCATION",
         "RECORD_AUDIO",
+        "REQUEST_INSTALL_PACKAGES",
         "INTERNET"
       ]
     },

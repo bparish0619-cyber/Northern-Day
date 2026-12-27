@@ -97,7 +97,7 @@ export default function AiSettingsScreen() {
 
       <Text variant="display" style={{ marginTop: 6 }}>AI Agent</Text>
       <Text variant="body" color={c.sub} style={{ marginTop: 4 }}>
-        Optional. Use your own API key.
+        Optional & opt-in — not required to use Northern Day. Bring your own API key.
       </Text>
 
       {/* Compact Provider Pills */}

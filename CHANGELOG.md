@@ -4,6 +4,28 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-26
+
+### Added
+- **In-Room Tamagotchi Pet System**:
+  - New persisted, guilt-free `lib/store/pet.ts` store with `Full`, `Joy`, `Rest`, bond XP/levels, sleeping state, and automatic bonus boosts when completing real-world tasks.
+  - Built directly inside the **Room** illustration (`components/Room.tsx`): translucent top-left status HUD (`Lv.X`, mini colored bars), tappable pet on the rug, and sleek bottom Liquid Glass dock (**Feed**, **Pet**, **Play**, **Nap / Wake**).
+- **Expanded Pet Animations**:
+  - Upgraded `components/RoomPet.tsx` with automatic eye-blinking, gentle horizontal rug wandering, cozy sleeping `Zzz` drift, and interactive care reaction bursts (floating hearts, treats, sparkles).
+- **About & Privacy Policy Page (`app/about.tsx`)**:
+  - Accessible via **Profile → Data & Privacy → About & Privacy Policy**.
+  - Prominently clarifies that **AI is strictly optional and opt-in — never required to use the app**, plus clear privacy sections for local storage, permissions, external connections, API keys, and data deletion.
+- **In-App Check & Install Updates**:
+  - New `lib/updater.ts` (using `expo-file-system/legacy` + `expo-intent-launcher`) and **Updates** card at the bottom of **Profile** that checks GitHub Releases, shows version/size/notes + download progress bar, and launches the Android APK installer directly (with browser fallback).
+- **Redesigned App Icon**:
+  - Full-bleed alpine twilight-to-dawn mountain peaks, pine ridge, glowing cabin window, sun halo, and North Star across `icon.png`, Android adaptive foreground/background, Android 13+ monochrome icon, `splash-icon.png`, `logo-mark.png`, and `favicon.png`.
+
+### Fixed
+- **Dark Mode Toggle Contrast**: replaced the low-contrast native `Switch` with a custom Material Design 3 `Toggle` (`components/controls.tsx`) featuring a bright pine-green ON track (`#5DA059`) + white thumb with checkmark vs. an outlined dark muted OFF track (`#231F2C`) + smaller slate thumb, plus stronger selected borders on `SegmentedControl`.
+
+### Changed
+- **Version bumped** to `2.3.0` (`versionCode` 7) with `REQUEST_INSTALL_PACKAGES` permission for Android in-app APK updates.
+
 ## [2.2.0] - 2026-12-26
 
 ### Added
@@ -73,6 +95,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.3.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v1.1.0...v2.0.0

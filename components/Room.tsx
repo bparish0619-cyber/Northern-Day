@@ -2,7 +2,7 @@
 // and live Open-Meteo weather (sun, clouds, fog, rain, snow, storm, moon & stars).
 // Default room is a cozy timber cabin in the mountains, with 3 distinct alternatives.
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, {
   Circle,
   ClipPath,
@@ -20,11 +20,12 @@ import Svg, {
 import { useTheme } from '../theme';
 import { useWeather } from '../lib/store/weather';
 import { RoomTheme, useSettings } from '../lib/store/settings';
+import { petBondTitle, petLevel, usePet } from '../lib/store/pet';
 import { formatTemp } from '../lib/weather';
 import { WeatherCondition, PetType } from '../lib/types';
 import { GlassSurface } from './GlassSurface';
 import { Icon, weatherIconName } from './Icons';
-import { RoomPet } from './RoomPet';
+import { PET_OPTIONS, RoomPet } from './RoomPet';
 import { Text } from './Text';
 
 export type RoomTimeState = 'morning' | 'afternoon' | 'sunset' | 'night';
@@ -79,6 +80,7 @@ interface Props {
   themeOverride?: CanonicalRoomTheme;
   petOverride?: PetType;
   animatePet?: boolean;
+  showPetHud?: boolean;
   rain?: boolean;
   weatherOverride?: WeatherCondition | null;
   completion?: number;
@@ -91,6 +93,7 @@ export function Room({
   themeOverride,
   petOverride,
   animatePet = true,
+  showPetHud = false,
   rain = false,
   weatherOverride,
   completion = 0,
@@ -104,11 +107,20 @@ export function Room({
   const reduceMotion = useSettings((s) => s.reduceMotion);
   const weatherSnap = useWeather((s) => s.snapshot);
   const tempUnit = useWeather((s) => s.tempUnit);
+  const petCare = usePet();
   const [boxWidth, setBoxWidth] = useState(340);
+
+  useEffect(() => {
+    if (showPetHud) {
+      petCare.applyDecay();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showPetHud]);
 
   const s = state ?? live;
   const room = themeOverride ?? normalizeRoomTheme(storedTheme);
   const pet: PetType = petOverride ?? storedPet ?? 'bunny';
+  const petMeta = PET_OPTIONS.find((o) => o.id === pet) ?? PET_OPTIONS[2];
   const sky = SKY_PALETTES[s];
   const condition: WeatherCondition | null =
     weatherOverride !== undefined ? weatherOverride : rain ? 'rain' : weatherSnap?.condition ?? null;
@@ -125,9 +137,9 @@ export function Room({
 
   const scale = Math.max(boxWidth / 340, height / 176);
   const anchor = PET_ANCHOR[room];
-  const petSize = Math.round(52 * scale);
+  const petSize = Math.round((showPetHud ? 56 : 52) * scale);
   const petLeft = boxWidth / 2 + (anchor.x - 170) * scale - petSize / 2;
-  const petTop = height / 2 + (anchor.y - 88) * scale - petSize * 0.56;
+  const petTop = height / 2 + (anchor.y - 88) * scale - petSize * 0.56 - (showPetHud ? 20 : 0);
 
   const renderWeatherOverlay = (x: number, y: number, w: number, h: number) => (
     <G>
@@ -406,16 +418,93 @@ export function Room({
         <Rect x={0} y={0} width={340} height={176} fill={sky.tint} opacity={Math.max(0, sky.tintOpacity - completion * 0.04)} />
       </Svg>
 
-      {/* Animated Room Pet anchored to each room's rug */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: petLeft, top: petTop }}>
-        <RoomPet
-          pet={pet}
-          size={petSize}
-          completion={completion}
-          animate={animatePet}
-          reduceMotion={reduceMotion}
-        />
+      {/* Animated Room Pet anchored to each room's rug (tap to pet!) */}
+      <View
+        pointerEvents={showPetHud ? 'box-none' : 'none'}
+        style={{ position: 'absolute', left: petLeft, top: petTop }}
+      >
+        {showPetHud ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Pet your ${petMeta.label}`}
+            onPress={() => petCare.pet()}
+          >
+            <RoomPet
+              pet={pet}
+              size={petSize}
+              completion={completion}
+              animate={animatePet}
+              reduceMotion={reduceMotion}
+              sleeping={petCare.sleeping}
+              wander={!petCare.sleeping}
+              reaction={petCare.lastAction}
+              reactionKey={petCare.lastActionAt}
+            />
+          </Pressable>
+        ) : (
+          <RoomPet
+            pet={pet}
+            size={petSize}
+            completion={completion}
+            animate={animatePet}
+            reduceMotion={reduceMotion}
+            sleeping={animatePet ? petCare.sleeping : false}
+            wander={animatePet && !petCare.sleeping}
+            reaction={animatePet ? petCare.lastAction : 'idle'}
+            reactionKey={animatePet ? petCare.lastActionAt : 0}
+          />
+        )}
       </View>
+
+      {/* Integrated Tamagotchi status badge (top-left of room graphic) */}
+      {showPetHud && (
+        <View style={styles.hudTopLeft}>
+          <GlassSurface
+            borderRadius={t.radius.md}
+            intensity={32}
+            contentStyle={{ paddingHorizontal: 10, paddingVertical: 6, gap: 4 }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: t.colors.ink, fontSize: 11 }}>
+                {petMeta.label} · Lv.{petLevel(petCare.bondXp)}
+              </Text>
+              <Text variant="caption" color={t.colors.sub} style={{ fontSize: 9.5 }}>
+                {petCare.sleeping ? 'Napping' : petBondTitle(petCare.bondXp)}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <MiniMeter label="Full" value={petCare.hunger} color="#E8B86A" track={t.colors.trackFill} textColor={t.colors.sub} />
+              <MiniMeter label="Joy" value={petCare.happiness} color="#E39270" track={t.colors.trackFill} textColor={t.colors.sub} />
+              <MiniMeter label="Rest" value={petCare.energy} color="#82AED8" track={t.colors.trackFill} textColor={t.colors.sub} />
+            </View>
+          </GlassSurface>
+        </View>
+      )}
+
+      {/* Integrated Tamagotchi action dock built into bottom of room graphic */}
+      {showPetHud && (
+        <View style={styles.hudBottom}>
+          <GlassSurface
+            borderRadius={t.radius.pill}
+            intensity={36}
+            strong
+            contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 5 }}
+          >
+            <HudAction icon="bowl" label="Feed" onPress={() => petCare.feed()} color={t.colors.amber} textColor={t.colors.ink} />
+            <HudAction icon="heart" label="Pet" onPress={() => petCare.pet()} color={t.colors.terra} textColor={t.colors.ink} />
+            <HudAction icon="sparkles" label="Play" onPress={() => petCare.play()} color={t.colors.sageDeep} textColor={t.colors.ink} />
+            <HudAction
+              icon="moon"
+              label={petCare.sleeping ? 'Wake' : 'Nap'}
+              onPress={() => petCare.toggleSleep()}
+              color={t.colors.blueText}
+              textColor={t.colors.ink}
+              active={petCare.sleeping}
+              activeBg={t.colors.secondaryContainer}
+            />
+          </GlassSurface>
+        </View>
+      )}
 
       {showWeatherBadge && weatherSnap && (
         <View style={styles.badgePos}>
@@ -431,7 +520,63 @@ export function Room({
   );
 }
 
+function MiniMeter({ label, value, color, track, textColor }: { label: string; value: number; color: string; track: string; textColor: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+      <Text variant="caption" style={{ fontSize: 9, color: textColor }}>{label}</Text>
+      <View style={{ width: 28, height: 5, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.max(4, Math.min(100, value))}%`, height: 5, borderRadius: 3, backgroundColor: color }} />
+      </View>
+    </View>
+  );
+}
+
+function HudAction({
+  icon,
+  label,
+  onPress,
+  color,
+  textColor,
+  active,
+  activeBg,
+}: {
+  icon: 'bowl' | 'heart' | 'sparkles' | 'moon';
+  label: string;
+  onPress: () => void;
+  color: string;
+  textColor: string;
+  active?: boolean;
+  activeBg?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+        minHeight: 34,
+        paddingHorizontal: 8,
+        borderRadius: 999,
+        backgroundColor: active ? activeBg : 'transparent',
+        opacity: pressed ? 0.72 : 1,
+      })}
+    >
+      <Icon name={icon} size={13} color={color} />
+      <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: textColor, fontSize: 11 }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   badgePos: { position: 'absolute', top: 10, right: 10 },
   badgeInner: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5 },
+  hudTopLeft: { position: 'absolute', top: 10, left: 10 },
+  hudBottom: { position: 'absolute', left: 10, right: 10, bottom: 10 },
 });

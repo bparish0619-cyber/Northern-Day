@@ -9,19 +9,19 @@ OAuth tokens). There is no application backend.
 
 | Path | Responsibility |
 | --- | --- |
-| `app/` | File-based routes (`focus`, `ai-settings`, `study-ai`, `insights`, `ambience`, `subjects`, `weather-settings`, `calendar-sync`, `planning`, `replan`, `evening`, `onboarding`, `task/[id]`) |
-| `app/(tabs)/` | Today, Room, Plan (incl. auto-expanded Week & 7-day Study scheduler), and Profile navigation |
-| `components/` | Material Design 3 + Liquid Glass UI (`GlassSurface`, `Avatar`, `Icons`, `Room`, `TabBar`, `ProgressRing`, `HeatmapGrid`, `MiniAmbienceBar`, `AppTourModal`, `TaskCard`) |
-| `lib/store/` | Persisted Zustand stores (`tasks`, `settings`, `study`, `weather`) + runtime `ambience` audio controller |
+| `app/` | File-based routes (`focus`, `about`, `ai-settings`, `study-ai`, `insights`, `ambience`, `subjects`, `weather-settings`, `calendar-sync`, `planning`, `replan`, `evening`, `onboarding`, `task/[id]`) |
+| `app/(tabs)/` | Today, Room (with integrated Tamagotchi HUD), Plan (incl. auto-expanded Week & 7-day Study scheduler), and Profile (incl. Updates checker) navigation |
+| `components/` | Material Design 3 + Liquid Glass UI (`GlassSurface`, `Avatar`, `Icons`, `Room`, `RoomPet`, `VoiceMicButton`, `TabBar`, `ProgressRing`, `HeatmapGrid`, `MiniAmbienceBar`, `AppTourModal`, `TaskCard`) |
+| `lib/store/` | Persisted Zustand stores (`tasks`, `settings`, `study`, `weather`, `pet`) + runtime `ambience` audio controller |
 | `lib/study/` | Pure domain engines (`ai`, `focus`, `energy`, `scheduler`, `insights`, `quickCapture`, `persona`, `soundscapeWav`, `backup`) |
-| `lib/` | Core types, parsing, calendar sync (`calendar`, `ics`), weather (`weather`), secure key vault (`secureKeys`), notifications |
+| `lib/` | Core types, parsing, calendar sync (`calendar`, `ics`), weather (`weather`), secure key vault (`secureKeys`), notifications, in-app updater (`updater`) |
 | `theme/` | Warm Sepia light & Velvet Dark tokens, M3 roles, liquid glass optics, calm timing durations, `ThemeProvider` |
 
 ## Key Integrations
 
-- **Living Rooms (`components/Room.tsx`)**: 4 selectable SVG rooms (`cabin`,
+- **Living Rooms & Tamagotchi Pets (`components/Room.tsx` + `components/RoomPet.tsx` + `lib/store/pet.ts`)**: 4 selectable SVG rooms (`cabin`,
   `loft`, `greenhouse`, `library`) driven by the real clock, task completion,
-  and live weather conditions.
+  and live weather conditions, plus 5 animated companions (`puppy`, `kitty`, `bunny`, `chicken`, `raven`) with integrated guilt-free Feed/Pet/Play/Nap care controls.
 - **Multi-provider AI (`lib/study/ai.ts`)**: direct client-side HTTPS calls to
   OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse with
   step-by-step key guides and direct links.

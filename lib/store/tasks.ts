@@ -68,14 +68,23 @@ export const useTasks = create<TasksState>()(
       updateTask: (id, patch) =>
         set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
       removeTask: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
-      setStatus: (id, status) =>
+      setStatus: (id, status) => {
+        const prev = get().tasks.find((t) => t.id === id);
         set((s) => ({
           tasks: s.tasks.map((t) =>
             t.id === id
               ? { ...t, status, completedAt: status === 'completed' ? Date.now() : t.completedAt }
               : t
           ),
-        })),
+        }));
+        if (status === 'completed' && prev && prev.status !== 'completed') {
+          try {
+            // Lazy require avoids any store initialization cycle
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            require('./pet').usePet.getState().rewardTaskDone();
+          } catch {}
+        }
+      },
 
       addRoutine: (partial) => {
         const routine: Routine = {

@@ -105,7 +105,7 @@ export default function RoomScreen() {
       </Text>
 
       <View style={{ marginTop: t.spacing.lg }}>
-        <Room completion={completion} height={isTablet ? 300 : 230} />
+        <Room completion={completion} height={isTablet ? 330 : 268} showPetHud />
       </View>
 
       {/* Visible Alternative Room Theme Picker */}

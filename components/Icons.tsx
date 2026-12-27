@@ -46,7 +46,11 @@ export type IconName =
   | 'inbox'
   | 'tour'
   | 'swap'
-  | 'mic';
+  | 'mic'
+  | 'heart'
+  | 'bowl'
+  | 'info'
+  | 'shield';
 
 export function Icon({
   name,
@@ -291,6 +295,28 @@ export function Icon({
         <>
           <Rect x={9} y={3} width={6} height={11} rx={3} {...p} />
           <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" {...p} />
+        </>
+      )}
+      {name === 'heart' && (
+        <Path d="M12 20s-7-4.6-7-9.6A4.2 4.2 0 0 1 12 7.5a4.2 4.2 0 0 1 7 2.9C19 15.4 12 20 12 20z" {...p} />
+      )}
+      {name === 'bowl' && (
+        <>
+          <Path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z" {...p} />
+          <Path d="M8.5 8.5c0-1.4 1.2-2.2 2.2-2.2M13.5 8.5c0-1.4 1.2-2.2 2.2-2.2" {...p} />
+        </>
+      )}
+      {name === 'info' && (
+        <>
+          <Circle cx={12} cy={12} r={9} {...p} />
+          <Line x1={12} y1={11} x2={12} y2={16} {...p} />
+          <Circle cx={12} cy={7.8} r={0.9} fill={color} />
+        </>
+      )}
+      {name === 'shield' && (
+        <>
+          <Path d="M12 3l7.5 3v5.8c0 4.6-3.2 8.2-7.5 9.2-4.3-1-7.5-4.6-7.5-9.2V6L12 3z" {...p} />
+          <Path d="M9 12l2 2 4-4" {...p} />
         </>
       )}
     </Svg>
