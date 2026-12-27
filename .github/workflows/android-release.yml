@@ -136,7 +136,7 @@ jobs:
           - **Profile Avatars & Photo Upload**: Pick from 8 illustrated SVG emblems or upload a custom photo from your library.
           - **Dark Mode Readability**: High-contrast bright cream text on selected pills, buttons, and calendar indicators across Velvet Dark mode.
           - **Calm Motion**: Removed springy/bouncy animations in favor of quiet, steady ease-out and fade transitions.
-          - **Expanded Weather Units**: Quick **Imperial / Metric** presets plus independent controls for Temperature (`°F` / `°C`), Wind speed (`mph` / `km/h` / `m/s` / `knots`), and Rain totals (`in` / `mm`).
+          - **Expanded Weather Units**: Quick **Imperial / Metric** presets plus independent controls for Temperature (\`°F\` / \`°C\`), Wind speed (\`mph\` / \`km/h\` / \`m/s\` / \`knots\`), and Rain totals (\`in\` / \`mm\`).
           - **Guided AI Agent Key Setup**: Clear 3-step instructions with direct links to get API keys for OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse.
           - **3-Step Calendar Sync**: Straightforward Load → Checkboxes (Select all / Reset) → Save selection & sync flow with unsaved-change feedback.
           - **Auto-Shown Plan Events & Brain Dump Keyboard Fix**: Week view shows all 7 days' events by default with per-day and global Hide/Show toggles, and Brain Dump scrolls clear of the keyboard when focused.
