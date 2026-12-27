@@ -4,6 +4,17 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-26
+
+### Fixed
+- **Selected Pill & Active Tab Highlights on Android**: removed `android_ripple={{ borderless: true }}` and `elevation` from `SegmentedControl` (`components/controls.tsx`) and `TabBar` (`components/TabBar.tsx`), which had masked the selected background fill on Android in both Sepia Light and Velvet Dark modes. Active segments and tabs now render unmistakable solid fills and crisp borders.
+
+### Changed
+- **Individual Liquid Glass Pet Buttons**: split the single pet care capsule bar inside the **Room** graphic into 4 individual floating Liquid Glass pill buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**).
+- **Onboarding Picks Room & Pet Up Front**: moved Room selection near the start of onboarding (right after name) and added a dedicated live **Choose your pet** step featuring all 5 animated companions inside your selected room.
+- **Compact Settings Layout**: reorganized everything below **Connected features** on the **Profile** tab into matching compact `NavRow` items (**Appearance & Room**, **Planning & Focus**, **Data & Privacy**, **About & Privacy Policy**, and **Check for updates**) backed by focused sub-screens (`app/appearance-settings.tsx`, `app/planning-settings.tsx`, `app/data-settings.tsx`) and a collapsible profile editor.
+- **Version bumped** to `2.4.0` (`versionCode` 8).
+
 ## [2.3.0] - 2026-12-26
 
 ### Added
@@ -95,6 +106,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.4.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.0.0...v2.1.0

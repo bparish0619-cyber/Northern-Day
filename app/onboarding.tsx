@@ -7,19 +7,23 @@ import { Text } from '../components/Text';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { TextField } from '../components/controls';
-import { Room } from '../components/Room';
+import { Room, ROOM_THEME_OPTIONS } from '../components/Room';
+import { PET_OPTIONS, RoomPet } from '../components/RoomPet';
 import { BrandMark } from '../components/BrandMark';
 import { Icon } from '../components/Icons';
 import { useTheme } from '../theme';
 import { NotificationLevel, PlanningStyle, RoomTheme, useSettings } from '../lib/store/settings';
-import { minToLabel } from '../lib/types';
+import { minToLabel, PetType } from '../lib/types';
 import { connectAndSyncCalendar } from '../lib/calendar';
 
 type Step =
-  | 'welcome' | 'name' | 'dayShape' | 'style' | 'notifLevel'
-  | 'notifPermission' | 'calendar' | 'roomTheme' | 'ready';
+  | 'welcome' | 'name' | 'roomTheme' | 'pet' | 'dayShape' | 'style'
+  | 'notifLevel' | 'notifPermission' | 'calendar' | 'ready';
 
-const ORDER: Step[] = ['welcome', 'name', 'dayShape', 'style', 'notifLevel', 'notifPermission', 'calendar', 'roomTheme', 'ready'];
+const ORDER: Step[] = [
+  'welcome', 'name', 'roomTheme', 'pet', 'dayShape', 'style',
+  'notifLevel', 'notifPermission', 'calendar', 'ready',
+];
 
 function TimeStepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const t = useTheme();
@@ -47,9 +51,17 @@ function ChoiceCard({ title, note, selected, onPress }: { title: string; note: s
   const t = useTheme();
   return (
     <Pressable accessibilityRole="radio" accessibilityState={{ selected }} onPress={onPress}>
-      <Card style={{ borderColor: selected ? t.colors.sage : t.colors.border, borderWidth: selected ? 2 : 1 }}>
-        <Text variant="cardTitle">{title}</Text>
-        <Text variant="body" color={t.colors.sub} style={{ marginTop: 2 }}>{note}</Text>
+      <Card
+        style={{
+          borderColor: selected ? (t.dark ? '#8AD085' : t.colors.sage) : t.colors.border,
+          borderWidth: selected ? 2 : 1,
+          backgroundColor: selected ? t.colors.primaryContainer : t.colors.surface,
+        }}
+      >
+        <Text variant="cardTitle" color={selected ? t.colors.onPrimaryContainer : t.colors.ink}>{title}</Text>
+        <Text variant="body" color={selected ? t.colors.onPrimaryContainer : t.colors.sub} style={{ marginTop: 2, opacity: selected ? 0.88 : 1 }}>
+          {note}
+        </Text>
       </Card>
     </Pressable>
   );
@@ -68,6 +80,7 @@ export default function OnboardingScreen() {
   const [style, setStyle] = useState<PlanningStyle>('flexible');
   const [level, setLevel] = useState<NotificationLevel>('important');
   const [roomTheme, setRoomTheme] = useState<RoomTheme>('cabin');
+  const [pet, setPet] = useState<PetType>('bunny');
   const [calendarBusy, setCalendarBusy] = useState(false);
   const [calendarMessage, setCalendarMessage] = useState('');
 
@@ -78,9 +91,16 @@ export default function OnboardingScreen() {
 
   const finish = () => {
     settings.set({
-      onboarded: true, name: name.trim(), wakeMin: wake, sleepMin: sleep,
-      lunchMin: lunch, dinnerMin: dinner, planningStyle: style,
-      notificationLevel: level, roomTheme,
+      onboarded: true,
+      name: name.trim(),
+      wakeMin: wake,
+      sleepMin: sleep,
+      lunchMin: lunch,
+      dinnerMin: dinner,
+      planningStyle: style,
+      notificationLevel: level,
+      roomTheme,
+      petType: pet,
     });
     router.replace('/(tabs)/today');
   };
@@ -92,7 +112,7 @@ export default function OnboardingScreen() {
   );
 
   return (
-    <Screen padBottom={32}>
+    <Screen padBottom={36}>
       <View style={{ marginTop: t.spacing.xl }}>
         {step !== 'welcome' && (
           <View style={{ marginBottom: t.spacing.xl }}>
@@ -127,9 +147,10 @@ export default function OnboardingScreen() {
             </View>
           </View>
         )}
+
         {step === 'welcome' && (
-          <View style={{ alignItems: 'center', marginTop: 80 }}>
-            <BrandMark size={136} />
+          <View style={{ alignItems: 'center', marginTop: 72 }}>
+            <BrandMark size={132} style={{ borderRadius: 32 }} />
             <Text variant="display" style={{ marginTop: t.spacing.xl }}>Northern Day</Text>
             <Text variant="body" color={t.colors.sub} style={{ marginTop: 6 }}>Your day, made manageable.</Text>
             <Button title="Get started" onPress={next} style={{ marginTop: 48, alignSelf: 'stretch' }} />
@@ -143,6 +164,102 @@ export default function OnboardingScreen() {
             <TextField value={name} onChangeText={setName} placeholder="Your name" autoFocus style={{ marginTop: t.spacing.xl }} accessibilityLabel="Your name" />
             <Button title="Continue" onPress={next} style={{ marginTop: t.spacing.xl }} />
             <Skip />
+          </>
+        )}
+
+        {step === 'roomTheme' && (
+          <>
+            <Text variant="display">Pick your room</Text>
+            <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>
+              A calm space that shifts with the clock and local weather.
+            </Text>
+            <View style={{ gap: t.spacing.md, marginTop: t.spacing.lg }}>
+              {ROOM_THEME_OPTIONS.map((opt) => {
+                const selected = roomTheme === opt.id;
+                return (
+                  <Pressable key={opt.id} accessibilityRole="radio" accessibilityState={{ selected }} onPress={() => setRoomTheme(opt.id)}>
+                    <View
+                      style={{
+                        borderRadius: t.radius.lg,
+                        borderWidth: selected ? 2.4 : 1,
+                        borderColor: selected ? (t.dark ? '#8AD085' : t.colors.sage) : t.colors.border,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <Room
+                        themeOverride={opt.id}
+                        petOverride={pet}
+                        animatePet={false}
+                        showWeatherBadge={false}
+                        state={opt.id === 'library' ? 'night' : opt.id === 'loft' ? 'sunset' : opt.id === 'greenhouse' ? 'afternoon' : 'morning'}
+                        height={102}
+                      />
+                    </View>
+                    <Text
+                      variant="caption"
+                      color={selected ? t.colors.sageDeep : t.colors.sub}
+                      style={{ marginTop: 4, fontFamily: selected ? 'Karla_700Bold' : 'Karla_400Regular' }}
+                    >
+                      {opt.label}{selected ? ' · Selected' : ''}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Button title="Continue" onPress={next} style={{ marginTop: t.spacing.xl }} />
+          </>
+        )}
+
+        {step === 'pet' && (
+          <>
+            <Text variant="display">Choose your pet</Text>
+            <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>
+              A cozy companion who lives on your rug and cheers you on.
+            </Text>
+            <View style={{ marginTop: t.spacing.lg }}>
+              <Room
+                themeOverride={roomTheme as 'cabin' | 'loft' | 'greenhouse' | 'library'}
+                petOverride={pet}
+                state="morning"
+                showWeatherBadge={false}
+                height={156}
+              />
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: t.spacing.lg }}>
+              {PET_OPTIONS.map((opt) => {
+                const selected = pet === opt.id;
+                return (
+                  <Pressable
+                    key={opt.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    onPress={() => setPet(opt.id)}
+                    style={{
+                      width: '30.8%',
+                      paddingVertical: 10,
+                      paddingHorizontal: 6,
+                      borderRadius: t.radius.md,
+                      backgroundColor: selected ? t.colors.primaryContainer : t.colors.surface,
+                      borderWidth: selected ? 2 : 1,
+                      borderColor: selected ? (t.dark ? '#8AD085' : t.colors.sage) : t.colors.border,
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    <RoomPet pet={opt.id} size={44} animate={selected} reduceMotion={t.reduceMotion} />
+                    <Text
+                      variant="caption"
+                      color={selected ? t.colors.onPrimaryContainer : t.colors.ink}
+                      style={{ fontFamily: selected ? 'Karla_700Bold' : 'Karla_600SemiBold' }}
+                      numberOfLines={1}
+                    >
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Button title="Continue" onPress={next} style={{ marginTop: t.spacing.xl }} />
           </>
         )}
 
@@ -224,7 +341,7 @@ export default function OnboardingScreen() {
           <>
             <Text variant="display">Your calendar{'\n'}(optional)</Text>
             <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>
-              Northern Day can plan around existing events. It never writes to your calendar. Totally optional.
+              Northern Day can plan around existing events. Totally optional.
             </Text>
             <Button
               title={calendarBusy ? 'Connecting…' : 'Connect & import'}
@@ -259,29 +376,15 @@ export default function OnboardingScreen() {
           </>
         )}
 
-        {step === 'roomTheme' && (
-          <>
-            <Text variant="display">Pick your room</Text>
-            <Text variant="body" color={t.colors.sub} style={{ marginTop: 8 }}>A tiny companion space that lives through your day.</Text>
-            <View style={{ gap: t.spacing.md, marginTop: t.spacing.xl }}>
-              {(['cabin', 'loft', 'greenhouse', 'library'] as const).map((rt) => (
-                <Pressable key={rt} accessibilityRole="radio" accessibilityState={{ selected: roomTheme === rt }} onPress={() => setRoomTheme(rt)}>
-                  <View style={{ borderRadius: t.radius.lg, borderWidth: roomTheme === rt ? 2 : 0, borderColor: t.colors.sage, overflow: 'hidden' }}>
-                    <Room themeOverride={rt} state={rt === 'library' ? 'night' : rt === 'loft' ? 'sunset' : rt === 'greenhouse' ? 'afternoon' : 'morning'} height={106} />
-                  </View>
-                  <Text variant="caption" color={t.colors.sub} style={{ marginTop: 4, textTransform: 'capitalize' }}>
-                    {rt === 'cabin' ? 'Mountain Cabin' : rt === 'loft' ? 'Skyline Loft' : rt === 'greenhouse' ? 'Botanical Nook' : 'Quiet Study'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Button title="Continue" onPress={next} style={{ marginTop: t.spacing.xl }} />
-          </>
-        )}
-
         {step === 'ready' && (
           <View style={{ marginTop: 24 }}>
-            <Room state="morning" height={190} />
+            <Room
+              state="morning"
+              themeOverride={roomTheme as 'cabin' | 'loft' | 'greenhouse' | 'library'}
+              petOverride={pet}
+              showWeatherBadge={false}
+              height={190}
+            />
             <Text variant="display" center style={{ marginTop: t.spacing.xl }}>Your Northern Day{'\n'}is ready</Text>
             <Text variant="body" color={t.colors.sub} center style={{ marginTop: 8 }}>
               Morning light is coming through the window.{'\n'}Let’s decide what today holds.

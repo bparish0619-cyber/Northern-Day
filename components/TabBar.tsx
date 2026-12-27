@@ -40,32 +40,35 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
         accessibilityLabel={meta.label}
-        android_ripple={{ color: t.colors.ripple, borderless: true, radius: 28 }}
         onPress={() => navigation.navigate(route.name as never)}
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          minWidth: MIN_TOUCH,
-          minHeight: MIN_TOUCH,
-          flex: 1,
-          borderRadius: t.radius.pill,
-          backgroundColor: focused ? t.colors.primaryContainer : 'transparent',
-          marginHorizontal: 2,
-          paddingVertical: 4,
-        }}
+        style={{ flex: 1, marginHorizontal: 2 }}
       >
-        <TabIcon
-          name={route.name as TabName}
-          color={focused ? t.colors.onPrimaryContainer : t.colors.faint}
-          focused={focused}
-        />
-        <Text
-          variant="caption"
-          color={focused ? t.colors.onPrimaryContainer : t.colors.sub}
-          style={{ fontFamily: focused ? 'Karla_700Bold' : 'Karla_400Regular', marginTop: 1, fontSize: 10.5 }}
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: MIN_TOUCH,
+            minHeight: MIN_TOUCH,
+            borderRadius: t.radius.pill,
+            backgroundColor: focused ? t.colors.primaryContainer : 'transparent',
+            borderWidth: 1.2,
+            borderColor: focused ? (t.dark ? 'rgba(138,208,133,0.45)' : 'rgba(63,91,61,0.28)') : 'transparent',
+            paddingVertical: 4,
+          }}
         >
-          {meta.label}
-        </Text>
+          <TabIcon
+            name={route.name as TabName}
+            color={focused ? t.colors.onPrimaryContainer : t.colors.faint}
+            focused={focused}
+          />
+          <Text
+            variant="caption"
+            color={focused ? t.colors.onPrimaryContainer : t.colors.sub}
+            style={{ fontFamily: focused ? 'Karla_700Bold' : 'Karla_400Regular', marginTop: 1, fontSize: 10.5 }}
+          >
+            {meta.label}
+          </Text>
+        </View>
       </Pressable>
     );
   };

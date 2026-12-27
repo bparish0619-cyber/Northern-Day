@@ -100,33 +100,30 @@ export function SegmentedControl<T extends string>({
             key={o.key}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            android_ripple={{ color: t.colors.ripple, borderless: true }}
             onPress={() => onChange(o.key)}
-            style={{
-              flex: 1,
-              minHeight: 38,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: t.radius.pill,
-              paddingHorizontal: 6,
-              backgroundColor: selected ? t.colors.sage : 'transparent',
-              borderWidth: selected ? 1 : 0,
-              borderColor: selected ? (t.dark ? '#82C37E' : '#405E3E') : 'transparent',
-              shadowColor: selected ? t.colors.shadow : 'transparent',
-              shadowOpacity: selected ? 0.35 : 0,
-              shadowRadius: 6,
-              shadowOffset: { width: 0, height: 2 },
-              elevation: selected ? 2 : 0,
-            }}
+            style={{ flex: 1 }}
           >
-            <Text
-              variant="bodyBold"
-              color={selected ? t.colors.onSage : t.colors.sub}
-              numberOfLines={1}
-              style={{ fontSize: 12.5 }}
+            <View
+              style={{
+                minHeight: 38,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: t.radius.pill,
+                paddingHorizontal: 8,
+                backgroundColor: selected ? t.colors.sage : 'transparent',
+                borderWidth: 1.5,
+                borderColor: selected ? (t.dark ? '#8AD085' : '#3C5B3A') : 'transparent',
+              }}
             >
-              {o.label}
-            </Text>
+              <Text
+                variant="bodyBold"
+                color={selected ? t.colors.onSage : t.colors.sub}
+                numberOfLines={1}
+                style={{ fontSize: 12.5 }}
+              >
+                {o.label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}

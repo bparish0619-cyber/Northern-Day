@@ -481,28 +481,43 @@ export function Room({
         </View>
       )}
 
-      {/* Integrated Tamagotchi action dock built into bottom of room graphic */}
+      {/* Individual floating Liquid Glass pet interaction buttons */}
       {showPetHud && (
-        <View style={styles.hudBottom}>
-          <GlassSurface
-            borderRadius={t.radius.pill}
-            intensity={36}
-            strong
-            contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 5 }}
-          >
-            <HudAction icon="bowl" label="Feed" onPress={() => petCare.feed()} color={t.colors.amber} textColor={t.colors.ink} />
-            <HudAction icon="heart" label="Pet" onPress={() => petCare.pet()} color={t.colors.terra} textColor={t.colors.ink} />
-            <HudAction icon="sparkles" label="Play" onPress={() => petCare.play()} color={t.colors.sageDeep} textColor={t.colors.ink} />
-            <HudAction
-              icon="moon"
-              label={petCare.sleeping ? 'Wake' : 'Nap'}
-              onPress={() => petCare.toggleSleep()}
-              color={t.colors.blueText}
-              textColor={t.colors.ink}
-              active={petCare.sleeping}
-              activeBg={t.colors.secondaryContainer}
-            />
-          </GlassSurface>
+        <View style={styles.hudBottomRow}>
+          <HudAction
+            icon="bowl"
+            label="Feed"
+            onPress={() => petCare.feed()}
+            color={t.colors.amber}
+            textColor={t.colors.ink}
+            radius={t.radius.pill}
+          />
+          <HudAction
+            icon="heart"
+            label="Pet"
+            onPress={() => petCare.pet()}
+            color={t.colors.terra}
+            textColor={t.colors.ink}
+            radius={t.radius.pill}
+          />
+          <HudAction
+            icon="sparkles"
+            label="Play"
+            onPress={() => petCare.play()}
+            color={t.colors.sageDeep}
+            textColor={t.colors.ink}
+            radius={t.radius.pill}
+          />
+          <HudAction
+            icon="moon"
+            label={petCare.sleeping ? 'Wake' : 'Nap'}
+            onPress={() => petCare.toggleSleep()}
+            color={t.colors.blueText}
+            textColor={t.colors.ink}
+            active={petCare.sleeping}
+            activeBorder={t.colors.blueText}
+            radius={t.radius.pill}
+          />
         </View>
       )}
 
@@ -538,7 +553,8 @@ function HudAction({
   color,
   textColor,
   active,
-  activeBg,
+  activeBorder,
+  radius,
 }: {
   icon: 'bowl' | 'heart' | 'sparkles' | 'moon';
   label: string;
@@ -546,30 +562,36 @@ function HudAction({
   color: string;
   textColor: string;
   active?: boolean;
-  activeBg?: string;
+  activeBorder?: string;
+  radius: number;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected: Boolean(active) }}
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-        minHeight: 34,
-        paddingHorizontal: 8,
-        borderRadius: 999,
-        backgroundColor: active ? activeBg : 'transparent',
-        opacity: pressed ? 0.72 : 1,
-      })}
+      style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.76 : 1 })}
     >
-      <Icon name={icon} size={13} color={color} />
-      <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: textColor, fontSize: 11 }}>
-        {label}
-      </Text>
+      <GlassSurface
+        borderRadius={radius}
+        intensity={38}
+        strong
+        style={active && activeBorder ? { borderColor: activeBorder, borderWidth: 1.5 } : undefined}
+        contentStyle={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 4,
+          minHeight: 36,
+          paddingHorizontal: 6,
+        }}
+      >
+        <Icon name={icon} size={13} color={color} />
+        <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: textColor, fontSize: 11 }} numberOfLines={1}>
+          {label}
+        </Text>
+      </GlassSurface>
     </Pressable>
   );
 }
@@ -578,5 +600,5 @@ const styles = StyleSheet.create({
   badgePos: { position: 'absolute', top: 10, right: 10 },
   badgeInner: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5 },
   hudTopLeft: { position: 'absolute', top: 10, left: 10 },
-  hudBottom: { position: 'absolute', left: 10, right: 10, bottom: 10 },
+  hudBottomRow: { position: 'absolute', left: 10, right: 10, bottom: 10, flexDirection: 'row', gap: 7 },
 });

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.3.0)'
+        description: 'Release tag to publish (e.g. v2.4.0)'
         required: true
-        default: 'v2.3.0'
+        default: 'v2.4.0'
 
 permissions:
   contents: write
@@ -132,12 +132,10 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **In-Room Tamagotchi Pets**: Interactive **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** care built right inside the Room illustration — status chip (\`Full\`, \`Joy\`, \`Rest\`, Bond Level), tappable pet, and **Feed / Pet / Play / Nap** dock, plus task-completion bonuses.
-          - **Richer Pet Animations**: Auto eye-blinking, gentle rug wandering, sleeping \`Zzz\` drift, and heart/treat/sparkle reaction bursts (all calm easing, respecting \`Reduce motion\`).
-          - **About & Privacy Policy Page**: Clear local-first policy inside **Profile → Data & Privacy → About & Privacy Policy** confirming that **AI is optional and opt-in, never required**.
-          - **In-App Check & Install Updates**: New **Updates** card at the bottom of **Profile** checking GitHub Releases, showing download progress, and launching the Android APK installer directly.
-          - **New Alpine Dawn App Icon**: Full-bleed mountain peaks, pine ridge, glowing cabin window, sun halo, and North Star across launcher, splash, and monochrome themed icons.
-          - **Dark Mode Toggle Contrast Fix**: Replaced low-contrast switches with crisp M3 toggles (bright pine ON track + checkmark vs. outlined dark OFF track) and stronger selected segment borders.
+          - **Fixed Selected Pills & Active Tab Highlights**: Removed borderless Android ripple clipping on \`SegmentedControl\` and \`TabBar\` so selected segments (\`Sepia Light\`, \`Dark\`, \`Flexible\`) and the active bottom tab render crisp solid fills and borders in both light and dark modes.
+          - **Individual Liquid Glass Pet Buttons**: Split the Room pet care dock into 4 separate floating Liquid Glass buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**).
+          - **Room & Pet Selection in Onboarding**: Pick both your **Room** and **Pet** right near the start of setup with live animated previews.
+          - **Compact Settings Layout**: Organized everything below **Connected features** on **Profile** into matching compact \`NavRow\` cards (**Appearance & Room**, **Planning & Focus**, **Data & Privacy**, **About & Privacy Policy**, and **Check for updates**).
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.
