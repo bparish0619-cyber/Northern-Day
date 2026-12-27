@@ -54,7 +54,7 @@ export default function SubjectsScreen() {
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>Subjects</Text>
       <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextField value={subjName} onChangeText={setSubjName} placeholder="Subject name (e.g., Biology)" style={{ flex: 2 }} />
+          <TextField value={subjName} onChangeText={setSubjName} placeholder="Subject name…" style={{ flex: 2 }} />
           <TextField value={subjCode} onChangeText={setSubjCode} placeholder="Code" style={{ flex: 1 }} />
         </View>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
@@ -108,7 +108,7 @@ export default function SubjectsScreen() {
       {/* Add Exam */}
       <Text variant="title" style={{ marginTop: t.spacing.xl }}>Exams & Deadlines</Text>
       <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
-        <TextField value={examTitle} onChangeText={setExamTitle} placeholder="Exam title (e.g., Midterm)" />
+        <TextField value={examTitle} onChangeText={setExamTitle} placeholder="Exam title…" />
         <TextField value={examDate} onChangeText={setExamDate} placeholder="YYYY-MM-DD" />
         {subjects.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

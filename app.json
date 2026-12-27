@@ -2,7 +2,7 @@
   "expo": {
     "name": "Northern Day",
     "slug": "northern-day",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "northernday",
@@ -14,7 +14,9 @@
         "NSCalendarsUsageDescription": "Allow Northern Day to read and optionally export scheduled tasks to your iOS and iCloud calendars.",
         "NSCalendarsFullAccessUsageDescription": "Allow Northern Day to sync events and scheduled focus blocks with your iOS and iCloud calendars.",
         "NSLocationWhenInUseUsageDescription": "Allow Northern Day to check local weather so your room sky and forecast match where you are.",
-        "NSPhotoLibraryUsageDescription": "Allow Northern Day to pick a photo from your library for your profile avatar."
+        "NSPhotoLibraryUsageDescription": "Allow Northern Day to pick a photo from your library for your profile avatar.",
+        "NSMicrophoneUsageDescription": "Allow Northern Day to use the microphone for voice capture in Brain Dump and Plan My Day.",
+        "NSSpeechRecognitionUsageDescription": "Allow Northern Day to transcribe your voice into tasks and notes."
       }
     },
     "android": {
@@ -25,14 +27,15 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.northernday.app",
-      "versionCode": 5,
+      "versionCode": 6,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
-      "backgroundColor": "#F2E8D5",
+      "backgroundColor": "#16141B",
       "permissions": [
         "READ_CALENDAR",
         "WRITE_CALENDAR",
         "ACCESS_COARSE_LOCATION",
+        "RECORD_AUDIO",
         "INTERNET"
       ]
     },
@@ -60,6 +63,13 @@
         "expo-image-picker",
         {
           "photosPermission": "Allow Northern Day to choose a profile avatar photo from your gallery."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Northern Day to use the microphone for voice capture in Brain Dump and Plan My Day.",
+          "speechRecognitionPermission": "Allow Northern Day to transcribe your voice into tasks and notes."
         }
       ],
       [

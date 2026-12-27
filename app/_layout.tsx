@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as Notifications from 'expo-notifications';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as SystemUI from 'expo-system-ui';
 import { useFonts } from 'expo-font';
 import { ThemeProvider, useTheme } from '../theme';
 import { ToastProvider } from '../components/Toast';
@@ -27,6 +28,10 @@ function AppStack() {
   const privacyMode = useSettings((s) => s.privacyMode);
   const notificationsGranted = useSettings((s) => s.notificationsGranted);
   const setSettings = useSettings((s) => s.set);
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(t.colors.bg).catch(() => {});
+  }, [t.colors.bg]);
 
   useEffect(() => {
     seedRoutines(todayISO());

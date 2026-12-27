@@ -353,7 +353,7 @@ export default function CalendarSyncScreen() {
           value={feedSource}
           onChange={setFeedSource}
         />
-        <TextField value={feedName} onChangeText={setFeedName} placeholder="Feed label (e.g., Personal iCloud)" />
+        <TextField value={feedName} onChangeText={setFeedName} placeholder="Feed name…" />
         <TextField
           value={feedUrl}
           onChangeText={setFeedUrl}

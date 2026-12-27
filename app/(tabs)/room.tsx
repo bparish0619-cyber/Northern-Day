@@ -14,6 +14,7 @@ import {
   RoomTimeState,
   useLiveRoomState,
 } from '../../components/Room';
+import { PET_OPTIONS, RoomPet } from '../../components/RoomPet';
 import { Icon, IconName } from '../../components/Icons';
 import { useIsTablet, useTheme } from '../../theme';
 import { useSettings } from '../../lib/store/settings';
@@ -57,6 +58,8 @@ export default function RoomScreen() {
   const isTablet = useIsTablet();
   const state = useLiveRoomState();
   const roomTheme = useSettings((s) => s.roomTheme);
+  const petType = useSettings((s) => s.petType);
+  const reduceMotion = useSettings((s) => s.reduceMotion);
   const setSettings = useSettings((s) => s.set);
   const tasks = useTasks((s) => s.tasks);
   const snapshots = useTasks((s) => s.snapshots);
@@ -133,6 +136,7 @@ export default function RoomScreen() {
                 <Room
                   state={state}
                   themeOverride={opt.id}
+                  animatePet={false}
                   showWeatherBadge={false}
                   height={72}
                   completion={completion}
@@ -148,6 +152,56 @@ export default function RoomScreen() {
               </Text>
               <Text variant="caption" color={c.faint} numberOfLines={1} style={{ fontSize: 10 }}>
                 {opt.subtitle}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {/* Animated Room Pet Selector */}
+      <Text variant="label" color={c.sub} style={{ marginTop: t.spacing.md }}>Choose your pet</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 10, paddingVertical: 8 }}
+      >
+        {PET_OPTIONS.map((opt) => {
+          const selected = (petType ?? 'bunny') === opt.id;
+          return (
+            <Pressable
+              key={opt.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setSettings({ petType: opt.id })}
+              style={{
+                width: 96,
+                paddingVertical: 10,
+                paddingHorizontal: 8,
+                borderRadius: t.radius.md,
+                backgroundColor: selected ? c.primaryContainer : c.surface,
+                borderWidth: selected ? 2 : 1,
+                borderColor: selected ? c.sage : c.border,
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <RoomPet
+                pet={opt.id}
+                size={46}
+                completion={completion}
+                animate={selected}
+                reduceMotion={reduceMotion}
+              />
+              <Text
+                variant="caption"
+                color={selected ? c.onPrimaryContainer : c.ink}
+                style={{ fontFamily: selected ? 'Karla_700Bold' : 'Karla_600SemiBold' }}
+                numberOfLines={1}
+              >
+                {opt.label}
+              </Text>
+              <Text variant="caption" color={selected ? c.onPrimaryContainer : c.faint} style={{ fontSize: 9.5, opacity: selected ? 0.85 : 1 }} numberOfLines={1}>
+                {opt.note}
               </Text>
             </Pressable>
           );
@@ -259,7 +313,7 @@ export default function RoomScreen() {
             const d = new Date(`${snap.date}T12:00:00`);
             return (
               <View key={snap.date} style={{ width: isTablet ? 160 : 100 }}>
-                <Room state="afternoon" showWeatherBadge={false} weatherOverride={null} completion={ratio} height={isTablet ? 85 : 54} />
+                <Room state="afternoon" showWeatherBadge={false} animatePet={false} weatherOverride={null} completion={ratio} height={isTablet ? 85 : 54} />
                 <Text variant="caption" style={{ marginTop: 6 }}>
                   {d.toLocaleDateString('en-US', { weekday: 'short' })}
                   {snap.mood ? ` · ${MOOD_LABEL[snap.mood]}` : ''}

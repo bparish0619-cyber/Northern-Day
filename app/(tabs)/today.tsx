@@ -11,12 +11,15 @@ import { Icon, weatherIconName } from '../../components/Icons';
 import { TextField } from '../../components/controls';
 import { AppTourModal } from '../../components/AppTourModal';
 import { UserAvatar } from '../../components/Avatar';
+import { VoiceMicButton } from '../../components/VoiceMicButton';
 import { useIsTablet, useTheme } from '../../theme';
 import { useSettings } from '../../lib/store/settings';
 import { tasksForDate, useTasks } from '../../lib/store/tasks';
 import { useStudy } from '../../lib/store/study';
 import { useWeather } from '../../lib/store/weather';
 import { formatTemp } from '../../lib/weather';
+import { decipherVoiceToTasks } from '../../lib/study/ai';
+import { loadAiKey } from '../../lib/secureKeys';
 import { EnergyChoice, recommendEnergyTasks, recommendRescueAction } from '../../lib/study/energy';
 import { parseQuickCapture } from '../../lib/study/quickCapture';
 import { minToLabel, todayISO } from '../../lib/types';
@@ -45,6 +48,8 @@ export default function TodayScreen() {
   const wakeMin = useSettings((s) => s.wakeMin);
   const sleepMin = useSettings((s) => s.sleepMin);
   const tourSeen = useSettings((s) => s.tourSeen);
+  const aiProvider = useSettings((s) => s.aiProvider);
+  const aiModels = useSettings((s) => s.aiModels);
   const setSettings = useSettings((s) => s.set);
 
   const tasks = useTasks((s) => s.tasks);
@@ -64,6 +69,8 @@ export default function TodayScreen() {
 
   const [energy, setEnergy] = useState<EnergyChoice>('medium');
   const [dumpInput, setDumpInput] = useState('');
+  const [aiDumpBusy, setAiDumpBusy] = useState(false);
+  const voiceBaseRef = useRef('');
 
   const todayKey = todayISO();
   const today = useMemo(() => tasksForDate(tasks, todayKey), [tasks, todayKey]);
@@ -83,6 +90,46 @@ export default function TodayScreen() {
     addBrainDump(clean);
     setDumpInput('');
     toast.show({ message: 'Captured to inbox.' });
+  };
+
+  const organizeDumpWithAi = async (id: string, content: string) => {
+    if (aiDumpBusy) return;
+    const apiKey = await loadAiKey(aiProvider);
+    if (!apiKey) {
+      toast.show({ message: 'Add an AI key in Settings to auto-sort.' });
+      return;
+    }
+    setAiDumpBusy(true);
+    try {
+      const items = await decipherVoiceToTasks({
+        text: content,
+        provider: aiProvider,
+        model: aiModels[aiProvider],
+        apiKey,
+      });
+      if (items.length === 0) {
+        toast.show({ message: 'No tasks found in that note.' });
+        return;
+      }
+      let firstId: string | undefined;
+      for (const item of items) {
+        const created = addTask({
+          name: item.name,
+          date: todayKey,
+          startMin: item.startMin,
+          durationMin: item.durationMin,
+          priority: item.priority,
+          category: item.category,
+        });
+        if (!firstId) firstId = created.id;
+      }
+      updateBrainDumpState(id, 'converted', firstId);
+      toast.show({ message: `Added ${items.length} task${items.length === 1 ? '' : 's'} with AI.` });
+    } catch {
+      toast.show({ message: 'Could not organize with AI. Try + Task.' });
+    } finally {
+      setAiDumpBusy(false);
+    }
   };
 
   const convertDump = (id: string, content: string) => {
@@ -381,26 +428,60 @@ export default function TodayScreen() {
           <Icon name="inbox" size={18} color={c.sub} />
           <Text variant="title">Brain dump</Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: t.spacing.sm }}>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: t.spacing.sm, alignItems: 'center' }}>
           <TextField
             value={dumpInput}
-            onChangeText={setDumpInput}
-            placeholder="Capture a thought or 'Call lab tomorrow 2pm'…"
+            onChangeText={(v) => {
+              setDumpInput(v);
+              voiceBaseRef.current = v;
+            }}
+            placeholder="Write a thought…"
             returnKeyType="done"
             onFocus={() => {
               setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 180);
             }}
-            onSubmitEditing={captureThought}
+            onSubmitEditing={() => {
+              captureThought();
+              voiceBaseRef.current = '';
+            }}
             style={{ flex: 1 }}
             accessibilityLabel="Quick brain dump"
           />
-          <Button title="Save" compact onPress={captureThought} disabled={!dumpInput.trim()} />
+          <VoiceMicButton
+            onResult={(text, isFinal) => {
+              const prefix = voiceBaseRef.current.trim();
+              const combined = prefix ? `${prefix} ${text}` : text;
+              setDumpInput(combined);
+              if (isFinal) voiceBaseRef.current = combined;
+            }}
+            onError={(msg) => toast.show({ message: msg })}
+          />
+          <Button
+            title="Save"
+            compact
+            onPress={() => {
+              captureThought();
+              voiceBaseRef.current = '';
+            }}
+            disabled={!dumpInput.trim()}
+          />
         </View>
         {openDump.length > 0 && (
           <View style={{ gap: 8, marginTop: t.spacing.sm }}>
             {openDump.map((item) => (
               <Card key={item.id} variant="tonal" style={{ padding: t.spacing.md, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text variant="body" style={{ flex: 1 }}>{item.content}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Sort with AI"
+                  disabled={aiDumpBusy}
+                  onPress={() => organizeDumpWithAi(item.id, item.content)}
+                  hitSlop={8}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 3, opacity: aiDumpBusy ? 0.5 : 1 }}
+                >
+                  <Icon name="sparkles" size={14} color={c.blueText} />
+                  <Text variant="caption" color={c.blueText} style={{ fontFamily: 'Karla_700Bold' }}>AI</Text>
+                </Pressable>
                 <Pressable onPress={() => convertDump(item.id, item.content)} hitSlop={8}>
                   <Text variant="caption" color={c.sageDeep} style={{ fontFamily: 'Karla_700Bold' }}>+ Task</Text>
                 </Pressable>

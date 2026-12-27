@@ -126,7 +126,7 @@ export default function StudyAiScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + 6 }}
     >
       {/* Header */}
@@ -286,7 +286,7 @@ export default function StudyAiScreen() {
         <TextField
           value={input}
           onChangeText={setInput}
-          placeholder={mode === 'translate' ? `Text to translate to ${targetLang}…` : `Ask ${spec.shortName} anything…`}
+          placeholder={mode === 'translate' ? 'Text to translate…' : 'Message…'}
           multiline
           style={{ flex: 1, maxHeight: 110 }}
         />

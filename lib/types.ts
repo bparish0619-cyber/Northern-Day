@@ -37,6 +37,8 @@ export type AvatarId =
   | 'compass'
   | 'leaf';
 
+export type PetType = 'puppy' | 'kitty' | 'bunny' | 'chicken' | 'raven';
+
 export interface Subtask {
   id: string;
   name: string;

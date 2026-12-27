@@ -7,23 +7,26 @@ A cozy, offline-first daily planner and calm focus companion. Your day, made man
 [![License: MIT](https://img.shields.io/badge/License-MIT-587855.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
 
-**Northern Day v2.1.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
+**Northern Day v2.2.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
 
 Core planning, focus sessions, ambient soundscapes, subjects, insights, and backups stay locally on your device — no account required and zero analytics.
 
 ## Features
 
-### Living Mountain Cabin & Selectable Rooms
+### Living Mountain Cabin, Selectable Rooms & Animated Pets
 - **4 illustrated room themes** switchable directly on the **Room** tab (and in **Profile → Appearance** & Onboarding):
   - **Mountain Cabin** *(default)* — warm timber cabin, panoramic window overlooking snow-capped alpine peaks and pines, stone fireplace hearth, mantel lantern, and steaming mug.
   - **Skyline Loft** — tall arched window, city silhouette, modern desk, and brass lamp.
   - **Botanical Nook** — sunlit glass conservatory with hanging ferns and potted greenery.
   - **Quiet Study** — floor-to-ceiling bookshelves, gable window, and warm banker’s lamp.
+- **5 animated room pets** selectable directly on **Room** (and **Profile → Appearance**) with calm, continuous easing:
+  - **Puppy** (tail wag & breath), **Kitty** (tail sway), **Bunny** (ear twitch & soft hop), **Chicken** (head bob), and **Black Raven** (wing flutter).
 - The window sky reacts live to the real clock and **local weather** (clear sun/moon, stars, clouds, fog, rain, snow, thunderstorms).
 
-### Calm Daily Planning & Scheduling
+### Calm Daily Planning, Voice Capture & Scheduling
+- **Voice capture in Brain Dump & Plan My Day** — tap the mic to dictate thoughts or whole days using on-device speech recognition (`expo-speech-recognition`), then sort locally offline or tap **Sort with AI** / **AI** to turn spoken text into structured tasks with durations, categories, and priorities.
 - **Morning brain-dump & timeline** — plain-language parsing builds a gentle schedule protecting meals, fixed blocks, and free slots.
-- **Quick Brain Dump inbox** — keyboard-safe capture right on Today (auto-scrolls smoothly above the keyboard) and inside Focus mode, with NL date/time parsing and AM/PM clarification.
+- **Quick Brain Dump inbox** — keyboard-safe capture right on Today (auto-scrolls smoothly above the keyboard with zero white bar gap on Android dark mode) and inside Focus mode, with NL date/time parsing and AM/PM clarification.
 - **Repair my day & Evening wrap** — guilt-free replanning protects `▲ Must` and locked appointments; evening wrap logs mood and triages leftovers explicitly.
 - **Plan tab** — Tomorrow, **Week view (auto-showing all 7 days by default with per-day Hide/Show and Hide all / Show all toggles)**, Backlog, Routines, and a **Study** tab with a **deterministic 7-day auto-scheduler** that respects daily caps, breaks, and locked blocks and always waits for approval.
 
@@ -36,15 +39,15 @@ Core planning, focus sessions, ambient soundscapes, subjects, insights, and back
 - **Profile Avatars** — choose from 8 illustrated Northern Day emblems (*Cabin*, *Peaks*, *Pine*, *Dawn*, *Dusk*, *Hearth*, *North*, *Botanic*) or **upload any photo** from your device gallery.
 - **Versioned JSON Backup & Restore** — export and restore your complete local workspace (API keys excluded).
 
-### Multi-Provider AI Agent (Optional, BYOK)
-Configure your preferred AI agent in **Profile → AI Agent** with **step-by-step instructions and direct clickable links to create each API key**:
+### Simplified Multi-Provider AI Agent (Optional, BYOK)
+Configure your preferred AI agent cleanly in **Profile → AI Agent** with compact provider pills, a direct **Get key ↗** link, model chips, and collapsible *How to get a key* and *Advanced* sections:
 - **OpenAI** (`gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`, or custom model ID)
 - **Google Gemini** (`gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-helium`, `gemini-4-neon`, `gemini-4-carbon`, or custom)
 - **Anthropic Claude** (`claude-haiku-5-5`, `claude-sonnet-5-6`, `claude-opus-5-6`, or custom)
 - **xAI Grok** (`grok-4.7`, or custom)
 - **Meta Muse** (`muse-ember-1.1`, `muse-spark-1.3`, `muse-spark-1.1`, `muse-wonder-1.0`, or custom)
 
-Includes **Plan & Study Chat**, **Translator** mode, safe Markdown rendering, built-in calm personas + custom Persona JSON import, key redaction, and session-only or `expo-secure-store` key storage.
+Includes **Plan & Study Chat**, **Translator** mode, **AI voice-to-task sorting**, safe Markdown rendering, built-in calm styles + custom JSON import, key redaction, and session-only or `expo-secure-store` key storage.
 
 ### Guided iOS & Google Calendar Sync
 Open **Profile → Calendar Sync** for a guided 3-step selector:
@@ -65,19 +68,19 @@ Open **Profile → Local Weather** (or tap the weather pill on Today):
 
 - **Typography**: Quicksand (display/headings) + Karla (UI/body)
 - **Sepia Light Mode**: warm parchment `#F2E8D5`, surface `#EAE0CA`, elevated `#F6EFE0`, espresso ink `#2E241C`, pine sage `#587855`, alpine slate `#4A6B8E`, terracotta `#B55B3A`.
-- **Velvet Dark Mode**: deep slate `#16141B`, surface `#211E29`, elevated `#332E3F`, warm ink `#F4EEE4`, rich pine `#4C744A` with crisp cream text `#F7F3EA` on every selected pill and button.
-- **Liquid Glass & Calm Motion**: `expo-blur` + directional specular highlight gradients on the floating capsule tab bar, utility pills, bottom sheets, mini ambience bar, and cards — paired with calm, non-springy cubic fade/slide transitions and high-contrast fallbacks.
+- **Velvet Dark Mode**: deep slate `#16141B`, surface `#211E29`, elevated `#332E3F`, warm ink `#F4EEE4`, rich pine `#4C744A` with crisp cream text `#F7F3EA` on every selected pill and button. Native root background stays synchronized via `expo-system-ui` so no white bar flashes above the keyboard.
+- **Liquid Glass & Calm Motion**: `expo-blur` + directional specular highlight gradients on the floating capsule tab bar, utility pills, bottom sheets, mini ambience bar, and cards — paired with calm, non-springy cubic/sinusoidal transitions and high-contrast fallbacks.
 
 ## Install the Android APK
 
 Download the latest APK directly to your Android phone from the
 [**GitHub Releases page**](https://github.com/bparish0619-cyber/Northern-Day/releases/latest):
 
-1. Tap `NorthernDay-v2.1.0-arm64.apk` under **Assets**.
+1. Tap `NorthernDay-v2.2.0-arm64.apk` under **Assets**.
 2. Allow installing unknown apps for your browser or file manager when prompted.
 3. Confirm **Install** and open **Northern Day**.
 
-Current release: **v2.1.0** (`versionCode` 5, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
+Current release: **v2.2.0** (`versionCode` 6, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
 
 ## Run Locally
 

@@ -21,9 +21,10 @@ import { useTheme } from '../theme';
 import { useWeather } from '../lib/store/weather';
 import { RoomTheme, useSettings } from '../lib/store/settings';
 import { formatTemp } from '../lib/weather';
-import { WeatherCondition } from '../lib/types';
+import { WeatherCondition, PetType } from '../lib/types';
 import { GlassSurface } from './GlassSurface';
 import { Icon, weatherIconName } from './Icons';
+import { RoomPet } from './RoomPet';
 import { Text } from './Text';
 
 export type RoomTimeState = 'morning' | 'afternoon' | 'sunset' | 'night';
@@ -66,9 +67,18 @@ const SKY_PALETTES: Record<RoomTimeState, { skyTop: string; skyBot: string; tint
   night: { skyTop: '#141B33', skyBot: '#29355B', tint: '#161C34', tintOpacity: 0.24, lampOn: true, stars: true },
 };
 
+const PET_ANCHOR: Record<CanonicalRoomTheme, { x: number; y: number }> = {
+  cabin: { x: 158, y: 141 },
+  loft: { x: 158, y: 139 },
+  greenhouse: { x: 170, y: 137 },
+  library: { x: 170, y: 141 },
+};
+
 interface Props {
   state?: RoomTimeState;
   themeOverride?: CanonicalRoomTheme;
+  petOverride?: PetType;
+  animatePet?: boolean;
   rain?: boolean;
   weatherOverride?: WeatherCondition | null;
   completion?: number;
@@ -79,6 +89,8 @@ interface Props {
 export function Room({
   state,
   themeOverride,
+  petOverride,
+  animatePet = true,
   rain = false,
   weatherOverride,
   completion = 0,
@@ -88,11 +100,15 @@ export function Room({
   const live = useLiveRoomState();
   const t = useTheme();
   const storedTheme = useSettings((s) => s.roomTheme);
+  const storedPet = useSettings((s) => s.petType);
+  const reduceMotion = useSettings((s) => s.reduceMotion);
   const weatherSnap = useWeather((s) => s.snapshot);
   const tempUnit = useWeather((s) => s.tempUnit);
+  const [boxWidth, setBoxWidth] = useState(340);
 
   const s = state ?? live;
   const room = themeOverride ?? normalizeRoomTheme(storedTheme);
+  const pet: PetType = petOverride ?? storedPet ?? 'bunny';
   const sky = SKY_PALETTES[s];
   const condition: WeatherCondition | null =
     weatherOverride !== undefined ? weatherOverride : rain ? 'rain' : weatherSnap?.condition ?? null;
@@ -106,6 +122,12 @@ export function Room({
 
   const skyTopColor = condition === 'storm' ? '#2F354A' : condition === 'cloudy' ? '#8C99A8' : sky.skyTop;
   const skyBotColor = condition === 'storm' ? '#4B546E' : condition === 'cloudy' ? '#B9C4CD' : sky.skyBot;
+
+  const scale = Math.max(boxWidth / 340, height / 176);
+  const anchor = PET_ANCHOR[room];
+  const petSize = Math.round(52 * scale);
+  const petLeft = boxWidth / 2 + (anchor.x - 170) * scale - petSize / 2;
+  const petTop = height / 2 + (anchor.y - 88) * scale - petSize * 0.56;
 
   const renderWeatherOverlay = (x: number, y: number, w: number, h: number) => (
     <G>
@@ -164,31 +186,14 @@ export function Room({
     </G>
   );
 
-  const renderCompanion = (cx: number, cy: number) => (
-    <G>
-      <Rect x={cx - 10} y={cy - 26} width={5.5} height={14} rx={2.8} fill="#F4ECDE" />
-      <Rect x={cx + 5} y={cy - 26} width={5.5} height={14} rx={2.8} fill="#F4ECDE" />
-      <Rect x={cx - 8.2} y={cy - 23} width={2} height={8} rx={1} fill="#EBC8B0" opacity={0.72} />
-      <Rect x={cx + 6.8} y={cy - 23} width={2} height={8} rx={1} fill="#EBC8B0" opacity={0.72} />
-      <Ellipse cx={cx} cy={cy} rx={16} ry={13.5} fill="#F4ECDE" />
-      <Circle cx={cx - 6} cy={cy - 2} r={1.7} fill="#2E241C" />
-      <Circle cx={cx + 6} cy={cy - 2} r={1.7} fill="#2E241C" />
-      <Circle cx={cx - 10.5} cy={cy + 1.5} r={2.6} fill="#EBC8B0" opacity={0.72} />
-      <Circle cx={cx + 10.5} cy={cy + 1.5} r={2.6} fill="#EBC8B0" opacity={0.72} />
-      <Path
-        d={completion >= 0.5 ? `M${cx - 3.5} ${cy + 3.5} q3.5 3.2 7 0` : `M${cx - 3} ${cy + 3.5} q3 2 6 0`}
-        stroke="#2E241C"
-        strokeWidth={1.5}
-        fill="none"
-        strokeLinecap="round"
-      />
-    </G>
-  );
-
   return (
     <View
+      onLayout={(e) => {
+        const w = e.nativeEvent.layout.width;
+        if (w > 0 && Math.abs(w - boxWidth) > 1) setBoxWidth(w);
+      }}
       accessible
-      accessibilityLabel={`${ROOM_THEME_OPTIONS.find((o) => o.id === room)?.label}, ${s}${condition ? `, ${condition}` : ''}. ${Math.round(completion * 100)} percent of today done.`}
+      accessibilityLabel={`${ROOM_THEME_OPTIONS.find((o) => o.id === room)?.label} with ${pet}, ${s}${condition ? `, ${condition}` : ''}. ${Math.round(completion * 100)} percent of today done.`}
       style={{
         borderRadius: t.radius.lg,
         overflow: 'hidden',
@@ -285,7 +290,6 @@ export function Room({
             <Ellipse cx={158} cy={154} rx={60} ry={13.5} fill="#A35A3D" opacity={0.82} />
             <Ellipse cx={158} cy={154} rx={48} ry={10} fill="#D9C3A3" opacity={0.86} />
             <Ellipse cx={158} cy={154} rx={34} ry={7} fill="#5B7858" opacity={0.75} />
-            {renderCompanion(158, 142)}
           </G>
         )}
 
@@ -319,7 +323,6 @@ export function Room({
             <Path d="M282 82 h24 l-4 -9 h-16 z" fill="#C99A4B" />
 
             <Ellipse cx={158} cy={152} rx={52} ry={12} fill={night ? '#3C4654' : '#B9C7D4'} opacity={0.85} />
-            {renderCompanion(158, 140)}
           </G>
         )}
 
@@ -352,7 +355,6 @@ export function Room({
               <Ellipse cx={182} cy={58} rx={9} ry={4} fill="#4B7046" transform="rotate(24 182 58)" />
             </G>
             <Ellipse cx={170} cy={150} rx={54} ry={12} fill="#C6D6BA" opacity={0.85} />
-            {renderCompanion(170, 138)}
           </G>
         )}
 
@@ -390,7 +392,6 @@ export function Room({
             {lampOn && <Circle cx={170} cy={112} r={44} fill="url(#ndWarmGlow)" opacity={0.85} />}
             <Ellipse cx={170} cy={154} rx={54} ry={12} fill="#8E4E3B" opacity={0.78} />
             <Ellipse cx={170} cy={154} rx={40} ry={8.5} fill="#D9C5A3" opacity={0.82} />
-            {renderCompanion(170, 142)}
           </G>
         )}
 
@@ -404,6 +405,17 @@ export function Room({
         {/* Subtle ambient time tint */}
         <Rect x={0} y={0} width={340} height={176} fill={sky.tint} opacity={Math.max(0, sky.tintOpacity - completion * 0.04)} />
       </Svg>
+
+      {/* Animated Room Pet anchored to each room's rug */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: petLeft, top: petTop }}>
+        <RoomPet
+          pet={pet}
+          size={petSize}
+          completion={completion}
+          animate={animatePet}
+          reduceMotion={reduceMotion}
+        />
+      </View>
 
       {showWeatherBadge && weatherSnap && (
         <View style={styles.badgePos}>

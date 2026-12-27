@@ -75,7 +75,7 @@ export default function EveningScreen() {
           <TextField
             value={reflection}
             onChangeText={setReflection}
-            placeholder="A line about today, if you like…"
+            placeholder="Short note…"
             style={{ marginTop: t.spacing.xl }}
             accessibilityLabel="Reflection"
           />

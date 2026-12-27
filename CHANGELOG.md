@@ -4,6 +4,25 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-26
+
+### Added
+- **Animated Room Pets (`puppy`, `kitty`, `bunny`, `chicken`, `raven`)**:
+  - New `components/RoomPet.tsx` with 5 charming vector companions featuring calm, continuous sinusoidal animations (puppy wag, kitty tail sway, bunny ear twitch & soft hop, chicken head bob, black raven wing flutter) anchored accurately onto every room's rug and respecting `Reduce motion`.
+  - Added live **Choose your pet** horizontal picker in **Room** and **Room pet** selector chips in **Profile → Appearance**.
+- **Voice Capture & AI Deciphering**:
+  - Integrated `expo-speech-recognition` (`components/VoiceMicButton.tsx`) in both **Today → Brain dump** and **Plan my day** (continuous dictation mode) with graceful permission handling.
+  - Added `decipherVoiceToTasks` in `lib/study/ai.ts` so users can tap **AI** on any Brain Dump note or **Sort with AI** in Plan My Day to turn messy spoken transcripts into structured tasks (with duration, priority, category, and optional time).
+
+### Changed
+- **Simplified AI Agent Page**: streamlined `app/ai-settings.tsx` with compact horizontal provider pills, inline **Get key ↗** hyperlink on the API key card, concise model chips, and collapsible *How to get a key* and *Advanced (custom model & style)* sections.
+- **Uniform Placeholders & Navigation**: replaced verbose/example-heavy placeholders across Today, Plan My Day, Quick Add, Plan, Subjects, Focus, Weather, Calendar Sync, Evening, and AI Chat with short generic prompts that do not truncate; unified Back buttons with `Icon name="chevronLeft"`.
+- **Version bumped** to `2.2.0` (`versionCode` 6).
+
+### Fixed
+- **White Bar Above Keyboard on Android**: removed duplicate `KeyboardAvoidingView` `behavior="height"` + `keyboardVerticalOffset={12}` on Android (where `softwareKeyboardLayoutMode: "resize"` already resizes the window), synced the native root window background dynamically via `expo-system-ui`, and updated Android fallback background color to `#16141B`.
+- **Cut-Off Input Placeholder**: shortened the Brain Dump input placeholder to `"Write a thought…"` and tightened `TextField` horizontal padding so it fits cleanly beside the voice mic and Save buttons.
+
 ## [2.1.0] - 2026-12-26
 
 ### Added
@@ -54,6 +73,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.2.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v1.0.0...v1.1.0

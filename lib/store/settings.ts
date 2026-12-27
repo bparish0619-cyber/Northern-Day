@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AiPersona, AiProviderId, AvatarId, IcsSubscription } from '../types';
+import { AiPersona, AiProviderId, AvatarId, IcsSubscription, PetType } from '../types';
 
 export type Appearance = 'system' | 'light' | 'dark';
 export type NotificationLevel = 'all' | 'important' | 'minimal' | 'none';
@@ -35,6 +35,7 @@ export interface SettingsState {
   icsSubscriptions: IcsSubscription[];
   // Room & theme
   roomTheme: RoomTheme;
+  petType: PetType;
   appearance: Appearance;
   reduceMotion: boolean;
   highContrast: boolean;
@@ -78,6 +79,7 @@ export const useSettings = create<SettingsState>()(
       googleAccountEmail: '',
       icsSubscriptions: [],
       roomTheme: 'cabin',
+      petType: 'bunny',
       appearance: 'system',
       reduceMotion: false,
       highContrast: false,

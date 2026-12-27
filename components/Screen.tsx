@@ -58,7 +58,7 @@ export function Screen({
   if (!scroll) {
     return (
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={base}
       >
         {backdrop}
@@ -71,8 +71,7 @@ export function Screen({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={base}
     >
       {backdrop}

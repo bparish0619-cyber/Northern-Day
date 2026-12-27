@@ -9,6 +9,7 @@ import { Card } from '../components/Card';
 import { TextField } from '../components/controls';
 import { Room } from '../components/Room';
 import { BrandMark } from '../components/BrandMark';
+import { Icon } from '../components/Icons';
 import { useTheme } from '../theme';
 import { NotificationLevel, PlanningStyle, RoomTheme, useSettings } from '../lib/store/settings';
 import { minToLabel } from '../lib/types';
@@ -101,9 +102,10 @@ export default function OnboardingScreen() {
                 accessibilityLabel="Go back to the previous setup step"
                 hitSlop={8}
                 onPress={previous}
-                style={{ minHeight: 44, justifyContent: 'center', paddingRight: t.spacing.md }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingRight: t.spacing.md }}
               >
-                <Text variant="bodyBold" color={t.colors.sageDeep}>← Back</Text>
+                <Icon name="chevronLeft" size={20} color={t.colors.sub} />
+                <Text variant="bodyBold" color={t.colors.sub}>Back</Text>
               </Pressable>
               <Text variant="caption" color={t.colors.sub}>
                 Step {stepIndex} of {setupStepCount}

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.1.0)'
+        description: 'Release tag to publish (e.g. v2.2.0)'
         required: true
-        default: 'v2.1.0'
+        default: 'v2.2.0'
 
 permissions:
   contents: write
@@ -132,14 +132,11 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **Mountain Cabin & 4 Rooms**: Redesigned timber cabin in the mountains with snow-capped peaks, stone hearth, and panoramic window — plus live mini-preview switcher for **Mountain Cabin**, **Skyline Loft**, **Botanical Nook**, and **Quiet Study**.
-          - **Profile Avatars & Photo Upload**: Pick from 8 illustrated SVG emblems or upload a custom photo from your library.
-          - **Dark Mode Readability**: High-contrast bright cream text on selected pills, buttons, and calendar indicators across Velvet Dark mode.
-          - **Calm Motion**: Removed springy/bouncy animations in favor of quiet, steady ease-out and fade transitions.
-          - **Expanded Weather Units**: Quick **Imperial / Metric** presets plus independent controls for Temperature (\`°F\` / \`°C\`), Wind speed (\`mph\` / \`km/h\` / \`m/s\` / \`knots\`), and Rain totals (\`in\` / \`mm\`).
-          - **Guided AI Agent Key Setup**: Clear 3-step instructions with direct links to get API keys for OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse.
-          - **3-Step Calendar Sync**: Straightforward Load → Checkboxes (Select all / Reset) → Save selection & sync flow with unsaved-change feedback.
-          - **Auto-Shown Plan Events & Brain Dump Keyboard Fix**: Week view shows all 7 days' events by default with per-day and global Hide/Show toggles, and Brain Dump scrolls clear of the keyboard when focused.
+          - **Animated Room Pets**: Choose from 5 gently animated companions — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — anchored directly onto each room's rug and selectable on the **Room** tab and in **Profile → Appearance**.
+          - **Voice Capture & AI Sorting**: Built-in microphone dictation (\`expo-speech-recognition\`) in both **Brain dump** and **Plan my day**, plus optional **AI** / **Sort with AI** deciphering into structured tasks.
+          - **Simplified AI Agent Page**: Streamlined provider pills, inline **Get key ↗** link, compact model chips, and collapsible *How to get a key* and *Advanced* sections.
+          - **Keyboard White Bar & Placeholder Fixes**: Eliminated the white bar gap above the Android keyboard via \`expo-system-ui\` root background sync and native resize handling; replaced verbose/truncated field placeholders with short generic prompts.
+          - **Uniform UI Formatting**: Consistent Back headers, calm non-springy transitions, high-contrast Velvet Dark pills, and warm Sepia light mode throughout.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

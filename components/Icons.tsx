@@ -45,7 +45,8 @@ export type IconName =
   | 'rest'
   | 'inbox'
   | 'tour'
-  | 'swap';
+  | 'swap'
+  | 'mic';
 
 export function Icon({
   name,
@@ -284,6 +285,12 @@ export function Icon({
       {name === 'swap' && (
         <>
           <Path d="M7 7h11l-3-3M17 17H6l3 3" {...p} />
+        </>
+      )}
+      {name === 'mic' && (
+        <>
+          <Rect x={9} y={3} width={6} height={11} rx={3} {...p} />
+          <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" {...p} />
         </>
       )}
     </Svg>

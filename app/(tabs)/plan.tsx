@@ -278,7 +278,7 @@ export default function PlanScreen() {
             <TextField
               value={newRoutine}
               onChangeText={setNewRoutine}
-              placeholder="Morning pages, evening stretch…"
+              placeholder="Routine name…"
               style={{ marginTop: 8 }}
             />
             <Button
@@ -384,7 +384,7 @@ export default function PlanScreen() {
           <Card>
             <Text variant="cardTitle">Habits</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: t.spacing.sm }}>
-              <TextField value={newHabit} onChangeText={setNewHabit} placeholder="e.g., 20 min reading" style={{ flex: 1 }} />
+              <TextField value={newHabit} onChangeText={setNewHabit} placeholder="Habit name…" style={{ flex: 1 }} />
               <Button
                 title="Add"
                 compact

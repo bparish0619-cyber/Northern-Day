@@ -217,7 +217,7 @@ export default function WeatherSettingsScreen() {
           <TextField
             value={query}
             onChangeText={setQuery}
-            placeholder="City name (e.g., Seattle, Denver)"
+            placeholder="Search city…"
             returnKeyType="search"
             onSubmitEditing={handleSearch}
             style={{ flex: 1 }}

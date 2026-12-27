@@ -375,7 +375,7 @@ export default function FocusScreen() {
         <TextField
           value={resumeNote}
           onChangeText={setResumeNote}
-          placeholder="e.g., Finished page 42, next is problem #3…"
+          placeholder="Where you left off…"
           accessibilityLabel="Resume point"
         />
         <Text variant="label" color={c.sub} style={{ marginTop: 4 }}>Distraction brain dump</Text>
@@ -383,7 +383,7 @@ export default function FocusScreen() {
           <TextField
             value={dumpText}
             onChangeText={setDumpText}
-            placeholder="Park a thought without losing focus…"
+            placeholder="Quick note…"
             style={{ flex: 1 }}
           />
           <Button

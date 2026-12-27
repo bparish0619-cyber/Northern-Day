@@ -393,6 +393,73 @@ export async function sendAiRequest(opts: SendAiOptions): Promise<{ text: string
   }
 }
 
+export interface DecipheredTask {
+  name: string;
+  durationMin: number;
+  priority: 'must' | 'should' | 'optional';
+  category: 'work' | 'study' | 'health' | 'errand' | 'personal' | 'appointment' | 'routine' | 'meal' | 'break' | 'travel';
+  startMin: number | null;
+}
+
+const VALID_PRIORITIES = new Set(['must', 'should', 'optional']);
+const VALID_CATEGORIES = new Set([
+  'work', 'study', 'health', 'errand', 'personal',
+  'appointment', 'routine', 'meal', 'break', 'travel',
+]);
+
+/** Turns messy typed or spoken text into structured tasks via the user's chosen AI provider. */
+export async function decipherVoiceToTasks(opts: {
+  text: string;
+  provider: AiProviderId;
+  model?: string;
+  apiKey: string;
+}): Promise<DecipheredTask[]> {
+  const prompt =
+    'Extract actionable tasks from the note or voice transcript below. ' +
+    'Return ONLY a valid JSON array (no markdown fences, no prose). Each item must have: ' +
+    '{"name": string (short clear title), "durationMin": number (15-180, default 30), ' +
+    '"priority": "must"|"should"|"optional", ' +
+    '"category": "work"|"study"|"health"|"errand"|"personal"|"appointment"|"routine"|"meal"|"break"|"travel", ' +
+    '"startMin": number (minutes from midnight 0-1439) or null}.\n\n' +
+    `Input:\n${opts.text.trim()}`;
+
+  const res = await sendAiRequest({
+    provider: opts.provider,
+    model: opts.model,
+    apiKey: opts.apiKey,
+    systemInstruction: 'You are a strict JSON task extractor. Output only a raw JSON array.',
+    messages: [{ role: 'user', text: prompt }],
+  });
+
+  const stripped = res.text
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const start = stripped.indexOf('[');
+  const end = stripped.lastIndexOf(']');
+  if (start === -1 || end <= start) {
+    throw new Error('AI did not return a valid task list.');
+  }
+  const parsed = JSON.parse(stripped.slice(start, end + 1));
+  if (!Array.isArray(parsed)) throw new Error('AI returned an unexpected format.');
+
+  return parsed
+    .filter((item) => item && typeof item.name === 'string' && item.name.trim().length > 0)
+    .map((item) => {
+      const dur = Number(item.durationMin);
+      const startMin = item.startMin == null ? null : Number(item.startMin);
+      return {
+        name: String(item.name).trim().slice(0, 80),
+        durationMin: Number.isFinite(dur) ? Math.min(240, Math.max(10, Math.round(dur / 5) * 5)) : 30,
+        priority: VALID_PRIORITIES.has(item.priority) ? item.priority : 'should',
+        category: VALID_CATEGORIES.has(item.category) ? item.category : 'personal',
+        startMin: startMin != null && Number.isFinite(startMin) && startMin >= 0 && startMin < 1440
+          ? Math.round(startMin)
+          : null,
+      } as DecipheredTask;
+    });
+}
+
 export type MarkdownBlock =
   | { type: 'paragraph'; text: string }
   | { type: 'list'; ordered: boolean; items: string[] }

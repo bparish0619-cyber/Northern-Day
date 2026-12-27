@@ -98,7 +98,7 @@ export function QuickAddSheet({ visible, onClose, defaultDate = todayISO() }: Pr
       <TextField
         value={text}
         onChangeText={setText}
-        placeholder="Call the framer tomorrow at 4"
+        placeholder="Task name…"
         autoFocus
         accessibilityLabel="Task name"
         style={{ marginTop: t.spacing.md, borderColor: parsed ? t.colors.sage : t.colors.borderStrong }}

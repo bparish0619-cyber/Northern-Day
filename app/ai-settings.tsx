@@ -37,6 +37,8 @@ export default function AiSettingsScreen() {
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [customModel, setCustomModel] = useState('');
   const [showKey, setShowKey] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const spec = getProviderSpec(selected);
   const activeModel = settings.aiModels[selected] || spec.defaultModel;
@@ -61,10 +63,8 @@ export default function AiSettingsScreen() {
     await saveAiKey(selected, apiKeyInput, settings.rememberAiKeys);
     toast.show({
       message: apiKeyInput.trim()
-        ? settings.rememberAiKeys
-          ? `${spec.name} key saved securely on device.`
-          : `${spec.name} key kept in memory for this session.`
-        : `${spec.name} key cleared.`,
+        ? `${spec.shortName} key saved.`
+        : `${spec.shortName} key cleared.`,
     });
   };
 
@@ -79,9 +79,9 @@ export default function AiSettingsScreen() {
         return;
       }
       settings.set({ aiPersona: parsed.persona });
-      toast.show({ message: `Loaded persona “${parsed.persona.name}”.` });
+      toast.show({ message: `Loaded “${parsed.persona.name}”.` });
     } catch {
-      toast.show({ message: 'Could not read persona JSON file.' });
+      toast.show({ message: 'Could not read file.' });
     }
   };
 
@@ -92,101 +92,62 @@ export default function AiSettingsScreen() {
           <Icon name="chevronLeft" size={20} color={c.sub} />
           <Text variant="bodyBold" color={c.sub}>Back</Text>
         </Pressable>
-        <Button title="Open AI Chat" icon="sparkles" compact onPress={() => router.push('/study-ai' as never)} />
+        <Button title="Open chat" icon="sparkles" compact onPress={() => router.push('/study-ai' as never)} />
       </View>
 
       <Text variant="display" style={{ marginTop: 6 }}>AI Agent</Text>
       <Text variant="body" color={c.sub} style={{ marginTop: 4 }}>
-        Optional & bring-your-own-key. Choose OpenAI, Gemini, Claude, Grok, or Meta Muse — everything else stays 100% offline.
+        Optional. Use your own API key.
       </Text>
 
-      {/* Provider Selector */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Provider</Text>
-      <View style={{ gap: 10, marginTop: t.spacing.sm }}>
+      {/* Compact Provider Pills */}
+      <Text variant="label" color={c.sub} style={{ marginTop: t.spacing.xl }}>Provider</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: t.spacing.sm }}>
         {AI_PROVIDERS.map((p) => {
           const active = p.id === selected;
           return (
-            <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ selected: active }} onPress={() => handleSelectProvider(p.id)}>
-              <Card
-                variant={active ? 'glass' : 'surface'}
-                style={{
-                  borderWidth: active ? 2 : 1,
-                  borderColor: active ? c.sage : c.border,
-                  padding: t.spacing.md,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: p.badgeColor }} />
-                <View style={{ flex: 1 }}>
-                  <Text variant="cardTitle">{p.name}</Text>
-                  <Text variant="caption" color={c.sub}>{p.vendor}</Text>
-                </View>
-                {active && <Icon name="check" size={18} color={c.sageDeep} strokeWidth={2.6} />}
-              </Card>
+            <Pressable
+              key={p.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: active }}
+              onPress={() => handleSelectProvider(p.id)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 7,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                borderRadius: t.radius.pill,
+                backgroundColor: active ? c.sage : c.surfaceAlt,
+                borderWidth: 1,
+                borderColor: active ? c.sage : c.border,
+              }}
+            >
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: active ? c.onSage : p.badgeColor }} />
+              <Text variant="bodyBold" color={active ? c.onSage : c.ink} style={{ fontSize: 13 }}>
+                {p.shortName}
+              </Text>
             </Pressable>
           );
         })}
       </View>
 
-      {/* Easy API Key Guide with Direct Hyperlinks */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>How to get your {spec.name} key</Text>
-      <Card variant="tonal" style={{ marginTop: t.spacing.sm, gap: 10 }}>
-        {spec.keySteps.map((step, i) => (
-          <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
-            <View
-              style={{
-                width: 22,
-                height: 22,
-                borderRadius: 11,
-                backgroundColor: c.sage,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: 1,
-              }}
-            >
-              <Text variant="caption" color={c.onSage} style={{ fontFamily: 'Karla_700Bold', fontSize: 11 }}>
-                {i + 1}
-              </Text>
-            </View>
-            <Text variant="body" color={c.ink} style={{ flex: 1 }}>{step}</Text>
-          </View>
-        ))}
-
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-          <Button
-            title={`Open ${spec.shortName} keys`}
-            icon="key"
-            compact
-            style={{ flex: 1 }}
-            onPress={() => openExternal(spec.keyUrl)}
-          />
-          <Button
-            title="Model docs"
-            kind="secondary"
-            compact
-            onPress={() => openExternal(spec.docsUrl)}
-          />
+      {/* Streamlined API Key Card */}
+      <Card style={{ marginTop: t.spacing.lg, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="cardTitle">{spec.shortName} API key</Text>
+          <Pressable accessibilityRole="link" onPress={() => openExternal(spec.keyUrl)} hitSlop={8}>
+            <Text variant="caption" color={c.blueText} style={{ fontFamily: 'Karla_700Bold', textDecorationLine: 'underline' }}>
+              Get key ↗
+            </Text>
+          </Pressable>
         </View>
-        <Pressable onPress={() => openExternal(spec.keyUrl)}>
-          <Text variant="caption" color={c.blueText} style={{ textDecorationLine: 'underline' }}>
-            {spec.keyUrl}
-          </Text>
-        </Pressable>
-      </Card>
 
-      {/* API Key Vault */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>{spec.name} API key</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 12 }}>
-        <Text variant="caption" color={c.sub}>
-          Keys are never included in backups, exports, or logs.
-        </Text>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TextField
             value={apiKeyInput}
             onChangeText={setApiKeyInput}
-            placeholder={spec.keyPlaceholder}
+            placeholder="Paste API key…"
             secureTextEntry={!showKey}
             autoCapitalize="none"
             autoCorrect={false}
@@ -195,12 +156,11 @@ export default function AiSettingsScreen() {
           />
           <Button title={showKey ? 'Hide' : 'Show'} kind="secondary" compact onPress={() => setShowKey((v) => !v)} />
         </View>
+
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, marginRight: 12 }}>
-            <Text variant="taskTitle">Remember securely on device</Text>
-            <Text variant="caption" color={c.sub}>
-              Off = memory only (cleared on restart). On = encrypted Keystore/Keychain.
-            </Text>
+            <Text variant="taskTitle">Remember key</Text>
+            <Text variant="caption" color={c.sub}>Off = session only</Text>
           </View>
           <Toggle
             value={settings.rememberAiKeys}
@@ -208,118 +168,171 @@ export default function AiSettingsScreen() {
             label="Remember API keys securely"
           />
         </View>
+
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button title="Save key" icon="key" compact style={{ flex: 1 }} onPress={handleSaveKey} />
+          <Button title="Save" icon="key" compact style={{ flex: 1 }} onPress={handleSaveKey} />
           <Button
-            title="Clear all keys"
+            title="Clear all"
             kind="tertiary"
             compact
             onPress={async () => {
               await clearAllStoredAiKeys();
               setApiKeyInput('');
-              toast.show({ message: 'All API keys cleared.' });
+              toast.show({ message: 'All keys cleared.' });
             }}
           />
         </View>
+
+        {/* Collapsible help guide */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setShowHelp((v) => !v)}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6, borderTopWidth: 1, borderTopColor: c.border }}
+        >
+          <Text variant="caption" color={c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
+            How to get a key
+          </Text>
+          <Icon name={showHelp ? 'chevronDown' : 'chevronRight'} size={15} color={c.sub} />
+        </Pressable>
+        {showHelp && (
+          <View style={{ gap: 6 }}>
+            {spec.keySteps.map((step, i) => (
+              <Text key={i} variant="caption" color={c.sub}>
+                {i + 1}. {step}
+              </Text>
+            ))}
+            <View style={{ flexDirection: 'row', gap: 14, marginTop: 4 }}>
+              <Pressable accessibilityRole="link" onPress={() => openExternal(spec.keyUrl)}>
+                <Text variant="caption" color={c.blueText} style={{ textDecorationLine: 'underline' }}>
+                  Key portal ↗
+                </Text>
+              </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => openExternal(spec.docsUrl)}>
+                <Text variant="caption" color={c.blueText} style={{ textDecorationLine: 'underline' }}>
+                  Model docs ↗
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
       </Card>
 
-      {/* Model Selector */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Model</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
+      {/* Compact Model Picker */}
+      <Text variant="label" color={c.sub} style={{ marginTop: t.spacing.xl }}>Model</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: t.spacing.sm }}>
         {spec.models.map((m) => {
           const isCurrent = activeModel === m.id;
+          const shortLabel = m.label.split(' · ')[0];
           return (
             <Pressable
               key={m.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: isCurrent }}
               onPress={() => {
                 setCustomModel(m.id);
                 settings.set({ aiModels: { ...settings.aiModels, [selected]: m.id } });
               }}
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                borderRadius: t.radius.sm,
-                backgroundColor: isCurrent ? c.primaryContainer : c.surfaceAlt,
+                paddingHorizontal: 13,
+                paddingVertical: 9,
+                borderRadius: t.radius.pill,
+                backgroundColor: isCurrent ? c.sage : c.surfaceAlt,
+                borderWidth: 1,
+                borderColor: isCurrent ? c.sage : c.border,
               }}
             >
-              <View style={{ flex: 1 }}>
-                <Text variant="taskTitle" color={isCurrent ? c.onPrimaryContainer : c.ink}>{m.label}</Text>
-                <Text variant="caption" color={isCurrent ? c.onPrimaryContainer : c.sub} style={{ opacity: isCurrent ? 0.85 : 1 }}>
-                  {m.id}
-                </Text>
-              </View>
-              {isCurrent && <Icon name="check" size={16} color={c.onPrimaryContainer} strokeWidth={2.6} />}
+              <Text variant="caption" color={isCurrent ? c.onSage : c.ink} style={{ fontFamily: 'Karla_700Bold' }}>
+                {shortLabel}
+              </Text>
             </Pressable>
           );
         })}
+      </View>
 
-        <Text variant="label" color={c.sub} style={{ marginTop: 6 }}>Custom model ID (optional)</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextField
-            value={customModel}
-            onChangeText={setCustomModel}
-            placeholder={spec.defaultModel}
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={{ flex: 1 }}
-          />
-          <Button
-            title="Apply"
-            kind="secondary"
-            compact
-            onPress={() => {
-              settings.set({ aiModels: { ...settings.aiModels, [selected]: customModel.trim() || spec.defaultModel } });
-              toast.show({ message: `Model set to ${customModel.trim() || spec.defaultModel}` });
-            }}
-          />
-        </View>
-      </Card>
+      {/* Collapsible Advanced Section */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setShowAdvanced((v) => !v)}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginTop: t.spacing.xl,
+          paddingVertical: 10,
+          borderTopWidth: 1,
+          borderTopColor: c.border,
+        }}
+      >
+        <Text variant="label" color={c.sub}>Advanced (custom model & style)</Text>
+        <Icon name={showAdvanced ? 'chevronDown' : 'chevronRight'} size={16} color={c.sub} />
+      </Pressable>
 
-      {/* Personas */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Persona</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
-        <Text variant="caption" color={c.sub}>
-          Active: {settings.aiPersona ? settings.aiPersona.name : 'Default calm companion'}
-        </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Pressable
-            onPress={() => settings.set({ aiPersona: null })}
-            style={{
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: t.radius.pill,
-              backgroundColor: !settings.aiPersona ? c.sage : c.surfaceAlt,
-            }}
-          >
-            <Text variant="caption" color={!settings.aiPersona ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
-              Default
-            </Text>
-          </Pressable>
-          {BUILTIN_PERSONAS.map((p) => {
-            const active = settings.aiPersona?.name === p.name;
-            return (
+      {showAdvanced && (
+        <Card style={{ marginTop: t.spacing.sm, gap: 14 }}>
+          <View>
+            <Text variant="label" color={c.sub}>Custom model ID</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+              <TextField
+                value={customModel}
+                onChangeText={setCustomModel}
+                placeholder="Model ID…"
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title="Apply"
+                kind="secondary"
+                compact
+                onPress={() => {
+                  settings.set({ aiModels: { ...settings.aiModels, [selected]: customModel.trim() || spec.defaultModel } });
+                  toast.show({ message: 'Model updated.' });
+                }}
+              />
+            </View>
+          </View>
+
+          <View>
+            <Text variant="label" color={c.sub}>Style</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               <Pressable
-                key={p.name}
-                onPress={() => settings.set({ aiPersona: p })}
+                onPress={() => settings.set({ aiPersona: null })}
                 style={{
                   paddingHorizontal: 12,
                   paddingVertical: 8,
                   borderRadius: t.radius.pill,
-                  backgroundColor: active ? c.sage : c.surfaceAlt,
+                  backgroundColor: !settings.aiPersona ? c.sage : c.surfaceAlt,
                 }}
               >
-                <Text variant="caption" color={active ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
-                  {p.name}
+                <Text variant="caption" color={!settings.aiPersona ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
+                  Default
                 </Text>
               </Pressable>
-            );
-          })}
-        </View>
-        <Button title="Import persona JSON" icon="download" kind="secondary" compact onPress={handleImportPersona} />
-      </Card>
+              {BUILTIN_PERSONAS.map((p) => {
+                const active = settings.aiPersona?.name === p.name;
+                return (
+                  <Pressable
+                    key={p.name}
+                    onPress={() => settings.set({ aiPersona: p })}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: t.radius.pill,
+                      backgroundColor: active ? c.sage : c.surfaceAlt,
+                    }}
+                  >
+                    <Text variant="caption" color={active ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
+                      {p.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <Button title="Import style JSON" icon="download" kind="secondary" compact onPress={handleImportPersona} />
+        </Card>
+      )}
     </Screen>
   );
 }

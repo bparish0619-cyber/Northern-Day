@@ -12,6 +12,7 @@ import { Button } from '../../components/Button';
 import { Icon, IconName } from '../../components/Icons';
 import { AVATAR_OPTIONS, UserAvatar } from '../../components/Avatar';
 import { normalizeRoomTheme, ROOM_THEME_OPTIONS } from '../../components/Room';
+import { PET_OPTIONS } from '../../components/RoomPet';
 import { SegmentedControl, TextField, Toggle } from '../../components/controls';
 import { AppTourModal } from '../../components/AppTourModal';
 import { useTheme } from '../../theme';
@@ -307,6 +308,30 @@ export default function ProfileScreen() {
             })}
           </View>
         </View>
+        <View>
+          <Text variant="label" color={c.sub}>Room pet</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {PET_OPTIONS.map((opt) => {
+              const selected = (s.petType ?? 'bunny') === opt.id;
+              return (
+                <Pressable
+                  key={opt.id}
+                  onPress={() => s.set({ petType: opt.id })}
+                  style={{
+                    paddingHorizontal: 13,
+                    paddingVertical: 8,
+                    borderRadius: t.radius.pill,
+                    backgroundColor: selected ? c.sage : c.surfaceAlt,
+                  }}
+                >
+                  <Text variant="caption" color={selected ? c.onSage : c.sub} style={{ fontFamily: 'Karla_700Bold' }}>
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
         <SettingRow label="Reduce motion" note="Calmer transitions, static Room & ring.">
           <Toggle value={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} label="Reduce motion" />
         </SettingRow>
@@ -387,7 +412,7 @@ export default function ProfileScreen() {
       </Card>
 
       <Text variant="caption" color={c.faint} center style={{ marginTop: t.spacing.xl }}>
-        Northern Day v2.1.0 · {todayISO()}
+        Northern Day v2.2.0 · {todayISO()}
       </Text>
 
       <AppTourModal visible={tourOpen} onClose={() => setTourOpen(false)} />
