@@ -48,20 +48,15 @@ jobs:
       - name: Prebuild Android project
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Generate persistent-format signing key if none provided
+      - name: Decode the shared Northbrand release keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
-          else
-            keytool -genkeypair -v \
-              -keystore android/app/release.keystore \
-              -alias northernday \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass northernday -keypass northernday \
-              -dname "CN=Northern Day, OU=App, O=Northern Day, L=US, S=US, C=US"
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is not set. Releases must be signed with the shared Northbrand keystore; per-run ephemeral keys are not allowed because each new key breaks updates for every previous release."
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
 
       - name: Configure release signing in Gradle
         env:
@@ -69,14 +64,18 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD secrets must all be set. Releases must be signed with the shared Northbrand keystore."
+            exit 1
+          fi
           python3 - <<'PY'
           import os, re
           path = "android/app/build.gradle"
           with open(path, "r") as f:
               text = f.read()
-          ks_pass = os.environ.get("KS_PASS") or "northernday"
-          alias = os.environ.get("KEY_ALIAS") or "northernday"
-          key_pass = os.environ.get("KEY_PASS") or "northernday"
+          ks_pass = os.environ["KS_PASS"]
+          alias = os.environ["KEY_ALIAS"]
+          key_pass = os.environ["KEY_PASS"]
           signing_block = f'''
           signingConfigs {{
               release {{
