@@ -69,22 +69,23 @@ jobs:
             exit 1
           fi
           python3 - <<'PY'
-          import os, re
+          import re
           path = "android/app/build.gradle"
           with open(path, "r") as f:
               text = f.read()
-          ks_pass = os.environ["KS_PASS"]
-          alias = os.environ["KEY_ALIAS"]
-          key_pass = os.environ["KEY_PASS"]
-          signing_block = f'''
-          signingConfigs {{
-              release {{
+          # Signing values are read from the environment by Gradle at build
+          # time, never written into this file. Embedding them as Groovy
+          # string literals breaks on passwords containing $ or quotes,
+          # because Groovy interpolates $ in double-quoted strings.
+          signing_block = '''
+          signingConfigs {
+              release {
                   storeFile file("release.keystore")
-                  storePassword "{ks_pass}"
-                  keyAlias "{alias}"
-                  keyPassword "{key_pass}"
-              }}
-          }}'''
+                  storePassword System.getenv("KS_PASS")
+                  keyAlias System.getenv("KEY_ALIAS")
+                  keyPassword System.getenv("KEY_PASS")
+              }
+          }'''
           text = text.replace("buildTypes {", signing_block + "\n    buildTypes {")
           text = re.sub(
               r"(release\s*\{[^}]*?)signingConfig\s+signingConfigs\.debug",
@@ -101,6 +102,10 @@ jobs:
 
       - name: Build release APK (ARM64)
         working-directory: android
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Prepare APK artifact & SHA-256 checksum
