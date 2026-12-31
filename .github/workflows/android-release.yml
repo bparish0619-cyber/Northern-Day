@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.4.0)'
+        description: 'Release tag to publish (e.g. v2.5.0)'
         required: true
-        default: 'v2.4.0'
+        default: 'v2.5.0'
 
 permissions:
   contents: write
@@ -115,6 +115,10 @@ jobs:
           cp "$APK_SRC" "NorthernDay-${TAG}-arm64.apk"
           sha256sum "NorthernDay-${TAG}-arm64.apk" > "NorthernDay-${TAG}-arm64.apk.sha256"
           ls -lh "NorthernDay-${TAG}-arm64.apk"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "NorthernDay-${TAG}-arm64.apk" | grep -E "Signer #1 certificate (DN|SHA-256 digest):" || true
+          fi
 
       - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
@@ -136,10 +140,9 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **Fixed Selected Pills & Active Tab Highlights**: Removed borderless Android ripple clipping on \`SegmentedControl\` and \`TabBar\` so selected segments (\`Sepia Light\`, \`Dark\`, \`Flexible\`) and the active bottom tab render crisp solid fills and borders in both light and dark modes.
-          - **Individual Liquid Glass Pet Buttons**: Split the Room pet care dock into 4 separate floating Liquid Glass buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**).
-          - **Room & Pet Selection in Onboarding**: Pick both your **Room** and **Pet** right near the start of setup with live animated previews.
-          - **Compact Settings Layout**: Organized everything below **Connected features** on **Profile** into matching compact \`NavRow\` cards (**Appearance & Room**, **Planning & Focus**, **Data & Privacy**, **About & Privacy Policy**, and **Check for updates**).
+          - **60fps Lottie Vector Pet Animations**: Upgraded all 5 Room companions (**Puppy**, **Kitty**, **Bunny**, **Chicken**, **Black Raven**) to articulated parent-child Lottie JSON rigs (\`lottie-react-native\`) with smooth blinking, species idle motion, breathing, and calm care reactions.
+          - **Animated Mountain Cabin Hearth**: Replaced the static fireplace flame with a looping Lottie hearth animation featuring a glowing halo, swaying outer/inner flames, and rising embers (respecting \`Reduce motion\`).
+          - **Shared Northbrand Keystore Signing**: Signed with the repository's shared Northbrand keystore (secrets read from environment variables inside Gradle via PRs #1 and #2) so APKs update in place seamlessly, including via **Profile → Check for updates**.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

@@ -23,10 +23,13 @@ import { RoomTheme, useSettings } from '../lib/store/settings';
 import { petBondTitle, petLevel, usePet } from '../lib/store/pet';
 import { formatTemp } from '../lib/weather';
 import { WeatherCondition, PetType } from '../lib/types';
+import LottieView from 'lottie-react-native';
 import { GlassSurface } from './GlassSurface';
 import { Icon, weatherIconName } from './Icons';
 import { PET_OPTIONS, RoomPet } from './RoomPet';
 import { Text } from './Text';
+
+const CABIN_FLAME_SOURCE = require('../assets/lottie/cabin-flame.json');
 
 export type RoomTimeState = 'morning' | 'afternoon' | 'sunset' | 'night';
 export type CanonicalRoomTheme = 'cabin' | 'loft' | 'greenhouse' | 'library';
@@ -140,6 +143,10 @@ export function Room({
   const petSize = Math.round((showPetHud ? 56 : 52) * scale);
   const petLeft = boxWidth / 2 + (anchor.x - 170) * scale - petSize / 2;
   const petTop = height / 2 + (anchor.y - 88) * scale - petSize * 0.56 - (showPetHud ? 20 : 0);
+  const flameSize = Math.round(44 * scale);
+  const flameLeft = boxWidth / 2 + (266 - 170) * scale - flameSize / 2;
+  const flameTop = height / 2 + (116 - 88) * scale - flameSize / 2;
+  const animateFlame = animatePet && !reduceMotion;
 
   const renderWeatherOverlay = (x: number, y: number, w: number, h: number) => (
     <G>
@@ -282,10 +289,8 @@ export function Room({
             {/* Firebox */}
             <Path d="M236 136 V112 A30 20 0 0 1 296 112 V136 Z" fill="#1F1918" />
             <Circle cx={266} cy={124} r={54} fill="url(#ndWarmGlow)" opacity={night ? 0.95 : 0.72} />
-            {/* Logs & cozy flame */}
+            {/* Logs (animated Lottie flame mounts over the firebox) */}
             <Rect x={246} y={128} width={40} height={6} rx={3} fill="#4D3322" />
-            <Path d="M266 108 C272 116 276 121 273 128 C270 131 262 131 259 128 C256 121 260 116 266 108 Z" fill="#F08A3A" />
-            <Path d="M266 115 C270 120 271 124 269 128 C267 129.5 265 129.5 263 128 C261 124 262 120 266 115 Z" fill="#FFE08A" />
             {/* Mantel lantern & pine sprig */}
             <Rect x={230} y={70} width={12} height={18} rx={3} fill={lampOn ? '#FFE3A3' : '#C9BFA8'} stroke="#3B2B1F" strokeWidth={1.6} />
             <Rect x={274} y={74} width={10} height={14} rx={2} fill="#B55B3A" />
@@ -417,6 +422,21 @@ export function Room({
         {/* Subtle ambient time tint */}
         <Rect x={0} y={0} width={340} height={176} fill={sky.tint} opacity={Math.max(0, sky.tintOpacity - completion * 0.04)} />
       </Svg>
+
+      {/* Animated Lottie fireplace flame anchored inside the Mountain Cabin firebox */}
+      {room === 'cabin' && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: flameLeft, top: flameTop }}>
+          <LottieView
+            key={animateFlame ? 'flame-live' : 'flame-still'}
+            source={CABIN_FLAME_SOURCE}
+            autoPlay={animateFlame}
+            loop={animateFlame}
+            progress={animateFlame ? undefined : 0.25}
+            renderMode="AUTOMATIC"
+            style={{ width: flameSize, height: flameSize }}
+          />
+        </View>
+      )}
 
       {/* Animated Room Pet anchored to each room's rug (tap to pet!) */}
       <View

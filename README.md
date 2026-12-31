@@ -7,20 +7,20 @@ A cozy, offline-first daily planner and calm focus companion. Your day, made man
 [![License: MIT](https://img.shields.io/badge/License-MIT-587855.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
 
-**Northern Day v2.4.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
+**Northern Day v2.5.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
 
 Core planning, focus sessions, ambient soundscapes, room pets, subjects, insights, and backups stay locally on your device — no account required, zero analytics, and **AI is strictly optional and opt-in**.
 
 ## Features
 
-### Living Mountain Cabin, Rooms & Tamagotchi Pets
-- **4 illustrated room themes** switchable directly on the **Room** tab (and in **Profile → Appearance** & Onboarding):
-  - **Mountain Cabin** *(default)* — warm timber cabin, panoramic window overlooking snow-capped alpine peaks and pines, stone fireplace hearth, mantel lantern, and steaming mug.
+### Living Mountain Cabin, Rooms & Lottie Tamagotchi Pets
+- **4 illustrated room themes** switchable directly on the **Room** tab (and in **Profile → Appearance & Room** & Onboarding):
+  - **Mountain Cabin** *(default)* — warm timber cabin, panoramic window overlooking snow-capped alpine peaks and pines, stone fireplace hearth with a **looping Lottie flame & rising embers**, mantel lantern, and steaming mug.
   - **Skyline Loft** — tall arched window, city silhouette, modern desk, and brass lamp.
   - **Botanical Nook** — sunlit glass conservatory with hanging ferns and potted greenery.
   - **Quiet Study** — floor-to-ceiling bookshelves, gable window, and warm banker’s lamp.
-- **5 animated Tamagotchi pets built right into the Room graphic** — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — with auto-blinking, gentle rug wandering, species animations (tail wag, ear twitch, head bob, wing flutter), sleep `Zzz`, and interactive reaction bursts (hearts, treats, sparkles).
-- **Integrated guilt-free care HUD**: translucent status chip (`Full`, `Joy`, `Rest`, Bond Level) and bottom **Feed / Pet / Play / Nap** dock right inside the Room illustration. Completing real-world tasks cheers your companion up, and pets never get sick or die.
+- **5 articulated 60fps Lottie Tamagotchi pets built right into the Room graphic** (`lottie-react-native`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring smooth parent-child vector rigs, auto-blinking, gentle rug wandering, species animations (tail wag, ear twitch, head bob/peck, wing flutter), sleep `Zzz`, and interactive reaction bursts (hearts, treats, sparkles).
+- **Integrated guilt-free care HUD**: translucent status chip (`Full`, `Joy`, `Rest`, Bond Level) and 4 individual floating Liquid Glass buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**) right inside the Room illustration. Completing real-world tasks cheers your companion up, and pets never get sick or die.
 - The window sky reacts live to the real clock and **local weather** (clear sun/moon, stars, clouds, fog, rain, snow, thunderstorms).
 
 ### Calm Daily Planning, Voice Capture & Scheduling
@@ -79,11 +79,11 @@ Open **Profile → Local Weather** (or tap the weather pill on Today):
 Download the latest APK directly to your Android phone from the
 [**GitHub Releases page**](https://github.com/bparish0619-cyber/Northern-Day/releases/latest) (or update in-app from **Profile → Updates**):
 
-1. Tap `NorthernDay-v2.4.0-arm64.apk` under **Assets**.
+1. Tap `NorthernDay-v2.5.0-arm64.apk` under **Assets**.
 2. Allow installing unknown apps for your browser or file manager when prompted.
 3. Confirm **Install** and open **Northern Day**.
 
-Current release: **v2.4.0** (`versionCode` 8, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
+Current release: **v2.5.0** (`versionCode` 9, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
 
 ## Run Locally
 
@@ -95,7 +95,7 @@ npm run typecheck     # tsc --noEmit
 
 ## Build the Android APK
 
-Automated releases are built via [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) using Expo Prebuild + Gradle (`assembleRelease`) and published directly to GitHub Releases with SHA-256 checksums.
+Automated releases are built via [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) using Expo Prebuild + Gradle (`assembleRelease`), signed with the repository's shared Northbrand keystore for seamless in-place updates, and published directly to GitHub Releases with SHA-256 checksums.
 
 ## License
 

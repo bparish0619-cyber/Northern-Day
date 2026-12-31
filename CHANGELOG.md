@@ -4,6 +4,17 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-31
+
+### Added
+- **60fps Lottie Vector Animations (`lottie-react-native`)**:
+  - Replaced hand-coded pet SVG layers with articulated Lottie `5.7.4` JSON vector rigs (`assets/lottie/pet-{puppy,kitty,bunny,chicken,raven}.json`, ~67 KB combined) featuring parent-child joints, eye blinks, wagging/swaying tails, ear twitches, pecking/wing flutters, and breathing while keeping calm Reanimated rug wandering, sleep `Zzz`, and care reaction bursts.
+  - Added an animated Mountain Cabin hearth flame (`assets/lottie/cabin-flame.json`, ~7 KB) with a warm halo, swaying flames, and rising embers mounted inside the fireplace firebox (respects `Reduce motion` and pauses cleanly on mini previews).
+
+### Changed
+- **Shared Northbrand Keystore Signing**: built on the merged standing-keystore signing workflow (PRs #1 and #2) that requires the shared Northbrand keystore and reads signing credentials from Gradle environment variables so APKs update in place seamlessly.
+- **Version bumped** to `2.5.0` (`versionCode` 9).
+
 ## [2.4.0] - 2026-12-26
 
 ### Fixed
@@ -106,6 +117,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.5.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.1.0...v2.2.0
