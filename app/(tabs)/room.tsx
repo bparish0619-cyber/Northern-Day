@@ -178,7 +178,7 @@ export default function RoomScreen() {
                 paddingVertical: 10,
                 paddingHorizontal: 8,
                 borderRadius: t.radius.md,
-                backgroundColor: selected ? c.primaryContainer : c.surface,
+                backgroundColor: selected ? (t.dark ? '#304732' : c.primaryContainer) : c.surface,
                 borderWidth: selected ? 2 : 1,
                 borderColor: selected ? c.sage : c.border,
                 alignItems: 'center',
@@ -205,13 +205,13 @@ export default function RoomScreen() {
               </View>
               <Text
                 variant="caption"
-                color={selected ? c.onPrimaryContainer : c.ink}
+                color={selected ? (t.dark ? '#F5F0E6' : c.onPrimaryContainer) : c.ink}
                 style={{ fontFamily: selected ? 'Karla_700Bold' : 'Karla_600SemiBold' }}
                 numberOfLines={1}
               >
                 {opt.label}
               </Text>
-              <Text variant="caption" color={selected ? c.onPrimaryContainer : c.faint} style={{ fontSize: 9.5, opacity: selected ? 0.85 : 1 }} numberOfLines={1}>
+              <Text variant="caption" color={selected ? (t.dark ? '#D6DFD1' : c.onPrimaryContainer) : c.faint} style={{ fontSize: 9.5, opacity: selected ? 0.9 : 1 }} numberOfLines={1}>
                 {opt.note}
               </Text>
             </Pressable>

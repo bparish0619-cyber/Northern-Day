@@ -4,6 +4,17 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.1] - 2027-01-01
+
+### Fixed
+- **Pet Glow & Aura Artifacts (`components/RoomPet.tsx`)**: replaced the flat hard-edged translucent circles behind pets (Bond Lv.2+ aura, Pet reaction aura, and Nap cushion) with true feathered SVG `RadialGradient` glows that fade smoothly to `0` opacity at the edges.
+- **Giant Emoji Star on Room Thumbnails (`components/RoomPet.tsx`, `components/Room.tsx`)**: replaced the Android-rendered Unicode `✧` star with a crisp tiny vector SVG sparkle and gated Bond flair & autonomous thought bubbles strictly to the main interactive Room so **Choose your room** thumbnails and **Choose your pet** cards stay clean.
+- **Truncated Pet Whisper Pill (`components/RoomPet.tsx`)**: widened the centered overlay wrapper above the pet so species reaction whispers (e.g., *"Offers a shiny pebble ✦"*, *"Clever hop-spin ✦"*) never clip with `...`.
+- **Dark-Mode Selected Pet Card Contrast (`app/(tabs)/room.tsx`)**: improved text contrast on the selected pet card in dark mode.
+
+### Changed
+- **Version bumped** to `2.8.1` (`versionCode` 15).
+
 ## [2.8.0] - 2027-01-01
 
 ### Added

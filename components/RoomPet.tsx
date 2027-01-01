@@ -3,7 +3,7 @@
 // micro-behaviors, tangible animated care props, floating whispers, and Bond Level flair.
 import React, { useEffect, useRef, useState } from 'react';
 import { Text as RNText, View } from 'react-native';
-import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
 import Animated, {
   cancelAnimation,
@@ -136,9 +136,9 @@ export function RoomPet({
     }
   }, [pet, shouldAnimate, sleeping]);
 
-  // Bond Level 2+ subtle ambient shimmer
+  // Bond Level 2+ subtle ambient shimmer (only in main interactive Room)
   useEffect(() => {
-    if (!shouldAnimate || bondLevel < 2) {
+    if (!shouldAnimate || !showWhispers || bondLevel < 2) {
       cancelAnimation(bondGlow);
       bondGlow.value = 0;
       return;
@@ -146,13 +146,13 @@ export function RoomPet({
     bondGlow.value = withRepeat(
       withSequence(
         withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0.25, { duration: 2400, easing: Easing.inOut(Easing.sin) })
+        withTiming(0.35, { duration: 2400, easing: Easing.inOut(Easing.sin) })
       ),
       -1,
       false
     );
     return () => cancelAnimation(bondGlow);
-  }, [bondGlow, bondLevel, shouldAnimate]);
+  }, [bondGlow, bondLevel, shouldAnimate, showWhispers]);
 
   // Live grounded emotional idle choreography
   useEffect(() => {
@@ -287,8 +287,9 @@ export function RoomPet({
   }, [idleScaleX, idleScaleY, idleTilt, idleY, isHungry, isJoyful, needPulse, shouldAnimate, size, sleeping, zFloat]);
 
   // Organic autonomous micro-behaviors (curious head tilt, happy stretch-hop, weather glance, yawn)
+  // Only active in the main interactive Room (never inside small thumbnails or picker cards).
   useEffect(() => {
-    if (!shouldAnimate || sleeping) {
+    if (!shouldAnimate || !showWhispers || sleeping) {
       setThoughtCue(null);
       return;
     }
@@ -632,82 +633,115 @@ export function RoomPet({
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}
       pointerEvents="none"
     >
-      {/* Bond Lv.2+ warm subtle cabin aura behind companion */}
-      {bondLevel >= 2 && !sleeping && (
+      {/* Bond Lv.2+ soft feathered warm glow on the rug (main Room only — zero hard circle edge) */}
+      {showWhispers && bondLevel >= 2 && !sleeping && (
         <Animated.View
           style={[
             {
               position: 'absolute',
-              width: size * 0.92,
-              height: size * 0.54,
-              bottom: size * 0.04,
-              borderRadius: size,
-              backgroundColor: bondLevel >= 4 ? '#F4C978' : '#EED19C',
+              width: size * 1.15,
+              height: size * 0.56,
+              bottom: -size * 0.04,
             },
             bondAuraStyle,
           ]}
-        />
+        >
+          <Svg width="100%" height="100%" viewBox="0 0 120 60">
+            <Defs>
+              <RadialGradient id="petBondGlow" cx="50%" cy="50%" r="50%">
+                <Stop offset="0%" stopColor={bondLevel >= 4 ? '#F5CC78' : '#EED19C'} stopOpacity="0.45" />
+                <Stop offset="65%" stopColor={bondLevel >= 4 ? '#F5CC78' : '#EED19C'} stopOpacity="0.14" />
+                <Stop offset="100%" stopColor={bondLevel >= 4 ? '#F5CC78' : '#EED19C'} stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <Ellipse cx={60} cy={30} rx={58} ry={28} fill="url(#petBondGlow)" />
+          </Svg>
+        </Animated.View>
       )}
 
-      {/* Bond Lv.3+ floating golden star crest */}
-      {bondLevel >= 3 && !sleeping && (
-        <View style={{ position: 'absolute', top: -size * 0.08, left: size * 0.06, zIndex: 4 }}>
-          <RNText style={{ fontSize: Math.max(9, size * 0.15), color: '#F3CB6E', fontWeight: '700' }}>
-            {bondLevel >= 4 ? '✦' : '✧'}
-          </RNText>
+      {/* Bond Lv.3+ crisp tiny vector sparkle crest (main Room only, never Android emoji) */}
+      {showWhispers && bondLevel >= 3 && !sleeping && (
+        <View style={{ position: 'absolute', top: size * 0.04, left: size * 0.08, zIndex: 4 }}>
+          <Svg width={11} height={11} viewBox="0 0 14 14">
+            <Path
+              d="M7 1 L8.5 5.5 L13 7 L8.5 8.5 L7 13 L5.5 8.5 L1 7 L5.5 5.5 Z"
+              fill={bondLevel >= 4 ? '#F5CC72' : '#EBD193'}
+              opacity={0.92}
+            />
+          </Svg>
         </View>
       )}
 
-      {/* Cozy cushion glow when napping */}
-      {sleeping && (
-        <View
-          style={{
-            position: 'absolute',
-            bottom: size * 0.03,
-            width: size * 0.84,
-            height: size * 0.24,
-            borderRadius: size,
-            backgroundColor: 'rgba(130, 174, 216, 0.24)',
-          }}
-        />
+      {/* Soft feathered cushion glow when napping (main Room only) */}
+      {showWhispers && sleeping && (
+        <View style={{ position: 'absolute', bottom: -size * 0.02, width: size * 1.05, height: size * 0.36 }}>
+          <Svg width="100%" height="100%" viewBox="0 0 100 36">
+            <Defs>
+              <RadialGradient id="petNapGlow" cx="50%" cy="50%" r="50%">
+                <Stop offset="0%" stopColor="#8BB6DE" stopOpacity="0.34" />
+                <Stop offset="70%" stopColor="#8BB6DE" stopOpacity="0.1" />
+                <Stop offset="100%" stopColor="#8BB6DE" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <Ellipse cx={50} cy={18} rx={48} ry={17} fill="url(#petNapGlow)" />
+          </Svg>
+        </View>
       )}
 
-      {/* Warm rose-gold bloom on Pet / Task celebration */}
-      {activeProp === 'aura' && (
+      {/* Soft feathered warm rose-gold bloom on Pet / Task celebration (zero hard circle edge) */}
+      {showWhispers && activeProp === 'aura' && (
         <Animated.View
           style={[
             {
               position: 'absolute',
-              width: size * 0.96,
-              height: size * 0.96,
-              borderRadius: size,
-              backgroundColor: 'rgba(244, 182, 134, 0.42)',
+              width: size * 1.35,
+              height: size * 1.35,
             },
             auraStyle,
           ]}
-        />
+        >
+          <Svg width="100%" height="100%" viewBox="0 0 120 120">
+            <Defs>
+              <RadialGradient id="petWarmBloom" cx="50%" cy="50%" r="50%">
+                <Stop offset="0%" stopColor="#F5BA8C" stopOpacity="0.52" />
+                <Stop offset="55%" stopColor="#F5BA8C" stopOpacity="0.18" />
+                <Stop offset="100%" stopColor="#F5BA8C" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <Circle cx={60} cy={60} r={58} fill="url(#petWarmBloom)" />
+          </Svg>
+        </Animated.View>
       )}
 
-      {/* Floating reaction whisper pill above pet */}
+      {/* Floating reaction whisper pill above pet (unconstrained horizontal wrapper so text never clips with ...) */}
       {showWhispers && !!whisperText && (
         <Animated.View
           style={[
             {
               position: 'absolute',
               top: -size * 0.34,
-              alignSelf: 'center',
-              paddingHorizontal: 8,
-              paddingVertical: 3,
-              borderRadius: 99,
-              backgroundColor: 'rgba(32, 26, 22, 0.82)',
+              left: -90,
+              right: -90,
+              alignItems: 'center',
               zIndex: 10,
             },
             whisperStyle,
           ]}
         >
-          <RNText numberOfLines={1} style={{ fontSize: 10, color: '#FAF3E6', fontWeight: '700' }}>
-            {whisperText}
-          </RNText>
+          <View
+            style={{
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+              borderRadius: 99,
+              backgroundColor: 'rgba(28, 22, 18, 0.86)',
+              borderWidth: 1,
+              borderColor: 'rgba(250, 243, 230, 0.14)',
+            }}
+          >
+            <RNText numberOfLines={1} style={{ fontSize: 10.5, color: '#FAF3E6', fontWeight: '700' }}>
+              {whisperText}
+            </RNText>
+          </View>
         </Animated.View>
       )}
 

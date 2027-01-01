@@ -811,7 +811,7 @@ export function Room({
             reaction={animatePet ? petCare.lastAction : 'idle'}
             reactionKey={animatePet ? petCare.lastActionAt : 0}
             weatherCondition={condition}
-            bondLevel={bondLevel}
+            bondLevel={1}
             petName={petCare.petName}
           />
         )}
