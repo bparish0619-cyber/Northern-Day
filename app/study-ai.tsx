@@ -15,6 +15,7 @@ import { useStudy } from '../lib/store/study';
 import { useTasks } from '../lib/store/tasks';
 import { getProviderSpec, parseInline, parseMarkdownLite, sendAiRequest } from '../lib/study/ai';
 import { loadAiKey } from '../lib/secureKeys';
+import { useAndroidKeyboardInset } from '../lib/useKeyboardInset';
 import { useToast } from '../components/Toast';
 
 type AiMode = 'chat' | 'translate';
@@ -66,6 +67,7 @@ export default function StudyAiScreen() {
   const t = useTheme();
   const c = t.colors;
   const insets = useSafeAreaInsets();
+  const kb = useAndroidKeyboardInset();
   const router = useRouter();
   const toast = useToast();
 
@@ -126,6 +128,7 @@ export default function StudyAiScreen() {
 
   return (
     <KeyboardAvoidingView
+      onLayout={kb.onLayout}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + 6 }}
     >
@@ -274,7 +277,7 @@ export default function StudyAiScreen() {
         style={{
           paddingHorizontal: t.spacing.lg,
           paddingTop: 10,
-          paddingBottom: Math.max(insets.bottom, 12),
+          paddingBottom: kb.keyboardVisible ? Math.max(kb.inset, 12) : Math.max(insets.bottom, 12),
           borderTopWidth: 1,
           borderTopColor: c.border,
           backgroundColor: c.glassBgStrong,

@@ -11,21 +11,20 @@ OAuth tokens). There is no application backend.
 | --- | --- |
 | `app/` | File-based routes (`focus`, `about`, `ai-settings`, `study-ai`, `insights`, `ambience`, `subjects`, `weather-settings`, `calendar-sync`, `planning`, `replan`, `evening`, `onboarding`, `task/[id]`) |
 | `app/(tabs)/` | Today, Room (with integrated Tamagotchi HUD), Plan (incl. auto-expanded Week & 7-day Study scheduler), and Profile (incl. Updates checker) navigation |
-| `components/` | Material Design 3 + Liquid Glass UI (`GlassSurface`, `Avatar`, `Icons`, `Room`, `RoomPet`, `VoiceMicButton`, `TabBar`, `ProgressRing`, `HeatmapGrid`, `MiniAmbienceBar`, `AppTourModal`, `TaskCard`) |
-| `assets/lottie/` | 60fps Lottie JSON vector animations for the 5 Room pets and Mountain Cabin fireplace flame (~74 KB total) |
+| `components/` | Material Design 3 + Liquid Glass UI (`GlassSurface`, `Avatar`, `Icons`, `Room`, `RoomPet`, `VoiceMicButton`, `TabBar`, `ProgressRing`, `HeatmapGrid`, `MiniAmbienceBar`, `AppTourModal`, `TaskCard`, `Screen`, `BottomSheet`) |
+| `assets/lottie/` | 60fps `200×200` Lottie JSON vector animations for the 5 realistic Room pets and softly glowing Mountain Cabin fireplace flame (~72 KB total) |
 | `lib/store/` | Persisted Zustand stores (`tasks`, `settings`, `study`, `weather`, `pet`) + runtime `ambience` audio controller |
 | `lib/study/` | Pure domain engines (`ai`, `focus`, `energy`, `scheduler`, `insights`, `quickCapture`, `persona`, `soundscapeWav`, `backup`) |
-| `lib/` | Core types, parsing, calendar sync (`calendar`, `ics`), weather (`weather`), secure key vault (`secureKeys`), notifications, in-app updater (`updater`) |
+| `lib/` | Core types, parsing, calendar sync (`calendar`, `ics`), weather (`weather`), secure key vault (`secureKeys`), notifications, in-app updater (`updater`), `useKeyboardInset` (edge-to-edge Android keyboard handling) |
 | `theme/` | Warm Sepia light & Velvet Dark tokens, M3 roles, liquid glass optics, calm timing durations, `ThemeProvider` |
 
 ## Key Integrations
 
-- **Living Rooms & Lottie Tamagotchi Pets (`components/Room.tsx` + `components/RoomPet.tsx` + `lib/store/pet.ts`)**: 4 selectable SVG rooms (`cabin`,
-  `loft`, `greenhouse`, `library`) driven by the real clock, task completion,
-  and live weather conditions, with a looping Lottie fireplace flame in the
-  Mountain Cabin and 5 articulated 60fps Lottie companions (`puppy`, `kitty`,
+- **Living Rooms & Realistic Lottie Tamagotchi Pets (`components/Room.tsx` + `components/RoomPet.tsx` + `lib/store/pet.ts`)**: 4 layered SVG rooms (`cabin`,
+  `loft`, `greenhouse`, `library`) with wall/floor gradients, light beams, glass sheen, and contact shadows driven by the real clock, task completion,
+  and live weather conditions, paired with a softly glowing Lottie fireplace flame and 5 naturalistic 60fps Lottie companions (`puppy`, `kitty`,
   `bunny`, `chicken`, `raven`) layered with calm Reanimated rug wandering,
-  sleep `Zzz`, and individual Liquid Glass Feed/Pet/Play/Nap buttons.
+  sleep `Zzz`, and 4 compact circular Liquid Glass icon buttons tucked at the bottom-right corner.
 - **Multi-provider AI (`lib/study/ai.ts`)**: direct client-side HTTPS calls to
   OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse with
   step-by-step key guides and direct links.

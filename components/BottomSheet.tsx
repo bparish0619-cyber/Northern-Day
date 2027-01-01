@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
+import { useAndroidKeyboardInset } from '../lib/useKeyboardInset';
 import { GlassSurface } from './GlassSurface';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 export function BottomSheet({ visible, onClose, children }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const kb = useAndroidKeyboardInset({ isModal: true });
   const y = useSharedValue(480);
 
   useEffect(() => {
@@ -26,18 +28,18 @@ export function BottomSheet({ visible, onClose, children }: Props) {
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent visible={visible} animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <Pressable
         accessibilityLabel="Dismiss"
         style={[styles.backdrop, { backgroundColor: t.colors.scrim }]}
         onPress={onClose}
       />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.avoider}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[styles.avoider, kb.inset > 0 ? { paddingBottom: kb.inset } : undefined]}
         pointerEvents="box-none"
       >
-        <Animated.View style={[sheetStyle, { maxHeight: '88%' }]}>
+        <Animated.View style={[sheetStyle, { maxHeight: kb.keyboardVisible ? '92%' : '88%' }]}>
           <GlassSurface
             strong
             intensity={46}
@@ -50,7 +52,7 @@ export function BottomSheet({ visible, onClose, children }: Props) {
             contentStyle={{
               paddingHorizontal: t.spacing.xl,
               paddingTop: t.spacing.md,
-              paddingBottom: insets.bottom + t.spacing.xl,
+              paddingBottom: (kb.keyboardVisible ? 10 : insets.bottom) + t.spacing.lg,
             }}
           >
             <View
@@ -66,7 +68,7 @@ export function BottomSheet({ visible, onClose, children }: Props) {
             />
             <ScrollView
               style={{ flexShrink: 1 }}
-              contentContainerStyle={{ paddingBottom: 4 }}
+              contentContainerStyle={{ paddingBottom: 8 }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >

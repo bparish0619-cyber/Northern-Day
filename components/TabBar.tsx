@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, MIN_TOUCH } from '../theme';
@@ -23,6 +23,17 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [quickAdd, setQuickAdd] = useState(false);
+  const [kbOpen, setKbOpen] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setKbOpen(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKbOpen(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const routes = state.routes.filter((r: { name: string; key: string }) => TAB_META[r.name]);
   const left = routes.slice(0, 2);
@@ -72,6 +83,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       </Pressable>
     );
   };
+
+  if (kbOpen) {
+    return <QuickAddSheet visible={quickAdd} onClose={() => setQuickAdd(false)} defaultDate={quickAddDate} />;
+  }
 
   return (
     <>

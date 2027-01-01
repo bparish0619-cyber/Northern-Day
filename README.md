@@ -7,26 +7,26 @@ A cozy, offline-first daily planner and calm focus companion. Your day, made man
 [![License: MIT](https://img.shields.io/badge/License-MIT-587855.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
 
-**Northern Day v2.5.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
+**Northern Day v2.6.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
 
 Core planning, focus sessions, ambient soundscapes, room pets, subjects, insights, and backups stay locally on your device — no account required, zero analytics, and **AI is strictly optional and opt-in**.
 
 ## Features
 
-### Living Mountain Cabin, Rooms & Lottie Tamagotchi Pets
-- **4 illustrated room themes** switchable directly on the **Room** tab (and in **Profile → Appearance & Room** & Onboarding):
-  - **Mountain Cabin** *(default)* — warm timber cabin, panoramic window overlooking snow-capped alpine peaks and pines, stone fireplace hearth with a **looping Lottie flame & rising embers**, mantel lantern, and steaming mug.
-  - **Skyline Loft** — tall arched window, city silhouette, modern desk, and brass lamp.
-  - **Botanical Nook** — sunlit glass conservatory with hanging ferns and potted greenery.
-  - **Quiet Study** — floor-to-ceiling bookshelves, gable window, and warm banker’s lamp.
-- **5 articulated 60fps Lottie Tamagotchi pets built right into the Room graphic** (`lottie-react-native`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring smooth parent-child vector rigs, auto-blinking, gentle rug wandering, species animations (tail wag, ear twitch, head bob/peck, wing flutter), sleep `Zzz`, and interactive reaction bursts (hearts, treats, sparkles).
-- **Integrated guilt-free care HUD**: translucent status chip (`Full`, `Joy`, `Rest`, Bond Level) and 4 individual floating Liquid Glass buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**) right inside the Room illustration. Completing real-world tasks cheers your companion up, and pets never get sick or die.
+### Living Mountain Cabin, Rooms & Realistic Lottie Tamagotchi Pets
+- **4 deeply illustrated room themes** with wall/floor gradients, angled daylight/moonlight floor beams, window glass sheen, distant atmospheric layers, contact shadows, and subtle vignettes — switchable directly on the **Room** tab (and in **Profile → Appearance & Room** & Onboarding):
+  - **Mountain Cabin** *(default)* — warm timber planks, linen curtains, panoramic window overlooking layered snow-capped peaks & pines, mortared river-stone chimney with mantel clock & garland, firewood basket, steaming mug, and a **softly glowing looping Lottie hearth flame**.
+  - **Skyline Loft** — tall arched steel-mullion window with lit dusk/night towers, brick accent wall, floating shelf with trailing pothos, framed art, mid-century desk, and brass lamp.
+  - **Botanical Nook** — vaulted glass conservatory, misty garden hills, terracotta tiles, hanging macramé fern, and layered potted greenery.
+  - **Quiet Study** — walnut bookcases with gold-banded spines, arched gable window, writing desk, glowing green-shade banker’s lamp, and Persian-style rug.
+- **5 realistic 60fps Lottie Tamagotchi pets grounded right on the rug** (`lottie-react-native`, crafted with LottieFiles `motion-design-skill`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring natural silhouettes, layered coat/plumage shading, glossy iris + catchlight eyes, follow-through delays, sine/cubic easing, auto-blinking, gentle rug wandering, sleep `Zzz`, and calm reaction bursts.
+- **Compact, unobtrusive care HUD**: slim top-left status chip (`F / J / R`, Bond Level) and 4 small circular Liquid Glass icon buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**) tucked cleanly at the bottom-right corner of the Room. Completing real-world tasks cheers your companion up, and pets never get sick or die.
 - The window sky reacts live to the real clock and **local weather** (clear sun/moon, stars, clouds, fog, rain, snow, thunderstorms).
 
 ### Calm Daily Planning, Voice Capture & Scheduling
 - **Voice capture in Brain Dump & Plan My Day** — tap the mic to dictate thoughts or whole days using on-device speech recognition (`expo-speech-recognition`), then sort locally offline or tap **Sort with AI** / **AI** to turn spoken text into structured tasks with durations, categories, and priorities.
 - **Morning brain-dump & timeline** — plain-language parsing builds a gentle schedule protecting meals, fixed blocks, and free slots.
-- **Quick Brain Dump inbox** — keyboard-safe capture right on Today (auto-scrolls smoothly above the keyboard with zero white bar gap on Android dark mode) and inside Focus mode, with NL date/time parsing and AM/PM clarification.
+- **Quick Brain Dump inbox** — keyboard-safe capture across both legacy `adjustResize` and Android 15/16+ edge-to-edge devices (auto-hides the floating tab bar while typing so inputs never get cut off), with NL date/time parsing and AM/PM clarification.
 - **Repair my day & Evening wrap** — guilt-free replanning protects `▲ Must` and locked appointments; evening wrap logs mood and triages leftovers explicitly.
 - **Plan tab** — Tomorrow, **Week view (auto-showing all 7 days by default with per-day Hide/Show and Hide all / Show all toggles)**, Backlog, Routines, and a **Study** tab with a **deterministic 7-day auto-scheduler** that respects daily caps, breaks, and locked blocks and always waits for approval.
 
@@ -36,7 +36,7 @@ Core planning, focus sessions, ambient soundscapes, room pets, subjects, insight
 - **Offline Ambience & My Music** — 8 locally synthesized stereo WAV soundscapes (*Rain on glass*, *Quiet ocean*, *Forest dusk*, *Soft keys*, *Gentle piano*, *Fireplace*, *Slow wind*, *Quiet night*) with zero streaming, plus **My Music** for local device audio files.
 - **Subjects, Exams & Topics** — color-coded subjects, upcoming exam countdowns, and prep topic checklists.
 - **Insights & Rhythm** — 7-day focus bar chart, **12-week SVG activity heatmap**, subject balance bars, peak focus window insights, and **Planned Rest / Exception** markers.
-- **Profile Avatars** — choose from 8 illustrated Northern Day emblems or **upload any photo** from your device gallery.
+- **Profile Avatars** — choose from 8 layered enamel/glass medallion avatars (with gradients, glows, shadows, and specular sheen) or **upload any photo** from your device gallery.
 - **About & Privacy Policy (`Profile → About & Privacy Policy`)** — clearly states that AI is optional and opt-in (never required), details local storage, permissions, and key security.
 - **Check & Install Updates (`Profile → Updates`)** — checks GitHub Releases for newer APKs, displays download progress, and launches the Android package installer directly inside the app (with browser fallback).
 - **Versioned JSON Backup & Restore** — export and restore your complete local workspace (API keys excluded).
@@ -79,11 +79,11 @@ Open **Profile → Local Weather** (or tap the weather pill on Today):
 Download the latest APK directly to your Android phone from the
 [**GitHub Releases page**](https://github.com/bparish0619-cyber/Northern-Day/releases/latest) (or update in-app from **Profile → Updates**):
 
-1. Tap `NorthernDay-v2.5.0-arm64.apk` under **Assets**.
+1. Tap `NorthernDay-v2.6.0-arm64.apk` under **Assets**.
 2. Allow installing unknown apps for your browser or file manager when prompted.
 3. Confirm **Install** and open **Northern Day**.
 
-Current release: **v2.5.0** (`versionCode` 9, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
+Current release: **v2.6.0** (`versionCode` 10, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
 
 ## Run Locally
 

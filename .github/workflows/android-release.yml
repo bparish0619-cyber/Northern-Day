@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.5.0)'
+        description: 'Release tag to publish (e.g. v2.6.0)'
         required: true
-        default: 'v2.5.0'
+        default: 'v2.6.0'
 
 permissions:
   contents: write
@@ -140,9 +140,11 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **60fps Lottie Vector Pet Animations**: Upgraded all 5 Room companions (**Puppy**, **Kitty**, **Bunny**, **Chicken**, **Black Raven**) to articulated parent-child Lottie JSON rigs (\`lottie-react-native\`) with smooth blinking, species idle motion, breathing, and calm care reactions.
-          - **Animated Mountain Cabin Hearth**: Replaced the static fireplace flame with a looping Lottie hearth animation featuring a glowing halo, swaying outer/inner flames, and rising embers (respecting \`Reduce motion\`).
-          - **Shared Northbrand Keystore Signing**: Signed with the repository's shared Northbrand keystore (secrets read from environment variables inside Gradle via PRs #1 and #2) so APKs update in place seamlessly, including via **Profile → Check for updates**.
+          - **More Realistic Lottie Pets**: Rebuilt all 5 Room companions (**Puppy**, **Kitty**, **Bunny**, **Chicken**, **Black Raven**) at \`200×200\` using LottieFiles motion-design principles — natural silhouettes, layered coat/plumage shading, glossy iris eyes, sculpted paws/talons, sine/cubic easing, follow-through delays, and soft breathing ground shadows.
+          - **Compact Icon-Only Pet Buttons**: Replaced the full-width bottom pet dock with 4 small circular Liquid Glass icon buttons tucked neatly at the bottom-right corner of the Room, plus a slimmer top-left status badge (\`F / J / R\`).
+          - **Deeper, More Detailed Rooms**: Upgraded all 4 rooms (**Mountain Cabin**, **Skyline Loft**, **Botanical Nook**, **Quiet Study**) with wall/floor gradients, angled sunlight/moonlight beams, window glass sheen, distant atmospheric ridges, mortared stonework, linen curtains, contact shadows, books/plants/hearth details, and a softer glowing cabin fire.
+          - **Android Keyboard Cutoff Fix**: Added smart \`useAndroidKeyboardInset\` handling across \`Screen\`, \`BottomSheet\` modals, and AI Chat plus auto-hiding the floating \`TabBar\` when typing so text inputs stay cleanly above the keyboard on both legacy \`adjustResize\` and Android 15/16+ edge-to-edge devices.
+          - **Richer Profile Avatars**: Rebuilt all 8 avatars as layered enamel/glass medallions with multi-stop gradients, lighting glows, atmospheric silhouettes, shadows, and subtle specular glass arcs.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

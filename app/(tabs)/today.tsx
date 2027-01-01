@@ -438,7 +438,7 @@ export default function TodayScreen() {
             placeholder="Write a thought…"
             returnKeyType="done"
             onFocus={() => {
-              setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 180);
+              setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 280);
             }}
             onSubmitEditing={() => {
               captureThought();

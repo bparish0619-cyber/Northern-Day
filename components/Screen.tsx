@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useIsTablet, useTheme } from '../theme';
+import { useAndroidKeyboardInset } from '../lib/useKeyboardInset';
 
 interface Props {
   children: React.ReactNode;
@@ -25,6 +26,7 @@ export function Screen({
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const isTablet = useIsTablet();
+  const kb = useAndroidKeyboardInset();
   const base: ViewStyle = {
     flex: 1,
     backgroundColor: t.colors.bg,
@@ -58,11 +60,23 @@ export function Screen({
   if (!scroll) {
     return (
       <KeyboardAvoidingView
+        onLayout={kb.onLayout}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={base}
       >
         {backdrop}
-        <View style={[{ flex: 1, paddingTop: insets.top, paddingHorizontal: t.spacing.lg }, width, style]}>
+        <View
+          style={[
+            {
+              flex: 1,
+              paddingTop: insets.top,
+              paddingHorizontal: t.spacing.lg,
+              paddingBottom: kb.inset,
+            },
+            width,
+            style,
+          ]}
+        >
           {children}
         </View>
       </KeyboardAvoidingView>
@@ -71,27 +85,31 @@ export function Screen({
 
   return (
     <KeyboardAvoidingView
+      onLayout={kb.onLayout}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={base}
     >
       {backdrop}
-      <ScrollView
-        ref={scrollRef}
-        style={{ flex: 1 }}
-        contentContainerStyle={[
-          {
-            paddingTop: insets.top + t.spacing.sm,
-            paddingHorizontal: isTablet ? t.spacing.xxl : t.spacing.lg,
-            paddingBottom: padBottom,
-          },
-          width,
-          style,
-        ]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-      </ScrollView>
+      <View style={{ flex: 1, paddingBottom: kb.inset }}>
+        <ScrollView
+          ref={scrollRef}
+          style={{ flex: 1 }}
+          contentContainerStyle={[
+            {
+              paddingTop: insets.top + t.spacing.sm,
+              paddingHorizontal: isTablet ? t.spacing.xxl : t.spacing.lg,
+              paddingBottom: kb.keyboardVisible ? 28 : padBottom,
+            },
+            width,
+            style,
+          ]}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }

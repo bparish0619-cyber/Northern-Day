@@ -4,6 +4,18 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-31
+
+### Changed
+- **More Realistic Lottie Pets (Motion-Design Craft)**: rebuilt all 5 Room companions (`assets/lottie/pet-{puppy,kitty,bunny,chicken,raven}.json`, `200×200`) following LottieFiles `motion-design-skill` principles — naturalistic silhouettes, layered coat/plumage shading, glossy iris + dual-catchlight eyes, sculpted paws/talons, zero linear easing on spatial motion, 5–12 frame follow-through delays, and soft breathing ground shadows. Softened `cabin-flame.json` with concentric low-opacity glow rings.
+- **Compact Icon-Only Pet Controls**: replaced the wide bottom labeled pet row in `components/Room.tsx` with 4 small `32×32` circular Liquid Glass icon buttons tucked neatly at the bottom-right corner (`Feed`, `Pet`, `Play`, `Nap / Wake`), slimmed the top-left status chip (`F / J / R` + accessibility summary), and grounded pets directly onto the center of each room's rug.
+- **Richer Room Depth & Details**: upgraded all 4 rooms (`Mountain Cabin`, `Skyline Loft`, `Botanical Nook`, `Quiet Study`) with multi-stop wall/floor gradients, perspective plank/tile lines, angled daylight/moonlight floor beams, diagonal window glass sheen, distant atmospheric layers, linen curtains, mortared river-stone chimney + mantel clock & garland + firewood basket, lit night skyline windows, macramé fern, gold-banded library spines, contact shadows, and subtle vignette depth.
+- **Layered Profile Avatars**: redesigned all 8 vector avatars in `components/Avatar.tsx` as enamel/glass medallions with multi-stop gradients, radial lighting glows, atmospheric silhouettes, soft shadows, crisp inner bevels, and top glass specular arcs.
+- **Version bumped** to `2.6.0` (`versionCode` 10).
+
+### Fixed
+- **Android Keyboard Cutting Off Text Boxes**: added `lib/useKeyboardInset.ts` (`useAndroidKeyboardInset`) wired into `components/Screen.tsx`, `components/BottomSheet.tsx` (with `statusBarTranslucent`), and `app/study-ai.tsx` to lift focused inputs accurately on both legacy `adjustResize` and Android 15/16+ edge-to-edge windows without double-padding or white bars. Hid the floating `TabBar` (`components/TabBar.tsx`) while the Android keyboard is open so it never covers lower inputs like Brain dump, and tuned `TextField` padding (`includeFontPadding: false`).
+
 ## [2.5.0] - 2026-12-31
 
 ### Added
@@ -117,6 +129,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.6.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.2.0...v2.3.0
