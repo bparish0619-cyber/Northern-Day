@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.7.0)'
+        description: 'Release tag to publish (e.g. v2.7.1)'
         required: true
-        default: 'v2.7.0'
+        default: 'v2.7.1'
 
 permissions:
   contents: write
@@ -140,8 +140,9 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **Front-Facing Expressive Pets**: Redrew all 5 Room companions (**Puppy**, **Kitty**, **Bunny**, **Chicken**, **Black Raven**) facing warmly toward **you** (not out the window) with eye contact, rosy blushing smiles, curious head tilts, ear perks, double blinks, and soft follow-through across 5-second (\`300f @ 60fps\`) Lottie loops.
-          - **Grounded Emotional Movement (No More Sliding)**: Removed sideways rug sliding and replaced it with live Tamagotchi mood choreography driven by \`hunger\`, \`happiness\`, \`energy\`, and \`sleeping\` — joyful micro-bounces, sleepy slow sighs with \`Zzz\`, hungry longing tilts with subtle cues, affectionate nuzzle sways with 3 rising heart arcs, rhythmic nibble dips on **Feed**, and anticipation-crouch arc hops with sparkles on **Play**.
+          - **Fixed Pet Faces & Draw Order on Android**: Converted all 6 Lottie JSON files (\`puppy\`, \`kitty\`, \`bunny\`, \`chicken\`, \`raven\`, and \`cabin-flame\`) to strict Bodymovin / \`lottie-android\` front-to-back order with isolated \`{"ty":"gr"}\` sub-groups. Previously the base head/body silhouette drew on top of the eyes, nose, whiskers, chest bib, beak, and paws — making every pet look like it was facing away!
+          - **Moonlit Mountain Contrast**: Added lit vs. shaded mountain faces in the Mountain Cabin night window so snow caps rest on sculpted peaks instead of floating against the night sky.
+          - **Dark-Mode Pet Picker Contrast**: Added a subtle warm halo circle inside **Choose your pet** cards so **Black Raven** pops clearly in dark mode.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

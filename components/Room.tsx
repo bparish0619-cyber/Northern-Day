@@ -423,12 +423,14 @@ export function Room({
               <Rect x={34} y={24} width={140} height={80} fill="url(#ndSky)" />
               {renderWeatherOverlay(34, 24, 140, 80)}
               {/* Far misty ridge */}
-              <Polygon points="28,104 66,54 98,84 128,44 178,104" fill={night ? '#384664' : '#8EA1B4'} opacity={0.75} />
-              {/* Mid snow-capped peaks */}
-              <Polygon points="28,106 72,48 118,106" fill={night ? '#2A354D' : '#61768A'} />
-              <Polygon points="72,48 61,63 69,59 74,64 83,61" fill={night ? '#C8D3E2' : '#F6F2EA'} />
-              <Polygon points="84,106 126,38 174,106" fill={night ? '#222D43' : '#4E6378'} />
-              <Polygon points="126,38 112,59 121,55 129,61 140,58" fill={night ? '#D4DCE8' : '#FCF9F2'} />
+              <Polygon points="28,104 66,54 98,84 128,44 178,104" fill={night ? '#46587C' : '#8EA1B4'} opacity={0.78} />
+              {/* Mid snow-capped peaks with moonlit / sunlit side shading */}
+              <Polygon points="28,106 72,48 118,106" fill={night ? '#334366' : '#61768A'} />
+              <Polygon points="72,48 118,106 72,106" fill={night ? '#485C84' : '#7B92A6'} />
+              <Polygon points="72,48 61,63 69,59 74,64 83,61" fill={night ? '#DCE6F2' : '#F6F2EA'} />
+              <Polygon points="84,106 126,38 174,106" fill={night ? '#2A3856' : '#4E6378'} />
+              <Polygon points="126,38 174,106 126,106" fill={night ? '#3F5278' : '#677E94'} />
+              <Polygon points="126,38 112,59 121,55 129,61 140,58" fill={night ? '#E6EEF7' : '#FCF9F2'} />
               {/* Valley mist layer */}
               <Rect x={34} y={84} width={140} height={16} fill={night ? '#33405C' : '#E7E1D5'} opacity={0.28} />
               {/* Layered pine forest ridge */}

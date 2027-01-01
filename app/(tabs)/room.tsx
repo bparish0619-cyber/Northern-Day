@@ -185,13 +185,24 @@ export default function RoomScreen() {
                 gap: 4,
               }}
             >
-              <RoomPet
-                pet={opt.id}
-                size={46}
-                completion={completion}
-                animate={selected}
-                reduceMotion={reduceMotion}
-              />
+              <View
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 28,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: t.dark ? 'rgba(242,232,213,0.12)' : 'rgba(46,36,28,0.06)',
+                }}
+              >
+                <RoomPet
+                  pet={opt.id}
+                  size={48}
+                  completion={completion}
+                  animate={selected}
+                  reduceMotion={reduceMotion}
+                />
+              </View>
               <Text
                 variant="caption"
                 color={selected ? c.onPrimaryContainer : c.ink}

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Northern Day",
     "slug": "northern-day",
-    "version": "2.7.0",
+    "version": "2.7.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "northernday",
@@ -27,7 +27,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.northernday.app",
-      "versionCode": 11,
+      "versionCode": 12,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
       "backgroundColor": "#16141B",

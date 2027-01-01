@@ -4,6 +4,16 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.1] - 2026-12-31
+
+### Fixed
+- **Lottie Shape Draw Order on Android (`lottie-android`)**: converted all 6 Lottie JSON files (`assets/lottie/pet-{puppy,kitty,bunny,chicken,raven}.json` and `cabin-flame.json`) to strict Bodymovin front-to-back order with every `(shape, paint)` pair isolated in its own `{"ty":"gr"}` sub-group (index `0` = topmost). Previously, the base head/body silhouette sat at index `0` and painted *on top of* the eyes, nose, whiskers, chest bib, beak, collar, blush, and paws on Android — making every pet appear to face backwards.
+- **Mountain Cabin Night Window Contrast**: added distinct lit vs. shaded mountain faces (`components/Room.tsx`) so the snow caps sit visibly on moonlit peaks instead of blending into the night sky.
+- **Dark-Mode Pet Picker Contrast**: added a soft translucent circular backdrop behind `RoomPet` inside the **Choose your pet** cards (`app/(tabs)/room.tsx`) so **Black Raven** stands out clearly in dark mode.
+
+### Changed
+- **Version bumped** to `2.7.1` (`versionCode` 12).
+
 ## [2.7.0] - 2026-12-31
 
 ### Changed
@@ -136,6 +146,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.7.1]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.4.0...v2.5.0
