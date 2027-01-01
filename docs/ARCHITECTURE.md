@@ -20,11 +20,11 @@ OAuth tokens). There is no application backend.
 
 ## Key Integrations
 
-- **Living Rooms & Realistic Lottie Tamagotchi Pets (`components/Room.tsx` + `components/RoomPet.tsx` + `lib/store/pet.ts`)**: 4 layered SVG rooms (`cabin`,
+- **Living Rooms & Front-Facing Emotional Pets (`components/Room.tsx` + `components/RoomPet.tsx` + `lib/store/pet.ts`)**: 4 layered SVG rooms (`cabin`,
   `loft`, `greenhouse`, `library`) with wall/floor gradients, light beams, glass sheen, and contact shadows driven by the real clock, task completion,
-  and live weather conditions, paired with a softly glowing Lottie fireplace flame and 5 naturalistic 60fps Lottie companions (`puppy`, `kitty`,
-  `bunny`, `chicken`, `raven`) layered with calm Reanimated rug wandering,
-  sleep `Zzz`, and 4 compact circular Liquid Glass icon buttons tucked at the bottom-right corner.
+  and live weather conditions, paired with a softly glowing Lottie fireplace flame and 5 front-facing 60fps Lottie companions (`puppy`, `kitty`,
+  `bunny`, `chicken`, `raven`) making eye contact with grounded emotional choreography driven by live `hunger`/`happiness`/`energy` stats,
+  sleep `Zzz`, 3-particle care bursts, and 4 compact circular Liquid Glass icon buttons tucked at the bottom-right corner.
 - **Multi-provider AI (`lib/study/ai.ts`)**: direct client-side HTTPS calls to
   OpenAI, Google Gemini, Anthropic Claude, xAI Grok, and Meta Muse with
   step-by-step key guides and direct links.

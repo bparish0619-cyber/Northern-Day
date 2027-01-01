@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.6.0)'
+        description: 'Release tag to publish (e.g. v2.7.0)'
         required: true
-        default: 'v2.6.0'
+        default: 'v2.7.0'
 
 permissions:
   contents: write
@@ -140,11 +140,8 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **More Realistic Lottie Pets**: Rebuilt all 5 Room companions (**Puppy**, **Kitty**, **Bunny**, **Chicken**, **Black Raven**) at \`200×200\` using LottieFiles motion-design principles — natural silhouettes, layered coat/plumage shading, glossy iris eyes, sculpted paws/talons, sine/cubic easing, follow-through delays, and soft breathing ground shadows.
-          - **Compact Icon-Only Pet Buttons**: Replaced the full-width bottom pet dock with 4 small circular Liquid Glass icon buttons tucked neatly at the bottom-right corner of the Room, plus a slimmer top-left status badge (\`F / J / R\`).
-          - **Deeper, More Detailed Rooms**: Upgraded all 4 rooms (**Mountain Cabin**, **Skyline Loft**, **Botanical Nook**, **Quiet Study**) with wall/floor gradients, angled sunlight/moonlight beams, window glass sheen, distant atmospheric ridges, mortared stonework, linen curtains, contact shadows, books/plants/hearth details, and a softer glowing cabin fire.
-          - **Android Keyboard Cutoff Fix**: Added smart \`useAndroidKeyboardInset\` handling across \`Screen\`, \`BottomSheet\` modals, and AI Chat plus auto-hiding the floating \`TabBar\` when typing so text inputs stay cleanly above the keyboard on both legacy \`adjustResize\` and Android 15/16+ edge-to-edge devices.
-          - **Richer Profile Avatars**: Rebuilt all 8 avatars as layered enamel/glass medallions with multi-stop gradients, lighting glows, atmospheric silhouettes, shadows, and subtle specular glass arcs.
+          - **Front-Facing Expressive Pets**: Redrew all 5 Room companions (**Puppy**, **Kitty**, **Bunny**, **Chicken**, **Black Raven**) facing warmly toward **you** (not out the window) with eye contact, rosy blushing smiles, curious head tilts, ear perks, double blinks, and soft follow-through across 5-second (\`300f @ 60fps\`) Lottie loops.
+          - **Grounded Emotional Movement (No More Sliding)**: Removed sideways rug sliding and replaced it with live Tamagotchi mood choreography driven by \`hunger\`, \`happiness\`, \`energy\`, and \`sleeping\` — joyful micro-bounces, sleepy slow sighs with \`Zzz\`, hungry longing tilts with subtle cues, affectionate nuzzle sways with 3 rising heart arcs, rhythmic nibble dips on **Feed**, and anticipation-crouch arc hops with sparkles on **Play**.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

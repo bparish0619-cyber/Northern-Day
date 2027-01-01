@@ -4,6 +4,13 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-31
+
+### Changed
+- **Front-Facing Expressive Lottie Pets**: redrew all 5 Room companions (`assets/lottie/pet-{puppy,kitty,bunny,chicken,raven}.json`, `200×200`, `300f` / 5s @ 60fps) facing warmly toward the user with both glossy eyes making eye contact, multi-phase curious head tilts, independent ear perks/wing flutters, natural double-blinks, rosy blushing smiles, and seamless coats/plumage.
+- **Emotion-Driven Grounded Movement (No Sliding)**: removed horizontal `wanderX` rug sliding from `components/RoomPet.tsx` and wired live `hunger`, `happiness`, and `energy` from `components/Room.tsx` into distinct emotional states: joyful micro-bounces + faster Lottie speed when happy, slow relaxed sighs + `Zzz` when sleepy, longing tilts + subtle dot cue when hungry, affectionate nuzzles + 3 curved heart arcs on **Pet**, 3 rhythmic nibble dips + treat crumbs on **Feed**, and Disney anticipation-crouch arc hops + sparkles on **Play**.
+- **Version bumped** to `2.7.0` (`versionCode` 11).
+
 ## [2.6.0] - 2026-12-31
 
 ### Changed
@@ -129,6 +136,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.7.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.3.0...v2.4.0

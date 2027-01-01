@@ -771,7 +771,9 @@ export function Room({
               animate={animatePet}
               reduceMotion={reduceMotion}
               sleeping={petCare.sleeping}
-              wander={!petCare.sleeping}
+              hunger={petCare.hunger}
+              happiness={petCare.happiness}
+              energy={petCare.energy}
               reaction={petCare.lastAction}
               reactionKey={petCare.lastActionAt}
             />
@@ -784,7 +786,9 @@ export function Room({
             animate={animatePet}
             reduceMotion={reduceMotion}
             sleeping={animatePet ? petCare.sleeping : false}
-            wander={animatePet && !petCare.sleeping}
+            hunger={animatePet ? petCare.hunger : 75}
+            happiness={animatePet ? petCare.happiness : 80}
+            energy={animatePet ? petCare.energy : 80}
             reaction={animatePet ? petCare.lastAction : 'idle'}
             reactionKey={animatePet ? petCare.lastActionAt : 0}
           />

@@ -7,19 +7,19 @@ A cozy, offline-first daily planner and calm focus companion. Your day, made man
 [![License: MIT](https://img.shields.io/badge/License-MIT-587855.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
 
-**Northern Day v2.6.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
+**Northern Day v2.7.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
 
 Core planning, focus sessions, ambient soundscapes, room pets, subjects, insights, and backups stay locally on your device — no account required, zero analytics, and **AI is strictly optional and opt-in**.
 
 ## Features
 
-### Living Mountain Cabin, Rooms & Realistic Lottie Tamagotchi Pets
+### Living Mountain Cabin, Rooms & Front-Facing Emotional Pets
 - **4 deeply illustrated room themes** with wall/floor gradients, angled daylight/moonlight floor beams, window glass sheen, distant atmospheric layers, contact shadows, and subtle vignettes — switchable directly on the **Room** tab (and in **Profile → Appearance & Room** & Onboarding):
   - **Mountain Cabin** *(default)* — warm timber planks, linen curtains, panoramic window overlooking layered snow-capped peaks & pines, mortared river-stone chimney with mantel clock & garland, firewood basket, steaming mug, and a **softly glowing looping Lottie hearth flame**.
   - **Skyline Loft** — tall arched steel-mullion window with lit dusk/night towers, brick accent wall, floating shelf with trailing pothos, framed art, mid-century desk, and brass lamp.
   - **Botanical Nook** — vaulted glass conservatory, misty garden hills, terracotta tiles, hanging macramé fern, and layered potted greenery.
   - **Quiet Study** — walnut bookcases with gold-banded spines, arched gable window, writing desk, glowing green-shade banker’s lamp, and Persian-style rug.
-- **5 realistic 60fps Lottie Tamagotchi pets grounded right on the rug** (`lottie-react-native`, crafted with LottieFiles `motion-design-skill`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring natural silhouettes, layered coat/plumage shading, glossy iris + catchlight eyes, follow-through delays, sine/cubic easing, auto-blinking, gentle rug wandering, sleep `Zzz`, and calm reaction bursts.
+- **5 front-facing 60fps Lottie Tamagotchi pets looking warmly at you** (`lottie-react-native`, crafted with LottieFiles `motion-design-skill`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring direct eye contact, rosy blushing smiles, multi-phase 5s head tilts, double-blinks, ear perks/wing flutters, and **grounded emotion-driven movement** (no sideways sliding): joyful micro-bounces when happy, sleepy sighs with `Zzz`, hungry longing tilts with subtle cues, affectionate nuzzles with rising heart arcs on **Pet**, rhythmic nibble dips on **Feed**, and anticipation-crouch arc hops with sparkles on **Play**.
 - **Compact, unobtrusive care HUD**: slim top-left status chip (`F / J / R`, Bond Level) and 4 small circular Liquid Glass icon buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**) tucked cleanly at the bottom-right corner of the Room. Completing real-world tasks cheers your companion up, and pets never get sick or die.
 - The window sky reacts live to the real clock and **local weather** (clear sun/moon, stars, clouds, fog, rain, snow, thunderstorms).
 
@@ -79,11 +79,11 @@ Open **Profile → Local Weather** (or tap the weather pill on Today):
 Download the latest APK directly to your Android phone from the
 [**GitHub Releases page**](https://github.com/bparish0619-cyber/Northern-Day/releases/latest) (or update in-app from **Profile → Updates**):
 
-1. Tap `NorthernDay-v2.6.0-arm64.apk` under **Assets**.
+1. Tap `NorthernDay-v2.7.0-arm64.apk` under **Assets**.
 2. Allow installing unknown apps for your browser or file manager when prompted.
 3. Confirm **Install** and open **Northern Day**.
 
-Current release: **v2.6.0** (`versionCode` 10, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
+Current release: **v2.7.0** (`versionCode` 11, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
 
 ## Run Locally
 
