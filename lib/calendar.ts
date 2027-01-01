@@ -3,6 +3,7 @@
 import * as Calendar from 'expo-calendar';
 import { IcsSubscription, Task, todayISO } from './types';
 import { useTasks } from './store/tasks';
+import { useSettings } from './store/settings';
 import { loadGoogleToken } from './secureKeys';
 import { syncIcsSubscription } from './ics';
 
@@ -258,3 +259,112 @@ export async function syncAllIcsFeeds(
   }
   return { imported, failed };
 }
+
+let autoSyncInFlight = false;
+
+/**
+ * Automatically syncs all connected calendar sources (device calendars if already permitted,
+ * enabled .ics feeds, and connected Google Calendar) when due or forced.
+ * Never prompts for system permissions in the background.
+ */
+export async function runAutoCalendarSyncIfDue(options?: {
+  force?: boolean;
+  onAppOpen?: boolean;
+}): Promise<{ ran: boolean; imported: number; exported: number; summary: string }> {
+  const s = useSettings.getState();
+  const hasEnabledIcs = s.icsSubscriptions.some((sub) => sub.enabled);
+  const hasAnySource = s.calendarConnected || s.googleConnected || hasEnabledIcs;
+  if (!hasAnySource) {
+    return { ran: false, imported: 0, exported: 0, summary: '' };
+  }
+  if (!options?.force && !s.calendarAutoSync) {
+    return { ran: false, imported: 0, exported: 0, summary: '' };
+  }
+  if (autoSyncInFlight) {
+    return { ran: false, imported: 0, exported: 0, summary: '' };
+  }
+
+  const now = Date.now();
+  const intervalMs = (s.calendarAutoSyncIntervalMin ?? 30) * 60_000;
+  const elapsed = now - (s.calendarLastAutoSyncAt || 0);
+  if (!options?.force) {
+    if (intervalMs === 0) {
+      // "On app open" mode: throttle to at most once every 2 minutes
+      if (!options?.onAppOpen || elapsed < 120_000) {
+        return { ran: false, imported: 0, exported: 0, summary: '' };
+      }
+    } else if (elapsed < intervalMs) {
+      return { ran: false, imported: 0, exported: 0, summary: '' };
+    }
+  }
+
+  autoSyncInFlight = true;
+  let totalImported = 0;
+  let totalExported = 0;
+  const syncedParts: string[] = [];
+
+  try {
+    if (s.calendarConnected) {
+      try {
+        const perm = await Calendar.getCalendarPermissionsAsync();
+        if (perm.granted) {
+          const res = await connectAndSyncCalendar({
+            selectedCalendarIds: s.selectedCalendarIds,
+            windowDays: s.syncWindowDays,
+            exportTasks: s.twoWayExportEnabled,
+          });
+          if (res.status === 'synced') {
+            totalImported += res.imported;
+            totalExported += res.exported;
+            syncedParts.push('Device');
+          }
+        }
+      } catch {
+        // non-fatal during silent auto-sync
+      }
+    }
+
+    if (hasEnabledIcs) {
+      try {
+        const res = await syncAllIcsFeeds(s.icsSubscriptions, s.syncWindowDays);
+        totalImported += res.imported;
+        syncedParts.push('Feeds');
+        const stamp = Date.now();
+        useSettings.getState().set({
+          icsSubscriptions: useSettings
+            .getState()
+            .icsSubscriptions.map((sub) => (sub.enabled ? { ...sub, lastSyncedAt: stamp } : sub)),
+        });
+      } catch {
+        // non-fatal
+      }
+    }
+
+    if (s.googleConnected) {
+      try {
+        const res = await syncGoogleCalendar({
+          windowDays: s.syncWindowDays,
+          exportTasks: s.twoWayExportEnabled,
+        });
+        totalImported += res.imported;
+        totalExported += res.exported;
+        syncedParts.push('Google');
+      } catch {
+        // token may have expired; user can reconnect manually
+      }
+    }
+
+    const summary =
+      syncedParts.length > 0
+        ? `${syncedParts.join(' + ')}: ${totalImported} new${totalExported > 0 ? `, ${totalExported} exported` : ''}`
+        : 'Checked';
+    useSettings.getState().set({
+      calendarLastAutoSyncAt: Date.now(),
+      calendarLastAutoSyncSummary: summary,
+    });
+    return { ran: true, imported: totalImported, exported: totalExported, summary };
+  } finally {
+    autoSyncInFlight = false;
+  }
+}
+

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { AppState, useColorScheme } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Notifications from 'expo-notifications';
@@ -15,6 +15,7 @@ import { useTasks } from '../lib/store/tasks';
 import { useStudy } from '../lib/store/study';
 import { recoverFocusState } from '../lib/study/focus';
 import { refreshSavedWeatherIfStale } from '../lib/weather';
+import { runAutoCalendarSyncIfDue } from '../lib/calendar';
 import { todayISO } from '../lib/types';
 import { syncTodayReminders } from '../lib/notifications';
 
@@ -27,6 +28,8 @@ function AppStack() {
   const quietEndMin = useSettings((s) => s.quietEndMin);
   const privacyMode = useSettings((s) => s.privacyMode);
   const notificationsGranted = useSettings((s) => s.notificationsGranted);
+  const calendarAutoSync = useSettings((s) => s.calendarAutoSync);
+  const calendarAutoSyncIntervalMin = useSettings((s) => s.calendarAutoSyncIntervalMin);
   const setSettings = useSettings((s) => s.set);
 
   useEffect(() => {
@@ -47,6 +50,33 @@ function AppStack() {
     }, 600);
     return () => clearTimeout(weatherTimer);
   }, [seedRoutines]);
+
+  // Automatic calendar sync on app startup, foreground resume, and active interval
+  useEffect(() => {
+    if (!calendarAutoSync) return;
+    const startupTimer = setTimeout(() => {
+      runAutoCalendarSyncIfDue({ onAppOpen: true }).catch(() => {});
+    }, 1200);
+
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        runAutoCalendarSyncIfDue({ onAppOpen: true }).catch(() => {});
+      }
+    });
+
+    const intervalId =
+      calendarAutoSyncIntervalMin > 0
+        ? setInterval(() => {
+            runAutoCalendarSyncIfDue().catch(() => {});
+          }, Math.max(5, calendarAutoSyncIntervalMin) * 60_000)
+        : null;
+
+    return () => {
+      clearTimeout(startupTimer);
+      sub.remove();
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [calendarAutoSync, calendarAutoSyncIntervalMin]);
 
   useEffect(() => {
     const id = setTimeout(() => {

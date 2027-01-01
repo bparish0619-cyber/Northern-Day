@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Screen } from '../components/Screen';
 import { Text } from '../components/Text';
 import { Card } from '../components/Card';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Button } from '../components/Button';
 import { Icon, weatherIconName } from '../components/Icons';
 import { SegmentedControl, TextField } from '../components/controls';
@@ -66,7 +67,7 @@ export default function WeatherSettingsScreen() {
       </Text>
 
       <View style={{ marginTop: t.spacing.lg }}>
-        <Room height={154} completion={0.5} />
+        <Room height={206} completion={0.5} />
       </View>
 
       {!!weather.error && (
@@ -124,151 +125,165 @@ export default function WeatherSettingsScreen() {
         </Card>
       )}
 
-      {/* Granular Unit Choices */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Units</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 14 }}>
-        <View>
-          <Text variant="label" color={c.sub}>Quick preset</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-            <Button
-              title="Imperial (°F, mph, in)"
-              kind={isImperial ? 'primary' : 'secondary'}
-              compact
-              style={{ flex: 1 }}
-              onPress={() => weather.applyUnitSystem('imperial')}
-            />
-            <Button
-              title="Metric (°C, km/h, mm)"
-              kind={isMetric ? 'primary' : 'secondary'}
-              compact
-              style={{ flex: 1 }}
-              onPress={() => weather.applyUnitSystem('metric')}
+      {/* Collapsible Weather Settings Menus */}
+      <View style={{ gap: 10, marginTop: t.spacing.lg }}>
+        <CollapsibleSection
+          title="Units"
+          subtitle={`°${weather.tempUnit} · ${weather.windUnit} · ${weather.precipUnit}`}
+          icon="settings"
+          iconColor={c.amber}
+        >
+          <View>
+            <Text variant="label" color={c.sub}>Quick preset</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+              <Button
+                title="Imperial (°F, mph, in)"
+                kind={isImperial ? 'primary' : 'secondary'}
+                compact
+                style={{ flex: 1 }}
+                onPress={() => weather.applyUnitSystem('imperial')}
+              />
+              <Button
+                title="Metric (°C, km/h, mm)"
+                kind={isMetric ? 'primary' : 'secondary'}
+                compact
+                style={{ flex: 1 }}
+                onPress={() => weather.applyUnitSystem('metric')}
+              />
+            </View>
+          </View>
+
+          <View>
+            <Text variant="label" color={c.sub}>Temperature</Text>
+            <SegmentedControl<TempUnit>
+              options={[
+                { key: 'F', label: 'Fahrenheit (°F)' },
+                { key: 'C', label: 'Celsius (°C)' },
+              ]}
+              value={weather.tempUnit}
+              onChange={weather.setUnit}
+              style={{ marginTop: 6 }}
             />
           </View>
-        </View>
 
-        <View>
-          <Text variant="label" color={c.sub}>Temperature</Text>
-          <SegmentedControl<TempUnit>
-            options={[
-              { key: 'F', label: 'Fahrenheit (°F)' },
-              { key: 'C', label: 'Celsius (°C)' },
-            ]}
-            value={weather.tempUnit}
-            onChange={weather.setUnit}
-            style={{ marginTop: 6 }}
-          />
-        </View>
+          <View>
+            <Text variant="label" color={c.sub}>Wind speed</Text>
+            <SegmentedControl<WindUnit>
+              options={[
+                { key: 'mph', label: 'mph' },
+                { key: 'kmh', label: 'km/h' },
+                { key: 'ms', label: 'm/s' },
+                { key: 'kn', label: 'knots' },
+              ]}
+              value={weather.windUnit}
+              onChange={weather.setWindUnit}
+              style={{ marginTop: 6 }}
+            />
+          </View>
 
-        <View>
-          <Text variant="label" color={c.sub}>Wind speed</Text>
-          <SegmentedControl<WindUnit>
-            options={[
-              { key: 'mph', label: 'mph' },
-              { key: 'kmh', label: 'km/h' },
-              { key: 'ms', label: 'm/s' },
-              { key: 'kn', label: 'knots' },
-            ]}
-            value={weather.windUnit}
-            onChange={weather.setWindUnit}
-            style={{ marginTop: 6 }}
-          />
-        </View>
+          <View>
+            <Text variant="label" color={c.sub}>Rain & precipitation totals</Text>
+            <SegmentedControl<PrecipUnit>
+              options={[
+                { key: 'in', label: 'Imperial (inches)' },
+                { key: 'mm', label: 'Metric (mm)' },
+              ]}
+              value={weather.precipUnit}
+              onChange={weather.setPrecipUnit}
+              style={{ marginTop: 6 }}
+            />
+          </View>
+        </CollapsibleSection>
 
-        <View>
-          <Text variant="label" color={c.sub}>Rain & precipitation totals</Text>
-          <SegmentedControl<PrecipUnit>
-            options={[
-              { key: 'in', label: 'Imperial (inches)' },
-              { key: 'mm', label: 'Metric (mm)' },
-            ]}
-            value={weather.precipUnit}
-            onChange={weather.setPrecipUnit}
-            style={{ marginTop: 6 }}
-          />
-        </View>
-      </Card>
-
-      {/* GPS Mode */}
-      <Card style={{ marginTop: t.spacing.lg, gap: 10 }}>
-        <Text variant="cardTitle">Use GPS location</Text>
-        <Text variant="caption" color={c.sub}>
-          Uses foreground coarse location only while refreshing weather — never tracked in the background.
-        </Text>
-        <Button
-          title={weather.loading ? 'Locating…' : 'Use current GPS location'}
+        <CollapsibleSection
+          title="GPS location"
+          subtitle={snap?.location.source === 'gps' ? `Active · ${snap.location.name}` : 'Foreground coarse location only'}
           icon="location"
-          disabled={weather.loading}
-          onPress={async () => {
-            try {
-              const res = await refreshGpsWeather();
-              toast.show({ message: `Weather updated for ${res.location.name}.` });
-            } catch {
-              // alert banner shows error
-            }
-          }}
-        />
-      </Card>
-
-      {/* Manual City Search */}
-      <Card style={{ marginTop: t.spacing.lg, gap: 10 }}>
-        <Text variant="cardTitle">Search city manually</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextField
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search city…"
-            returnKeyType="search"
-            onSubmitEditing={handleSearch}
-            style={{ flex: 1 }}
-          />
-          <Button title={searching ? '…' : 'Search'} kind="secondary" compact onPress={handleSearch} disabled={searching} />
-        </View>
-        {hits.map((h, i) => (
-          <Pressable
-            key={`${h.latitude}-${h.longitude}-${i}`}
+          iconColor={c.sageDeep}
+        >
+          <Text variant="caption" color={c.sub}>
+            Uses foreground coarse location only while refreshing weather — never tracked in the background.
+          </Text>
+          <Button
+            title={weather.loading ? 'Locating…' : 'Use current GPS location'}
+            icon="location"
+            compact
+            disabled={weather.loading}
             onPress={async () => {
               try {
-                const res = await selectManualLocation(h);
-                setHits([]);
-                setQuery('');
-                toast.show({ message: `Weather set to ${res.location.name}.` });
+                const res = await refreshGpsWeather();
+                toast.show({ message: `Weather updated for ${res.location.name}.` });
               } catch {
-                // alert banner shows details
+                // alert banner shows error
               }
             }}
-            style={{
-              paddingVertical: 10,
-              paddingHorizontal: 12,
-              borderRadius: t.radius.sm,
-              backgroundColor: c.surfaceAlt,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <View>
-              <Text variant="taskTitle">{h.name}</Text>
-              <Text variant="caption" color={c.sub}>{[h.region, h.country].filter(Boolean).join(', ')}</Text>
-            </View>
-            <Icon name="chevronRight" size={16} color={c.sub} />
-          </Pressable>
-        ))}
-
-        {weather.mode !== 'off' && (
-          <Button
-            title="Turn off weather"
-            kind="tertiary"
-            compact
-            onPress={() => {
-              weather.setMode('off');
-              weather.setSnapshot(null);
-              weather.setLocation(null);
-              toast.show({ message: 'Weather turned off.' });
-            }}
           />
-        )}
-      </Card>
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          title="Search city manually"
+          subtitle={snap?.location.source === 'manual' ? `Active · ${snap.location.name}` : 'Set any city worldwide without GPS'}
+          icon="compass"
+          iconColor={c.blueText}
+          defaultOpen={!snap}
+        >
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TextField
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search city…"
+              returnKeyType="search"
+              onSubmitEditing={handleSearch}
+              style={{ flex: 1 }}
+            />
+            <Button title={searching ? '…' : 'Search'} kind="secondary" compact onPress={handleSearch} disabled={searching} />
+          </View>
+          {hits.map((h, i) => (
+            <Pressable
+              key={`${h.latitude}-${h.longitude}-${i}`}
+              onPress={async () => {
+                try {
+                  const res = await selectManualLocation(h);
+                  setHits([]);
+                  setQuery('');
+                  toast.show({ message: `Weather set to ${res.location.name}.` });
+                } catch {
+                  // alert banner shows details
+                }
+              }}
+              style={{
+                paddingVertical: 10,
+                paddingHorizontal: 12,
+                borderRadius: t.radius.sm,
+                backgroundColor: c.surfaceAlt,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <View>
+                <Text variant="taskTitle">{h.name}</Text>
+                <Text variant="caption" color={c.sub}>{[h.region, h.country].filter(Boolean).join(', ')}</Text>
+              </View>
+              <Icon name="chevronRight" size={16} color={c.sub} />
+            </Pressable>
+          ))}
+
+          {weather.mode !== 'off' && (
+            <Button
+              title="Turn off weather"
+              kind="tertiary"
+              compact
+              onPress={() => {
+                weather.setMode('off');
+                weather.setSnapshot(null);
+                weather.setLocation(null);
+                toast.show({ message: 'Weather turned off.' });
+              }}
+            />
+          )}
+        </CollapsibleSection>
+      </View>
     </Screen>
   );
 }

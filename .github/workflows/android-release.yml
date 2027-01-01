@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.7.2)'
+        description: 'Release tag to publish (e.g. v2.8.0)'
         required: true
-        default: 'v2.7.2'
+        default: 'v2.8.0'
 
 permissions:
   contents: write
@@ -140,8 +140,10 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **Fixed Cyclops Eyes & Missing Animations on Android**: Placed \`"ty"\` as the **very first key** in every single Lottie JSON object across all 6 assets (\`puppy\`, \`kitty\`, \`bunny\`, \`chicken\`, \`raven\`, and \`cabin-flame\`). \`lottie-android\`'s single-pass \`ContentModelParser\` discards every key before \`"ty"\`, which had wiped out each eye's \`p\` offset (collapsing both eyes to \`(0, 0)\`), frozen ear/wing rotations, and locked blush opacity at 100%.
-          - **Brighter Black Raven Eyes & Sheen**: Lifted the Raven's slate iris rings, bill ridge highlight, and crown sheen so its eyes and feather detail read cleanly on dark mode.
+          - **Collapsible Settings Menus**: Profile, Calendar Sync, Local Weather, Appearance, Planning & Focus, and Data & Privacy now use clean collapsible accordion cards with live summary subtitles.
+          - **Automatic Calendar Sync**: Automatically syncs selected device calendars, enabled \`.ics\` feeds, and Google Calendar on app open, foreground resume, and configurable intervals (\`On open / 15m / 30m / 1h / 3h\`) without interrupting you.
+          - **Alive, Memorable Companion Experience**: Organic autonomous pet behaviors (head tilts, stretch-hops, weather-aware thought bubbles, yawns), tangible animated props (food bowl on Feed, bouncing yarn ball on Play, rose-gold aura on Pet, cozy cushion on Nap), floating reaction whispers, custom pet naming, Bond Level visual perks, and a tappable **Companion Sheet**.
+          - **Clear Pet Meters & Weather Room Visibility**: Replaced cryptic \`F / J / R\` letters with clear icons (\`Fullness\`, \`Happiness\`, \`Rest\` in the Companion Sheet) and fixed pet clipping so pets always appear in Weather and Appearance room previews.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

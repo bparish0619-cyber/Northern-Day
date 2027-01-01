@@ -22,11 +22,12 @@ import LottieView from 'lottie-react-native';
 import { useTheme } from '../theme';
 import { useWeather } from '../lib/store/weather';
 import { RoomTheme, useSettings } from '../lib/store/settings';
-import { petBondTitle, petLevel, usePet } from '../lib/store/pet';
+import { derivePetMood, petLevel, usePet } from '../lib/store/pet';
 import { formatTemp } from '../lib/weather';
 import { WeatherCondition, PetType } from '../lib/types';
 import { GlassSurface } from './GlassSurface';
-import { Icon, weatherIconName } from './Icons';
+import { Icon, IconName, weatherIconName } from './Icons';
+import { PetCompanionSheet } from './PetCompanionSheet';
 import { PET_OPTIONS, RoomPet } from './RoomPet';
 import { Text } from './Text';
 
@@ -156,6 +157,7 @@ export function Room({
   const tempUnit = useWeather((s) => s.tempUnit);
   const petCare = usePet();
   const [boxWidth, setBoxWidth] = useState(340);
+  const [companionSheetOpen, setCompanionSheetOpen] = useState(false);
 
   useEffect(() => {
     if (showPetHud) {
@@ -168,9 +170,19 @@ export function Room({
   const room = themeOverride ?? normalizeRoomTheme(storedTheme);
   const pet: PetType = petOverride ?? storedPet ?? 'bunny';
   const petMeta = PET_OPTIONS.find((o) => o.id === pet) ?? PET_OPTIONS[2];
+  const petDisplayName = petCare.petName.trim() || petMeta.label;
   const sky = SKY_PALETTES[s];
   const condition: WeatherCondition | null =
     weatherOverride !== undefined ? weatherOverride : rain ? 'rain' : weatherSnap?.condition ?? null;
+  const bondLevel = petLevel(petCare.bondXp);
+  const petMood = derivePetMood({
+    hunger: petCare.hunger,
+    happiness: petCare.happiness,
+    energy: petCare.energy,
+    sleeping: petCare.sleeping,
+    completion,
+    weatherCondition: condition,
+  });
   const lampOn = sky.lampOn || completion >= 0.99 || condition === 'storm' || condition === 'rain';
   const isCloudy =
     condition === 'cloudy' ||
@@ -192,10 +204,11 @@ export function Room({
 
   const scale = Math.max(boxWidth / 340, height / 176);
   const anchor = PET_ANCHOR[room];
-  const petSize = Math.round((showPetHud ? 68 : 54) * scale);
+  const petSize = Math.min(Math.round(height * 0.44), Math.round((showPetHud ? 68 : 54) * scale));
   const petLeft = boxWidth / 2 + (anchor.x - 170) * scale - petSize / 2;
-  // Ground the pet directly onto the rug surface with contact shadow alignment
-  const petTop = height / 2 + (anchor.y - 88) * scale - petSize * 0.72;
+  // Ground the pet onto the rug while clamping inside the container so short previews never clip it
+  const rawPetTop = height / 2 + (anchor.y - 88) * scale - petSize * 0.72;
+  const petTop = Math.min(height - petSize - (showPetHud ? 8 : 6), Math.max(8, rawPetTop));
 
   const flameSize = Math.round(42 * scale);
   const flameLeft = boxWidth / 2 + (266 - 170) * scale - flameSize / 2;
@@ -763,7 +776,7 @@ export function Room({
         {showPetHud ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Pet your ${petMeta.label}`}
+            accessibilityLabel={`Pet ${petDisplayName}`}
             onPress={() => petCare.pet()}
           >
             <RoomPet
@@ -778,6 +791,10 @@ export function Room({
               energy={petCare.energy}
               reaction={petCare.lastAction}
               reactionKey={petCare.lastActionAt}
+              weatherCondition={condition}
+              bondLevel={bondLevel}
+              petName={petCare.petName}
+              showWhispers
             />
           </Pressable>
         ) : (
@@ -793,37 +810,42 @@ export function Room({
             energy={animatePet ? petCare.energy : 80}
             reaction={animatePet ? petCare.lastAction : 'idle'}
             reactionKey={animatePet ? petCare.lastActionAt : 0}
+            weatherCondition={condition}
+            bondLevel={bondLevel}
+            petName={petCare.petName}
           />
         )}
       </View>
 
-      {/* Compact Tamagotchi status badge (top-left, unobtrusive) */}
+      {/* Tappable Tamagotchi companion badge (opens full Companion Sheet with Fullness/Happiness/Rest) */}
       {showPetHud && (
-        <View
-          style={styles.hudTopLeft}
-          accessible
-          accessibilityLabel={`${petMeta.label} level ${petLevel(petCare.bondXp)}, full ${Math.round(petCare.hunger)} percent, joy ${Math.round(petCare.happiness)} percent, rest ${Math.round(petCare.energy)} percent`}
+        <Pressable
+          style={({ pressed }) => [styles.hudTopLeft, { opacity: pressed ? 0.82 : 1 }]}
+          accessibilityRole="button"
+          accessibilityLabel={`${petDisplayName}, level ${bondLevel}, mood ${petMood.label}. Fullness ${Math.round(petCare.hunger)} percent, happiness ${Math.round(petCare.happiness)} percent, rest ${Math.round(petCare.energy)} percent. Tap for companion details.`}
+          onPress={() => setCompanionSheetOpen(true)}
         >
           <GlassSurface
             borderRadius={t.radius.md}
-            intensity={32}
-            contentStyle={{ paddingHorizontal: 8, paddingVertical: 5, gap: 3 }}
+            intensity={34}
+            contentStyle={{ paddingHorizontal: 8, paddingVertical: 5, gap: 4 }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <Text variant="caption" style={{ fontFamily: 'Karla_700Bold', color: t.colors.ink, fontSize: 10.5 }}>
-                {petMeta.label} · Lv.{petLevel(petCare.bondXp)}
+                {petDisplayName} · Lv.{bondLevel}
               </Text>
-              <Text variant="caption" color={t.colors.sub} style={{ fontSize: 9 }}>
-                {petCare.sleeping ? 'Napping' : petBondTitle(petCare.bondXp)}
+              <Text variant="caption" color={t.colors.sub} style={{ fontSize: 9.5 }}>
+                {petMood.label}
               </Text>
+              <Icon name="chevronRight" size={11} color={t.colors.sub} />
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <MiniMeter tag="F" value={petCare.hunger} color="#E8B86A" track={t.colors.trackFill} textColor={t.colors.sub} />
-              <MiniMeter tag="J" value={petCare.happiness} color="#E39270" track={t.colors.trackFill} textColor={t.colors.sub} />
-              <MiniMeter tag="R" value={petCare.energy} color="#82AED8" track={t.colors.trackFill} textColor={t.colors.sub} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+              <MiniMeter icon="bowl" value={petCare.hunger} color="#E8B86A" track={t.colors.trackFill} />
+              <MiniMeter icon="heart" value={petCare.happiness} color="#E39270" track={t.colors.trackFill} />
+              <MiniMeter icon="moon" value={petCare.energy} color="#82AED8" track={t.colors.trackFill} />
             </View>
           </GlassSurface>
-        </View>
+        </Pressable>
       )}
 
       {/* Compact circular Liquid Glass icon-only pet controls tucked neatly at bottom-right */}
@@ -868,14 +890,25 @@ export function Room({
           </GlassSurface>
         </View>
       )}
+
+      {showPetHud && (
+        <PetCompanionSheet
+          visible={companionSheetOpen}
+          onClose={() => setCompanionSheetOpen(false)}
+          pet={pet}
+          weatherCondition={condition}
+          completion={completion}
+          reduceMotion={reduceMotion}
+        />
+      )}
     </View>
   );
 }
 
-function MiniMeter({ tag, value, color, track, textColor }: { tag: string; value: number; color: string; track: string; textColor: string }) {
+function MiniMeter({ icon, value, color, track }: { icon: IconName; value: number; color: string; track: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2.5 }}>
-      <Text variant="caption" style={{ fontSize: 8.5, color: textColor, fontFamily: 'Karla_700Bold' }}>{tag}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+      <Icon name={icon} size={10} color={color} />
       <View style={{ width: 22, height: 4.5, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }}>
         <View style={{ width: `${Math.max(5, Math.min(100, value))}%`, height: 4.5, borderRadius: 3, backgroundColor: color }} />
       </View>

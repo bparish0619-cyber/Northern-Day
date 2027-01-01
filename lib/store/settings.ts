@@ -29,6 +29,10 @@ export interface SettingsState {
   selectedCalendarIds: string[];
   syncWindowDays: 7 | 14;
   twoWayExportEnabled: boolean;
+  calendarAutoSync: boolean;
+  calendarAutoSyncIntervalMin: 0 | 15 | 30 | 60 | 180;
+  calendarLastAutoSyncAt: number;
+  calendarLastAutoSyncSummary: string;
   googleConnected: boolean;
   googleClientId: string;
   googleAccountEmail: string;
@@ -74,6 +78,10 @@ export const useSettings = create<SettingsState>()(
       selectedCalendarIds: [],
       syncWindowDays: 7,
       twoWayExportEnabled: false,
+      calendarAutoSync: true,
+      calendarAutoSyncIntervalMin: 30,
+      calendarLastAutoSyncAt: 0,
+      calendarLastAutoSyncSummary: '',
       googleConnected: false,
       googleClientId: '',
       googleAccountEmail: '',

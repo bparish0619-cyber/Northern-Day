@@ -1,8 +1,9 @@
 // Front-facing expressive Lottie Room pets (puppy, kitty, bunny, chicken, black raven)
-// grounded firmly on the rug with live Tamagotchi emotional states and Disney-crafted
-// anticipation/follow-through care reactions (zero ice-sliding!).
-import React, { useEffect, useRef } from 'react';
+// grounded firmly on the rug with live Tamagotchi emotional states, organic autonomous
+// micro-behaviors, tangible animated care props, floating whispers, and Bond Level flair.
+import React, { useEffect, useRef, useState } from 'react';
 import { Text as RNText, View } from 'react-native';
+import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
 import Animated, {
   cancelAnimation,
@@ -14,8 +15,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { PetType } from '../lib/types';
-import { PetReaction } from '../lib/store/pet';
+import { PetType, WeatherCondition } from '../lib/types';
+import { PetReaction, petReactionWhisper } from '../lib/store/pet';
 
 export const PET_OPTIONS: { id: PetType; label: string; note: string }[] = [
   { id: 'puppy', label: 'Puppy', note: 'Warm wag' },
@@ -47,11 +48,34 @@ interface PetProps {
   energy?: number;
   reaction?: PetReaction;
   reactionKey?: number;
+  weatherCondition?: WeatherCondition | null;
+  bondLevel?: number;
+  petName?: string;
+  showWhispers?: boolean;
+}
+
+type ThoughtCue = { glyph: string; color: string; bg: string } | null;
+
+function weatherThought(weather?: WeatherCondition | null): ThoughtCue {
+  if (!weather) return { glyph: '✦', color: '#8C6E3B', bg: 'rgba(250, 244, 232, 0.94)' };
+  switch (weather) {
+    case 'rain':
+      return { glyph: '☂', color: '#456D96', bg: 'rgba(240, 246, 252, 0.94)' };
+    case 'snow':
+      return { glyph: '❄', color: '#4E7AA8', bg: 'rgba(242, 247, 254, 0.94)' };
+    case 'storm':
+      return { glyph: '⚡', color: '#A87424', bg: 'rgba(253, 246, 230, 0.94)' };
+    case 'clear':
+      return { glyph: '☀', color: '#B57B24', bg: 'rgba(255, 248, 232, 0.94)' };
+    default:
+      return { glyph: '☁', color: '#5F7182', bg: 'rgba(244, 246, 248, 0.94)' };
+  }
 }
 
 export function RoomPet({
   pet,
   size = 56,
+  completion = 0,
   animate = true,
   reduceMotion = false,
   sleeping = false,
@@ -60,8 +84,15 @@ export function RoomPet({
   energy = 80,
   reaction = 'idle',
   reactionKey = 0,
+  weatherCondition = null,
+  bondLevel = 1,
+  petName = '',
+  showWhispers = false,
 }: PetProps) {
   const lottieRef = useRef<LottieView>(null);
+  const [whisperText, setWhisperText] = useState('');
+  const [thoughtCue, setThoughtCue] = useState<ThoughtCue>(null);
+  const [activeProp, setActiveProp] = useState<'none' | 'bowl' | 'toy' | 'aura'>('none');
 
   // Ambient emotion-driven posture (grounded on the rug — zero sideways sliding)
   const idleY = useSharedValue(0);
@@ -69,7 +100,7 @@ export function RoomPet({
   const idleScaleY = useSharedValue(1);
   const idleScaleX = useSharedValue(1);
 
-  // Interactive care reaction layers
+  // Interactive care reaction + organic autonomous micro-behavior layers
   const actY = useSharedValue(0);
   const actTilt = useSharedValue(0);
   const actScaleX = useSharedValue(1);
@@ -81,9 +112,14 @@ export function RoomPet({
   const fx3 = useSharedValue(0);
   const zFloat = useSharedValue(0);
   const needPulse = useSharedValue(0);
+  const thoughtAnim = useSharedValue(0);
+  const propAnim = useSharedValue(0);
+  const toyBounce = useSharedValue(0);
+  const whisperAnim = useSharedValue(0);
+  const bondGlow = useSharedValue(0);
 
   const shouldAnimate = animate && !reduceMotion;
-  const isSleepy = sleeping || energy < 28;
+  const isSleepy = sleeping || energy < 32;
   const isHungry = !sleeping && hunger < 38;
   const isJoyful = !sleeping && !isHungry && happiness >= 68;
 
@@ -99,6 +135,24 @@ export function RoomPet({
       ctrl.reset();
     }
   }, [pet, shouldAnimate, sleeping]);
+
+  // Bond Level 2+ subtle ambient shimmer
+  useEffect(() => {
+    if (!shouldAnimate || bondLevel < 2) {
+      cancelAnimation(bondGlow);
+      bondGlow.value = 0;
+      return;
+    }
+    bondGlow.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.25, { duration: 2400, easing: Easing.inOut(Easing.sin) })
+      ),
+      -1,
+      false
+    );
+    return () => cancelAnimation(bondGlow);
+  }, [bondGlow, bondLevel, shouldAnimate]);
 
   // Live grounded emotional idle choreography
   useEffect(() => {
@@ -121,7 +175,6 @@ export function RoomPet({
     const ease = Easing.inOut(Easing.sin);
 
     if (sleeping) {
-      // Relaxed, cozy slow sighing sleep on the rug
       idleY.value = withTiming(size * 0.03, { duration: 420, easing: ease });
       idleTilt.value = withTiming(3.2, { duration: 480, easing: ease });
       idleScaleY.value = withRepeat(
@@ -147,7 +200,6 @@ export function RoomPet({
       );
       needPulse.value = 0;
     } else if (isHungry) {
-      // Playful longing head-tilt bob + gentle pulsing amber cue
       zFloat.value = 0;
       idleY.value = withTiming(0, { duration: 300, easing: ease });
       idleScaleX.value = withTiming(1, { duration: 300, easing: ease });
@@ -164,13 +216,12 @@ export function RoomPet({
       needPulse.value = withRepeat(
         withSequence(
           withTiming(1, { duration: 1200, easing: ease }),
-          withTiming(0.3, { duration: 1200, easing: ease })
+          withTiming(0.35, { duration: 1200, easing: ease })
         ),
         -1,
         false
       );
     } else if (isJoyful) {
-      // Alive happy micro-bounce-in-place (feet stay anchored on the rug!)
       zFloat.value = 0;
       needPulse.value = 0;
       idleTilt.value = withRepeat(
@@ -210,7 +261,6 @@ export function RoomPet({
         false
       );
     } else {
-      // Calm, attentive breathing facing the user
       zFloat.value = 0;
       needPulse.value = 0;
       idleY.value = withTiming(0, { duration: 280, easing: ease });
@@ -236,9 +286,106 @@ export function RoomPet({
     };
   }, [idleScaleX, idleScaleY, idleTilt, idleY, isHungry, isJoyful, needPulse, shouldAnimate, size, sleeping, zFloat]);
 
-  // Interactive Disney-crafted reactions (anticipation → action → squash settle)
+  // Organic autonomous micro-behaviors (curious head tilt, happy stretch-hop, weather glance, yawn)
   useEffect(() => {
-    if (!reactionKey || reaction === 'idle' || reaction === 'sleep' || !shouldAnimate) return;
+    if (!shouldAnimate || sleeping) {
+      setThoughtCue(null);
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let clearThoughtTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleNext = () => {
+      const waitMs = 6200 + Math.round(Math.random() * 4800);
+      timer = setTimeout(() => {
+        const easeOut = Easing.out(Easing.cubic);
+        const easeInOut = Easing.inOut(Easing.sin);
+        const roll = Math.random();
+
+        if (isHungry) {
+          // Gentle tummy-rumble wiggle + treat cue
+          setThoughtCue({ glyph: '●', color: '#B86E2E', bg: 'rgba(255, 247, 232, 0.94)' });
+          actTilt.value = withSequence(
+            withTiming(-7, { duration: 220, easing: easeOut }),
+            withTiming(6, { duration: 260, easing: easeInOut }),
+            withTiming(0, { duration: 240, easing: easeOut })
+          );
+        } else if (isSleepy) {
+          // Cozy sleepy yawn squash
+          setThoughtCue({ glyph: 'zZ', color: '#5A789B', bg: 'rgba(241, 246, 252, 0.94)' });
+          actScaleY.value = withSequence(
+            withTiming(1.06, { duration: 360, easing: easeInOut }),
+            withTiming(0.94, { duration: 420, easing: easeInOut }),
+            withTiming(1, { duration: 300, easing: easeOut })
+          );
+        } else if (roll < 0.36) {
+          // Weather-aware window glance & thought bubble
+          setThoughtCue(weatherThought(weatherCondition));
+          actTilt.value = withSequence(
+            withTiming(-9, { duration: 280, easing: easeOut }),
+            withDelay(520, withTiming(4, { duration: 280, easing: easeInOut })),
+            withTiming(0, { duration: 260, easing: easeOut })
+          );
+        } else if (roll < 0.72) {
+          // Happy spontaneous stretch-hop with musical note
+          setThoughtCue({ glyph: completion >= 0.5 ? '✦' : '♪', color: '#4E734B', bg: 'rgba(244, 250, 241, 0.94)' });
+          actY.value = withSequence(
+            withTiming(size * 0.03, { duration: 100, easing: easeInOut }),
+            withTiming(-size * 0.11, { duration: 200, easing: easeOut }),
+            withTiming(0, { duration: 220, easing: Easing.in(Easing.cubic) })
+          );
+          actScaleY.value = withSequence(
+            withTiming(0.92, { duration: 100, easing: easeInOut }),
+            withTiming(1.07, { duration: 200, easing: easeOut }),
+            withTiming(1, { duration: 220, easing: easeInOut })
+          );
+        } else {
+          // Curious double head-tilt facing user
+          setThoughtCue({ glyph: '?', color: '#7A6448', bg: 'rgba(250, 245, 236, 0.94)' });
+          actTilt.value = withSequence(
+            withTiming(8, { duration: 220, easing: easeOut }),
+            withDelay(320, withTiming(-7, { duration: 260, easing: easeInOut })),
+            withDelay(280, withTiming(0, { duration: 220, easing: easeOut }))
+          );
+        }
+
+        thoughtAnim.value = 0;
+        thoughtAnim.value = withSequence(
+          withTiming(1, { duration: 260, easing: easeOut }),
+          withDelay(1850, withTiming(0, { duration: 320, easing: easeInOut }))
+        );
+
+        clearThoughtTimer = setTimeout(() => setThoughtCue(null), 2500);
+        scheduleNext();
+      }, waitMs);
+    };
+
+    scheduleNext();
+    return () => {
+      if (timer) clearTimeout(timer);
+      if (clearThoughtTimer) clearTimeout(clearThoughtTimer);
+    };
+  }, [actScaleY, actTilt, actY, completion, isHungry, isSleepy, shouldAnimate, size, sleeping, thoughtAnim, weatherCondition]);
+
+  // Interactive Disney-crafted reactions (anticipation → action → squash settle) + tangible props + whisper
+  useEffect(() => {
+    if (!reactionKey || reaction === 'idle') return;
+
+    // Show species-specific whisper pill when HUD whispers are enabled
+    if (showWhispers) {
+      const msg = petReactionWhisper(pet, reaction, petName);
+      if (msg) {
+        setWhisperText(msg);
+        whisperAnim.value = 0;
+        whisperAnim.value = withSequence(
+          withTiming(1, { duration: 220, easing: Easing.out(Easing.cubic) }),
+          withDelay(2100, withTiming(0, { duration: 320, easing: Easing.inOut(Easing.sin) }))
+        );
+      }
+    }
+
+    if (reaction === 'sleep' || !shouldAnimate) return;
 
     // Stagger 3 rising emotion particles
     fx1.value = 0;
@@ -251,49 +398,76 @@ export function RoomPet({
     const easeOut = Easing.out(Easing.cubic);
     const easeInOut = Easing.inOut(Easing.sin);
 
+    let propTimer: ReturnType<typeof setTimeout> | null = null;
+
     if (reaction === 'play') {
+      setActiveProp('toy');
+      propAnim.value = 0;
+      propAnim.value = withSequence(
+        withTiming(1, { duration: 180, easing: easeOut }),
+        withDelay(1150, withTiming(0, { duration: 260, easing: easeInOut }))
+      );
+      toyBounce.value = 0;
+      toyBounce.value = withSequence(
+        withTiming(-1, { duration: 220, easing: easeOut }),
+        withTiming(0, { duration: 200, easing: Easing.in(Easing.cubic) }),
+        withTiming(-0.7, { duration: 190, easing: easeOut }),
+        withTiming(0, { duration: 180, easing: Easing.in(Easing.cubic) }),
+        withTiming(-0.35, { duration: 150, easing: easeOut }),
+        withTiming(0, { duration: 150, easing: easeInOut })
+      );
+      propTimer = setTimeout(() => setActiveProp('none'), 1650);
+
       // Anticipation crouch → energetic arc hop → soft landing squash → happy wiggle settle
       actY.value = withSequence(
         withTiming(size * 0.04, { duration: 90, easing: easeInOut }),
-        withTiming(-size * 0.22, { duration: 240, easing: easeOut }),
+        withTiming(-size * 0.24, { duration: 240, easing: easeOut }),
         withTiming(0, { duration: 220, easing: Easing.in(Easing.cubic) }),
-        withTiming(-size * 0.1, { duration: 170, easing: easeOut }),
+        withTiming(-size * 0.12, { duration: 170, easing: easeOut }),
         withTiming(0, { duration: 180, easing: easeInOut })
       );
       actScaleY.value = withSequence(
-        withTiming(0.88, { duration: 90, easing: easeInOut }),
-        withTiming(1.12, { duration: 200, easing: easeOut }),
-        withTiming(0.92, { duration: 140, easing: easeInOut }),
-        withTiming(1.05, { duration: 160, easing: easeOut }),
+        withTiming(0.87, { duration: 90, easing: easeInOut }),
+        withTiming(1.13, { duration: 200, easing: easeOut }),
+        withTiming(0.91, { duration: 140, easing: easeInOut }),
+        withTiming(1.06, { duration: 160, easing: easeOut }),
         withTiming(1, { duration: 180, easing: easeInOut })
       );
       actScaleX.value = withSequence(
-        withTiming(1.1, { duration: 90, easing: easeInOut }),
-        withTiming(0.92, { duration: 200, easing: easeOut }),
-        withTiming(1.07, { duration: 140, easing: easeInOut }),
-        withTiming(0.97, { duration: 160, easing: easeOut }),
+        withTiming(1.11, { duration: 90, easing: easeInOut }),
+        withTiming(0.91, { duration: 200, easing: easeOut }),
+        withTiming(1.08, { duration: 140, easing: easeInOut }),
+        withTiming(0.96, { duration: 160, easing: easeOut }),
         withTiming(1, { duration: 180, easing: easeInOut })
       );
       actTilt.value = withSequence(
-        withTiming(-8, { duration: 180, easing: easeOut }),
+        withTiming(-9, { duration: 180, easing: easeOut }),
         withTiming(9, { duration: 220, easing: easeInOut }),
         withTiming(-5, { duration: 180, easing: easeInOut }),
         withTiming(0, { duration: 180, easing: easeOut })
       );
     } else if (reaction === 'feed') {
-      // 3 cute rhythmic nibble dips toward the rug
+      setActiveProp('bowl');
+      propAnim.value = 0;
+      propAnim.value = withSequence(
+        withTiming(1, { duration: 200, easing: easeOut }),
+        withDelay(1100, withTiming(0, { duration: 280, easing: easeInOut }))
+      );
+      propTimer = setTimeout(() => setActiveProp('none'), 1620);
+
+      // 3 cute rhythmic nibble dips toward the ceramic food bowl
       actY.value = withSequence(
-        withTiming(size * 0.05, { duration: 130, easing: easeOut }),
+        withTiming(size * 0.06, { duration: 130, easing: easeOut }),
+        withTiming(0, { duration: 130, easing: easeInOut }),
+        withTiming(size * 0.06, { duration: 130, easing: easeOut }),
         withTiming(0, { duration: 130, easing: easeInOut }),
         withTiming(size * 0.05, { duration: 130, easing: easeOut }),
-        withTiming(0, { duration: 130, easing: easeInOut }),
-        withTiming(size * 0.04, { duration: 130, easing: easeOut }),
         withTiming(0, { duration: 160, easing: easeInOut })
       );
       actScaleY.value = withSequence(
-        withTiming(0.93, { duration: 130, easing: easeOut }),
+        withTiming(0.92, { duration: 130, easing: easeOut }),
         withTiming(1.02, { duration: 130, easing: easeInOut }),
-        withTiming(0.93, { duration: 130, easing: easeOut }),
+        withTiming(0.92, { duration: 130, easing: easeOut }),
         withTiming(1.02, { duration: 130, easing: easeInOut }),
         withTiming(1, { duration: 160, easing: easeInOut })
       );
@@ -304,12 +478,20 @@ export function RoomPet({
         withTiming(1, { duration: 160, easing: easeInOut })
       );
       actTilt.value = withSequence(
-        withTiming(-3, { duration: 220, easing: easeInOut }),
-        withTiming(3, { duration: 220, easing: easeInOut }),
+        withTiming(-4, { duration: 220, easing: easeInOut }),
+        withTiming(4, { duration: 220, easing: easeInOut }),
         withTiming(0, { duration: 180, easing: easeOut })
       );
     } else {
-      // 'pet': affectionate nuzzle leaning into the user's hand + gentle rise
+      // 'pet' or 'task': warm rose-gold aura bloom + affectionate nuzzle leaning into hand
+      setActiveProp('aura');
+      propAnim.value = 0;
+      propAnim.value = withSequence(
+        withTiming(1, { duration: 240, easing: easeOut }),
+        withDelay(950, withTiming(0, { duration: 340, easing: easeInOut }))
+      );
+      propTimer = setTimeout(() => setActiveProp('none'), 1560);
+
       actTilt.value = withSequence(
         withTiming(9, { duration: 200, easing: easeOut }),
         withTiming(-9, { duration: 280, easing: easeInOut }),
@@ -323,15 +505,37 @@ export function RoomPet({
         withTiming(0, { duration: 210, easing: easeInOut })
       );
       actScaleX.value = withSequence(
-        withTiming(1.04, { duration: 180, easing: easeOut }),
+        withTiming(1.05, { duration: 180, easing: easeOut }),
         withTiming(1, { duration: 260, easing: easeInOut })
       );
       actScaleY.value = withSequence(
-        withTiming(0.97, { duration: 180, easing: easeOut }),
+        withTiming(0.96, { duration: 180, easing: easeOut }),
         withTiming(1, { duration: 260, easing: easeInOut })
       );
     }
-  }, [actScaleX, actScaleY, actTilt, actY, fx1, fx2, fx3, reaction, reactionKey, shouldAnimate, size]);
+
+    return () => {
+      if (propTimer) clearTimeout(propTimer);
+    };
+  }, [
+    actScaleX,
+    actScaleY,
+    actTilt,
+    actY,
+    fx1,
+    fx2,
+    fx3,
+    pet,
+    petName,
+    propAnim,
+    reaction,
+    reactionKey,
+    shouldAnimate,
+    showWhispers,
+    size,
+    toyBounce,
+    whisperAnim,
+  ]);
 
   const bodyStyle = useAnimatedStyle(() => ({
     transform: [
@@ -346,7 +550,7 @@ export function RoomPet({
   const fxStyle1 = useAnimatedStyle(() => ({
     opacity: fx1.value > 0 && fx1.value < 0.98 ? 1 - Math.pow(fx1.value, 1.8) : 0,
     transform: [
-      { translateY: -fx1.value * (size * 0.5) },
+      { translateY: -fx1.value * (size * 0.52) },
       { translateX: -Math.sin(fx1.value * Math.PI) * (size * 0.14) },
       { scale: 0.75 + fx1.value * 0.35 },
     ],
@@ -355,7 +559,7 @@ export function RoomPet({
   const fxStyle2 = useAnimatedStyle(() => ({
     opacity: fx2.value > 0 && fx2.value < 0.98 ? 1 - Math.pow(fx2.value, 1.8) : 0,
     transform: [
-      { translateY: -fx2.value * (size * 0.58) },
+      { translateY: -fx2.value * (size * 0.6) },
       { translateX: Math.sin(fx2.value * Math.PI) * (size * 0.16) },
       { scale: 0.65 + fx2.value * 0.35 },
     ],
@@ -364,7 +568,7 @@ export function RoomPet({
   const fxStyle3 = useAnimatedStyle(() => ({
     opacity: fx3.value > 0 && fx3.value < 0.98 ? 1 - Math.pow(fx3.value, 1.8) : 0,
     transform: [
-      { translateY: -fx3.value * (size * 0.44) },
+      { translateY: -fx3.value * (size * 0.45) },
       { translateX: -size * 0.16 - fx3.value * (size * 0.08) },
       { scale: 0.6 + fx3.value * 0.3 },
     ],
@@ -383,14 +587,158 @@ export function RoomPet({
     transform: [{ translateY: -needPulse.value * (size * 0.06) }],
   }));
 
+  const thoughtStyle = useAnimatedStyle(() => ({
+    opacity: thoughtAnim.value,
+    transform: [
+      { translateY: (1 - thoughtAnim.value) * 6 },
+      { scale: 0.82 + thoughtAnim.value * 0.18 },
+    ],
+  }));
+
+  const propStyle = useAnimatedStyle(() => ({
+    opacity: propAnim.value,
+    transform: [{ scale: 0.72 + propAnim.value * 0.28 }],
+  }));
+
+  const toyStyle = useAnimatedStyle(() => ({
+    opacity: propAnim.value,
+    transform: [
+      { translateY: toyBounce.value * (size * 0.28) },
+      { rotate: `${toyBounce.value * 45}deg` },
+      { scale: 0.78 + propAnim.value * 0.22 },
+    ],
+  }));
+
+  const auraStyle = useAnimatedStyle(() => ({
+    opacity: propAnim.value * 0.55,
+    transform: [{ scale: 0.86 + propAnim.value * 0.24 }],
+  }));
+
+  const whisperStyle = useAnimatedStyle(() => ({
+    opacity: whisperAnim.value,
+    transform: [{ translateY: (1 - whisperAnim.value) * 6 }],
+  }));
+
+  const bondAuraStyle = useAnimatedStyle(() => ({
+    opacity: bondLevel >= 2 ? 0.14 + bondGlow.value * 0.16 : 0,
+    transform: [{ scale: 0.95 + bondGlow.value * 0.08 }],
+  }));
+
   const fxGlyph = reaction === 'pet' ? '♥' : reaction === 'feed' ? '●' : '✦';
   const fxColor = reaction === 'pet' ? '#E87E6B' : reaction === 'feed' ? '#F2BA59' : '#F6DA7B';
 
   return (
     <View
-      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}
       pointerEvents="none"
     >
+      {/* Bond Lv.2+ warm subtle cabin aura behind companion */}
+      {bondLevel >= 2 && !sleeping && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              width: size * 0.92,
+              height: size * 0.54,
+              bottom: size * 0.04,
+              borderRadius: size,
+              backgroundColor: bondLevel >= 4 ? '#F4C978' : '#EED19C',
+            },
+            bondAuraStyle,
+          ]}
+        />
+      )}
+
+      {/* Bond Lv.3+ floating golden star crest */}
+      {bondLevel >= 3 && !sleeping && (
+        <View style={{ position: 'absolute', top: -size * 0.08, left: size * 0.06, zIndex: 4 }}>
+          <RNText style={{ fontSize: Math.max(9, size * 0.15), color: '#F3CB6E', fontWeight: '700' }}>
+            {bondLevel >= 4 ? '✦' : '✧'}
+          </RNText>
+        </View>
+      )}
+
+      {/* Cozy cushion glow when napping */}
+      {sleeping && (
+        <View
+          style={{
+            position: 'absolute',
+            bottom: size * 0.03,
+            width: size * 0.84,
+            height: size * 0.24,
+            borderRadius: size,
+            backgroundColor: 'rgba(130, 174, 216, 0.24)',
+          }}
+        />
+      )}
+
+      {/* Warm rose-gold bloom on Pet / Task celebration */}
+      {activeProp === 'aura' && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              width: size * 0.96,
+              height: size * 0.96,
+              borderRadius: size,
+              backgroundColor: 'rgba(244, 182, 134, 0.42)',
+            },
+            auraStyle,
+          ]}
+        />
+      )}
+
+      {/* Floating reaction whisper pill above pet */}
+      {showWhispers && !!whisperText && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              top: -size * 0.34,
+              alignSelf: 'center',
+              paddingHorizontal: 8,
+              paddingVertical: 3,
+              borderRadius: 99,
+              backgroundColor: 'rgba(32, 26, 22, 0.82)',
+              zIndex: 10,
+            },
+            whisperStyle,
+          ]}
+        >
+          <RNText numberOfLines={1} style={{ fontSize: 10, color: '#FAF3E6', fontWeight: '700' }}>
+            {whisperText}
+          </RNText>
+        </Animated.View>
+      )}
+
+      {/* Organic autonomous thought bubble */}
+      {thoughtCue && !sleeping && activeProp === 'none' && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              top: -size * 0.14,
+              right: -size * 0.08,
+              minWidth: Math.max(18, size * 0.28),
+              height: Math.max(18, size * 0.28),
+              paddingHorizontal: 4,
+              borderRadius: 99,
+              backgroundColor: thoughtCue.bg,
+              borderWidth: 1,
+              borderColor: 'rgba(46, 36, 28, 0.14)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 6,
+            },
+            thoughtStyle,
+          ]}
+        >
+          <RNText style={{ fontSize: Math.max(9, size * 0.15), color: thoughtCue.color, fontWeight: '700' }}>
+            {thoughtCue.glyph}
+          </RNText>
+        </Animated.View>
+      )}
+
       {/* Sleep Zzz floating indicator */}
       {sleeping && (
         <Animated.View style={[{ position: 'absolute', top: -size * 0.06, right: 0, zIndex: 6 }, sleepStyle]}>
@@ -399,15 +747,15 @@ export function RoomPet({
       )}
 
       {/* Subtle hungry cue dot (non-guilty, calm) */}
-      {isHungry && !sleeping && (
+      {isHungry && !sleeping && !thoughtCue && (
         <Animated.View
           style={[
             {
               position: 'absolute',
               top: size * 0.04,
               right: size * 0.06,
-              width: Math.max(14, size * 0.22),
-              height: Math.max(14, size * 0.22),
+              width: Math.max(15, size * 0.23),
+              height: Math.max(15, size * 0.23),
               borderRadius: 99,
               backgroundColor: 'rgba(244, 238, 226, 0.92)',
               alignItems: 'center',
@@ -450,6 +798,51 @@ export function RoomPet({
           renderMode="AUTOMATIC"
         />
       </Animated.View>
+
+      {/* Tangible ceramic food bowl prop beside pet during Feed */}
+      {activeProp === 'bowl' && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              bottom: size * 0.03,
+              right: -size * 0.14,
+              zIndex: 8,
+            },
+            propStyle,
+          ]}
+        >
+          <Svg width={Math.max(20, size * 0.34)} height={Math.max(15, size * 0.25)} viewBox="0 0 28 20">
+            <Ellipse cx={14} cy={17} rx={11} ry={2.6} fill="rgba(0,0,0,0.22)" />
+            <Path d="M4 9 Q4 16 14 16 Q24 16 24 9 Z" fill="#C9734B" />
+            <Ellipse cx={14} cy={9} rx={10} ry={3.2} fill="#E4966D" />
+            <Circle cx={11} cy={8.2} r={2} fill="#D9A14A" />
+            <Circle cx={14.5} cy={7.6} r={2.1} fill="#C68932" />
+            <Circle cx={17.5} cy={8.5} r={1.8} fill="#E3B35F" />
+          </Svg>
+        </Animated.View>
+      )}
+
+      {/* Tangible bouncing yarn/toy ball prop beside pet during Play */}
+      {activeProp === 'toy' && (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              bottom: size * 0.08,
+              left: -size * 0.16,
+              zIndex: 8,
+            },
+            toyStyle,
+          ]}
+        >
+          <Svg width={Math.max(18, size * 0.28)} height={Math.max(18, size * 0.28)} viewBox="0 0 22 22">
+            <Circle cx={11} cy={11} r={9} fill="#E28467" />
+            <Path d="M4 9 Q11 5 18 10 M5 14 Q11 11 17 15 M9 3 Q11 11 8 19" stroke="#F6D5C4" strokeWidth={1.4} fill="none" />
+            <Circle cx={8} cy={7} r={2} fill="#FFFFFF" opacity={0.35} />
+          </Svg>
+        </Animated.View>
+      )}
     </View>
   );
 }

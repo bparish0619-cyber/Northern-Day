@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Screen } from '../components/Screen';
 import { Text } from '../components/Text';
 import { Card } from '../components/Card';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icons';
 import { SegmentedControl, TextField, Toggle } from '../components/controls';
@@ -15,6 +16,7 @@ import {
   connectAndSyncCalendar,
   DeviceCalendarInfo,
   listDeviceCalendars,
+  runAutoCalendarSyncIfDue,
   syncAllIcsFeeds,
   syncGoogleCalendar,
 } from '../lib/calendar';
@@ -198,6 +200,33 @@ export default function CalendarSyncScreen() {
   const hasUnsavedChanges =
     JSON.stringify([...draftSelected].sort()) !== JSON.stringify([...s.selectedCalendarIds].sort());
 
+  const intervalLabel =
+    s.calendarAutoSyncIntervalMin === 0
+      ? 'On app open'
+      : s.calendarAutoSyncIntervalMin >= 60
+      ? `Every ${s.calendarAutoSyncIntervalMin / 60}h`
+      : `Every ${s.calendarAutoSyncIntervalMin}m`;
+
+  const lastSyncText = s.calendarLastAutoSyncAt
+    ? new Date(s.calendarLastAutoSyncAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : 'Not yet synced';
+
+  const handleSyncAllNow = async () => {
+    setBusy(true);
+    setStatusMsg('');
+    try {
+      const res = await runAutoCalendarSyncIfDue({ force: true });
+      if (res.ran) {
+        setStatusMsg(`Synced all sources (${res.summary}).`);
+        toast.show({ message: `Synced · ${res.imported} new event${res.imported === 1 ? '' : 's'}.` });
+      } else {
+        setStatusMsg('Connect a device calendar, .ics feed, or Google account first.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen padBottom={48}>
       <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 }}>
@@ -207,7 +236,7 @@ export default function CalendarSyncScreen() {
 
       <Text variant="display" style={{ marginTop: 4 }}>Calendar Sync</Text>
       <Text variant="body" color={c.sub} style={{ marginTop: 4 }}>
-        Choose exactly which calendars sync into Northern Day — works with iOS/iCloud, Android device accounts, .ics feeds, and Google Calendar.
+        Automatic syncing for iOS/iCloud, Android device calendars, .ics feeds, and Google Calendar.
       </Text>
 
       {!!statusMsg && (
@@ -216,235 +245,311 @@ export default function CalendarSyncScreen() {
         </Card>
       )}
 
-      {/* Sync Preferences */}
-      <Card style={{ marginTop: t.spacing.lg, gap: 12 }}>
-        <Text variant="label" color={c.sub}>Sync window</Text>
-        <SegmentedControl<string>
-          options={[
-            { key: '7', label: 'Next 7 days' },
-            { key: '14', label: 'Next 14 days' },
-          ]}
-          value={String(s.syncWindowDays)}
-          onChange={(v) => s.set({ syncWindowDays: v === '14' ? 14 : 7 })}
-        />
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <Text variant="taskTitle">Two-way export</Text>
-            <Text variant="caption" color={c.sub}>Push scheduled Northern Day tasks back to your calendar.</Text>
+      {/* Compact Live Sync Summary + Quick Sync Button */}
+      <Card variant="glass" style={{ marginTop: t.spacing.md, gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="label" color={c.sageDeep}>
+              {s.calendarAutoSync ? `Auto-sync ON · ${intervalLabel}` : 'Auto-sync OFF'}
+            </Text>
+            <Text variant="caption" color={c.sub} style={{ marginTop: 2 }}>
+              Last synced: {lastSyncText}
+              {s.calendarLastAutoSyncSummary ? ` · ${s.calendarLastAutoSyncSummary}` : ''}
+            </Text>
           </View>
-          <Toggle value={s.twoWayExportEnabled} onChange={(v) => s.set({ twoWayExportEnabled: v })} label="Two way export" />
+          <Button title={busy ? 'Syncing…' : 'Sync now'} icon="refresh" compact disabled={busy} onPress={handleSyncAllNow} />
         </View>
       </Card>
 
-      {/* Guided 3-step Device Calendar Selector */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Device & iOS Calendars</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 12 }}>
-        <View style={{ gap: 4 }}>
-          <Text variant="label" color={c.sageDeep}>How to choose & save calendars</Text>
-          <Text variant="caption" color={c.sub}>
-            1. Load the calendars signed into your phone.{'\n'}
-            2. Tap the checkboxes next to the calendars you want to include (leave all unchecked to include every calendar).{'\n'}
-            3. Tap “Save selection & sync” to keep your choice.
-          </Text>
-        </View>
-
-        <Button
-          title={busy ? 'Loading…' : loaded ? 'Refresh calendar list' : '1. Load device calendars'}
+      <View style={{ gap: 10, marginTop: t.spacing.md }}>
+        {/* 1. Auto-Sync & Sync Preferences */}
+        <CollapsibleSection
+          title="Auto-sync & preferences"
+          subtitle={`${s.calendarAutoSync ? intervalLabel : 'Manual'} · Next ${s.syncWindowDays}d${s.twoWayExportEnabled ? ' · Two-way' : ''}`}
           icon="refresh"
-          kind="secondary"
-          disabled={busy}
-          onPress={loadCalendars}
-        />
-
-        {deviceCals.length > 0 && (
-          <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text variant="label" color={c.sub}>
-                2. Select calendars ({draftSelected.length === 0 ? 'All included' : `${draftSelected.length} selected`})
+          iconColor={c.sageDeep}
+          badge={s.calendarAutoSync ? 'Auto' : undefined}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1, marginRight: 12 }}>
+              <Text variant="taskTitle">Automatic calendar sync</Text>
+              <Text variant="caption" color={c.sub}>
+                Silently refreshes connected calendars when you open the app and on a calm schedule.
               </Text>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Pressable onPress={() => setDraftSelected(deviceCals.map((cal) => cal.id))}>
-                  <Text variant="caption" color={c.sageDeep} style={{ fontFamily: 'Karla_700Bold' }}>Select all</Text>
-                </Pressable>
-                <Pressable onPress={() => setDraftSelected([])}>
-                  <Text variant="caption" color={c.sub} style={{ fontFamily: 'Karla_700Bold' }}>Reset (all)</Text>
-                </Pressable>
-              </View>
             </View>
-
-            {deviceCals.map((cal) => {
-              const checked = draftSelected.includes(cal.id);
-              return (
-                <Pressable
-                  key={cal.id}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked }}
-                  onPress={() => toggleDraftId(cal.id)}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: 12,
-                    borderRadius: t.radius.sm,
-                    borderWidth: checked ? 1.6 : 1,
-                    borderColor: checked ? c.sage : c.border,
-                    backgroundColor: checked ? c.primaryContainer : c.surfaceAlt,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: 7,
-                      borderWidth: checked ? 0 : 1.6,
-                      borderColor: c.borderStrong,
-                      backgroundColor: checked ? c.sage : 'transparent',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {checked && <Icon name="check" size={14} color={c.onSage} strokeWidth={2.8} />}
-                  </View>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: cal.color }} />
-                  <View style={{ flex: 1 }}>
-                    <Text variant="taskTitle" color={checked ? c.onPrimaryContainer : c.ink}>{cal.title}</Text>
-                    <Text variant="caption" color={checked ? c.onPrimaryContainer : c.sub} style={{ opacity: checked ? 0.82 : 1 }}>
-                      {cal.sourceName}{cal.allowsModifications ? ' · writable' : ' · read-only'}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })}
+            <Toggle value={s.calendarAutoSync} onChange={(v) => s.set({ calendarAutoSync: v })} label="Automatic calendar sync" />
           </View>
-        )}
 
-        <Button
-          title={
-            busy
-              ? 'Saving & syncing…'
-              : hasUnsavedChanges
-              ? '3. Save selection & sync *'
-              : '3. Save selection & sync'
-          }
-          icon="check"
-          disabled={busy}
-          onPress={saveAndSyncDevice}
-        />
-
-        {s.calendarConnected && (
-          <Text variant="caption" color={c.sub}>
-            Currently saved: {s.selectedCalendarIds.length === 0 ? 'All device calendars' : `${s.selectedCalendarIds.length} chosen calendar(s)`}.
-          </Text>
-        )}
-      </Card>
-
-      {/* iCloud / Google .ics Feeds */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>iCloud / Google .ics Feeds</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
-        <Text variant="caption" color={c.sub}>
-          Paste a public iOS iCloud share link (webcal://) or Google Calendar secret iCal address (.ics) to sync cross-platform without OAuth.
-        </Text>
-        <SegmentedControl<IcsSubscription['sourceLabel']>
-          options={[
-            { key: 'iOS / iCloud', label: 'iOS / iCloud' },
-            { key: 'Google', label: 'Google' },
-            { key: 'Other', label: 'Other' },
-          ]}
-          value={feedSource}
-          onChange={setFeedSource}
-        />
-        <TextField value={feedName} onChangeText={setFeedName} placeholder="Feed name…" />
-        <TextField
-          value={feedUrl}
-          onChangeText={setFeedUrl}
-          placeholder="https://… or webcal://…"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Button title="Add feed" icon="plus" kind="secondary" compact style={{ flex: 1 }} onPress={addIcsFeed} disabled={!feedName.trim() || !feedUrl.trim()} />
-          {s.icsSubscriptions.length > 0 && (
-            <Button title="Sync feeds" icon="refresh" compact style={{ flex: 1 }} onPress={runIcsSync} disabled={busy} />
+          {s.calendarAutoSync && (
+            <View>
+              <Text variant="label" color={c.sub}>Auto-sync frequency</Text>
+              <SegmentedControl<string>
+                options={[
+                  { key: '0', label: 'Open' },
+                  { key: '15', label: '15m' },
+                  { key: '30', label: '30m' },
+                  { key: '60', label: '1h' },
+                  { key: '180', label: '3h' },
+                ]}
+                value={String(s.calendarAutoSyncIntervalMin)}
+                onChange={(v) => s.set({ calendarAutoSyncIntervalMin: Number(v) as 0 | 15 | 30 | 60 | 180 })}
+                style={{ marginTop: 6 }}
+              />
+            </View>
           )}
-        </View>
-        {s.icsSubscriptions.map((sub) => (
-          <View key={sub.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.border }}>
-            <View style={{ flex: 1 }}>
-              <Text variant="taskTitle">{sub.name}</Text>
-              <Text variant="caption" color={c.sub}>{sub.sourceLabel}</Text>
-            </View>
-            <Pressable
-              onPress={() => s.set({ icsSubscriptions: s.icsSubscriptions.filter((x) => x.id !== sub.id) })}
-              hitSlop={8}
-            >
-              <Icon name="trash" size={16} color={c.terra} />
-            </Pressable>
-          </View>
-        ))}
-      </Card>
 
-      {/* Direct Google Calendar OAuth */}
-      <Text variant="title" style={{ marginTop: t.spacing.xl }}>Direct Google Calendar API</Text>
-      <Card style={{ marginTop: t.spacing.sm, gap: 10 }}>
-        <Text variant="caption" color={c.sub}>
-          Optional direct PKCE OAuth connection. Enter your Google Cloud OAuth Client ID (redirect URI: {redirectUri}).
-        </Text>
-        <TextField
-          value={clientIdInput}
-          onChangeText={setClientIdInput}
-          placeholder="xxxx.apps.googleusercontent.com"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View>
+            <Text variant="label" color={c.sub}>Sync window</Text>
+            <SegmentedControl<string>
+              options={[
+                { key: '7', label: 'Next 7 days' },
+                { key: '14', label: 'Next 14 days' },
+              ]}
+              value={String(s.syncWindowDays)}
+              onChange={(v) => s.set({ syncWindowDays: v === '14' ? 14 : 7 })}
+              style={{ marginTop: 6 }}
+            />
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1, marginRight: 12 }}>
+              <Text variant="taskTitle">Two-way export</Text>
+              <Text variant="caption" color={c.sub}>Push scheduled Northern Day tasks back to your calendar.</Text>
+            </View>
+            <Toggle value={s.twoWayExportEnabled} onChange={(v) => s.set({ twoWayExportEnabled: v })} label="Two way export" />
+          </View>
+        </CollapsibleSection>
+
+        {/* 2. Guided 3-step Device Calendar Selector */}
+        <CollapsibleSection
+          title="Device & iOS calendars"
+          subtitle={
+            s.calendarConnected
+              ? s.selectedCalendarIds.length === 0
+                ? 'Connected · All device calendars'
+                : `Connected · ${s.selectedCalendarIds.length} chosen`
+              : 'Tap to load & choose phone calendars'
+          }
+          icon="calendar"
+          iconColor={c.blueText}
+          badge={s.calendarConnected ? `${s.selectedCalendarIds.length || 'All'}` : undefined}
+        >
+          <Text variant="caption" color={c.sub}>
+            1. Load calendars → 2. Check the ones you want → 3. Save selection & sync.
+          </Text>
+
           <Button
-            title="Save Client ID"
+            title={busy ? 'Loading…' : loaded ? 'Refresh calendar list' : '1. Load device calendars'}
+            icon="refresh"
             kind="secondary"
             compact
-            style={{ flex: 1 }}
-            onPress={() => {
-              s.set({ googleClientId: clientIdInput.trim() });
-              toast.show({ message: 'Google Client ID saved.' });
-            }}
+            disabled={busy}
+            onPress={loadCalendars}
           />
+
+          {deviceCals.length > 0 && (
+            <View style={{ gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text variant="label" color={c.sub}>
+                  2. Select ({draftSelected.length === 0 ? 'All' : `${draftSelected.length} chosen`})
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <Pressable onPress={() => setDraftSelected(deviceCals.map((cal) => cal.id))}>
+                    <Text variant="caption" color={c.sageDeep} style={{ fontFamily: 'Karla_700Bold' }}>Select all</Text>
+                  </Pressable>
+                  <Pressable onPress={() => setDraftSelected([])}>
+                    <Text variant="caption" color={c.sub} style={{ fontFamily: 'Karla_700Bold' }}>Reset</Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              {deviceCals.map((cal) => {
+                const checked = draftSelected.includes(cal.id);
+                return (
+                  <Pressable
+                    key={cal.id}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked }}
+                    onPress={() => toggleDraftId(cal.id)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: 10,
+                      borderRadius: t.radius.sm,
+                      borderWidth: checked ? 1.6 : 1,
+                      borderColor: checked ? c.sage : c.border,
+                      backgroundColor: checked ? c.primaryContainer : c.surfaceAlt,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: 6,
+                        borderWidth: checked ? 0 : 1.6,
+                        borderColor: c.borderStrong,
+                        backgroundColor: checked ? c.sage : 'transparent',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {checked && <Icon name="check" size={13} color={c.onSage} strokeWidth={2.8} />}
+                    </View>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: cal.color }} />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="taskTitle" color={checked ? c.onPrimaryContainer : c.ink}>{cal.title}</Text>
+                      <Text variant="caption" color={checked ? c.onPrimaryContainer : c.sub} style={{ opacity: checked ? 0.82 : 1 }}>
+                        {cal.sourceName}{cal.allowsModifications ? ' · writable' : ' · read-only'}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+
           <Button
-            title={s.googleConnected ? 'Sync Google' : 'Sign in Google'}
+            title={
+              busy
+                ? 'Saving & syncing…'
+                : hasUnsavedChanges
+                ? '3. Save selection & sync *'
+                : '3. Save selection & sync'
+            }
+            icon="check"
             compact
-            style={{ flex: 1 }}
-            disabled={!s.googleClientId || busy}
-            onPress={async () => {
-              if (s.googleConnected) {
-                setBusy(true);
-                try {
-                  const res = await syncGoogleCalendar({
-                    windowDays: s.syncWindowDays,
-                    exportTasks: s.twoWayExportEnabled,
-                  });
-                  setStatusMsg(`Google Calendar synced: ${res.imported} imported, ${res.exported} exported.`);
-                } catch (err: any) {
-                  setStatusMsg(err instanceof Error ? err.message : 'Google sync failed.');
-                } finally {
-                  setBusy(false);
+            disabled={busy}
+            onPress={saveAndSyncDevice}
+          />
+        </CollapsibleSection>
+
+        {/* 3. iCloud / Google .ics Feeds */}
+        <CollapsibleSection
+          title="iCloud / Google .ics feeds"
+          subtitle={
+            s.icsSubscriptions.length > 0
+              ? `${s.icsSubscriptions.length} feed${s.icsSubscriptions.length === 1 ? '' : 's'} connected`
+              : 'Sync public webcal:// or secret .ics links'
+          }
+          icon="compass"
+          iconColor={c.amber}
+          badge={s.icsSubscriptions.length > 0 ? String(s.icsSubscriptions.length) : undefined}
+        >
+          <Text variant="caption" color={c.sub}>
+            Paste an iOS iCloud share link (webcal://) or Google Calendar secret iCal address (.ics) to sync cross-platform without OAuth.
+          </Text>
+          <SegmentedControl<IcsSubscription['sourceLabel']>
+            options={[
+              { key: 'iOS / iCloud', label: 'iOS / iCloud' },
+              { key: 'Google', label: 'Google' },
+              { key: 'Other', label: 'Other' },
+            ]}
+            value={feedSource}
+            onChange={setFeedSource}
+          />
+          <TextField value={feedName} onChangeText={setFeedName} placeholder="Feed name…" />
+          <TextField
+            value={feedUrl}
+            onChangeText={setFeedUrl}
+            placeholder="https://… or webcal://…"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="Add feed" icon="plus" kind="secondary" compact style={{ flex: 1 }} onPress={addIcsFeed} disabled={!feedName.trim() || !feedUrl.trim()} />
+            {s.icsSubscriptions.length > 0 && (
+              <Button title="Sync feeds" icon="refresh" compact style={{ flex: 1 }} onPress={runIcsSync} disabled={busy} />
+            )}
+          </View>
+          {s.icsSubscriptions.map((sub) => (
+            <View key={sub.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.border }}>
+              <View style={{ flex: 1 }}>
+                <Text variant="taskTitle">{sub.name}</Text>
+                <Text variant="caption" color={c.sub}>{sub.sourceLabel}</Text>
+              </View>
+              <Pressable
+                onPress={() => s.set({ icsSubscriptions: s.icsSubscriptions.filter((x) => x.id !== sub.id) })}
+                hitSlop={8}
+              >
+                <Icon name="trash" size={16} color={c.terra} />
+              </Pressable>
+            </View>
+          ))}
+        </CollapsibleSection>
+
+        {/* 4. Direct Google Calendar OAuth */}
+        <CollapsibleSection
+          title="Direct Google Calendar API"
+          subtitle={
+            s.googleConnected
+              ? `Connected${s.googleAccountEmail ? ` · ${s.googleAccountEmail}` : ''}`
+              : 'Optional PKCE OAuth connection'
+          }
+          icon="sparkles"
+          iconColor={c.terra}
+          badge={s.googleConnected ? 'On' : undefined}
+        >
+          <Text variant="caption" color={c.sub}>
+            Optional direct PKCE OAuth connection. Enter your Google Cloud OAuth Client ID (redirect URI: {redirectUri}).
+          </Text>
+          <TextField
+            value={clientIdInput}
+            onChangeText={setClientIdInput}
+            placeholder="xxxx.apps.googleusercontent.com"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button
+              title="Save Client ID"
+              kind="secondary"
+              compact
+              style={{ flex: 1 }}
+              onPress={() => {
+                s.set({ googleClientId: clientIdInput.trim() });
+                toast.show({ message: 'Google Client ID saved.' });
+              }}
+            />
+            <Button
+              title={s.googleConnected ? 'Sync Google' : 'Sign in Google'}
+              compact
+              style={{ flex: 1 }}
+              disabled={!s.googleClientId || busy}
+              onPress={async () => {
+                if (s.googleConnected) {
+                  setBusy(true);
+                  try {
+                    const res = await syncGoogleCalendar({
+                      windowDays: s.syncWindowDays,
+                      exportTasks: s.twoWayExportEnabled,
+                    });
+                    setStatusMsg(`Google Calendar synced: ${res.imported} imported, ${res.exported} exported.`);
+                  } catch (err: any) {
+                    setStatusMsg(err instanceof Error ? err.message : 'Google sync failed.');
+                  } finally {
+                    setBusy(false);
+                  }
+                } else {
+                  await promptAsync();
                 }
-              } else {
-                await promptAsync();
-              }
-            }}
-          />
-        </View>
-        {s.googleConnected && (
-          <Button
-            title="Disconnect Google Calendar"
-            kind="tertiary"
-            compact
-            onPress={async () => {
-              await saveGoogleToken('');
-              s.set({ googleConnected: false, googleAccountEmail: '' });
-              toast.show({ message: 'Disconnected Google Calendar.' });
-            }}
-          />
-        )}
-      </Card>
+              }}
+            />
+          </View>
+          {s.googleConnected && (
+            <Button
+              title="Disconnect Google Calendar"
+              kind="tertiary"
+              compact
+              onPress={async () => {
+                await saveGoogleToken('');
+                s.set({ googleConnected: false, googleAccountEmail: '' });
+                toast.show({ message: 'Disconnected Google Calendar.' });
+              }}
+            />
+          )}
+        </CollapsibleSection>
+      </View>
     </Screen>
   );
 }

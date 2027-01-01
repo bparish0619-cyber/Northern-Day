@@ -4,6 +4,25 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2027-01-01
+
+### Added
+- **Collapsible Settings Menus (`components/CollapsibleSection.tsx`)**: reorganized **Profile**, **Calendar Sync**, **Local Weather**, **Appearance**, **Planning & Focus**, and **Data & Privacy** into clean collapsible accordion sections with live summary subtitles so settings no longer take up the whole screen.
+- **Automatic Calendar Sync (`lib/calendar.ts`, `lib/store/settings.ts`, `app/_layout.tsx`)**: added configurable auto-sync (enabled by default, selectable interval: **On open / 15m / 30m / 1h / 3h**) that silently refreshes selected device calendars, enabled `.ics` feeds, and connected Google Calendar on app open, foreground resume, and periodic intervals while active — with a compact status card and **Sync now** button in **Calendar Sync**.
+- **Interactive Companion Sheet (`components/PetCompanionSheet.tsx`)**: tap the top-left pet badge in the Room to open a full companion profile with editable **Companion Name**, live **Mood** & weather reflection, full-word meters (**Fullness**, **Happiness**, **Rest**) with exact percentages, **Bond Level & XP progress bar** with milestone unlocks, daily care streak, and quick care buttons.
+- **Organic Pet Animations, Action Props & Bond Perks (`components/RoomPet.tsx`, `lib/store/pet.ts`)**:
+  - Autonomous calm micro-behaviors on a natural timer: curious double head-tilts, spontaneous stretch-hops with music notes, weather-aware thought bubbles (`☀`, `☁`, `☂`, `❄`, `⚡`), sleepy yawns, and hungry cues.
+  - Tangible animated props during interactions: ceramic **food bowl** pops in beside the pet on **Feed**, bouncing **yarn ball** arcs beside the pet on **Play**, warm **rose-gold aura** blooms on **Pet**, and a soft **cushion glow** settles beneath the pet on **Nap**.
+  - Species-specific floating reaction whisper pills (e.g., *"Wags tail fast ♥"*, *"Purrs softly ♥"*, *"Happy rug binky!"*, *"Cozy feather fluff ♥"*, *"Offers a shiny pebble ✦"*).
+  - Visible in-room Bond Level flair: Warm Cabin Aura (Lv.2), Floating Star Crest (Lv.3), and Golden Heart Halo (Lv.4).
+
+### Changed
+- **Clear Icon Meters Replacing `F / J / R`**: replaced the cryptic `F`, `J`, `R` letters in `components/Room.tsx` with clear colored icons (`bowl`, `heart`, `moon`) plus a chevron cue to open full labeled meters in the Companion Sheet.
+- **Version bumped** to `2.8.0` (`versionCode` 14).
+
+### Fixed
+- **Weather Screen Not Showing Pets in the Room**: raised the Room preview height in `app/weather-settings.tsx` (and `app/appearance-settings.tsx`) and clamped `petTop` / `petSize` inside `components/Room.tsx` so pets are never clipped below the bottom edge of short Room previews.
+
 ## [2.7.2] - 2026-12-31
 
 ### Fixed

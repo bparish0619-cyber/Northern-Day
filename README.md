@@ -7,21 +7,21 @@ A cozy, offline-first daily planner and calm focus companion. Your day, made man
 [![License: MIT](https://img.shields.io/badge/License-MIT-587855.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
 
-**Northern Day v2.7.2** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
+**Northern Day v2.8.0** is a calm, offline-first Android/iOS planner built with **Material Design 3**, **Liquid Glass** optical depth, **warm sepia light mode**, and **high-contrast velvet dark mode**.
 
 Core planning, focus sessions, ambient soundscapes, room pets, subjects, insights, and backups stay locally on your device — no account required, zero analytics, and **AI is strictly optional and opt-in**.
 
 ## Features
 
-### Living Mountain Cabin, Rooms & Front-Facing Emotional Pets
+### Living Mountain Cabin, Rooms & Alive Companion Pets
 - **4 deeply illustrated room themes** with wall/floor gradients, angled daylight/moonlight floor beams, window glass sheen, distant atmospheric layers, contact shadows, and subtle vignettes — switchable directly on the **Room** tab (and in **Profile → Appearance & Room** & Onboarding):
   - **Mountain Cabin** *(default)* — warm timber planks, linen curtains, panoramic window overlooking layered snow-capped peaks & pines, mortared river-stone chimney with mantel clock & garland, firewood basket, steaming mug, and a **softly glowing looping Lottie hearth flame**.
   - **Skyline Loft** — tall arched steel-mullion window with lit dusk/night towers, brick accent wall, floating shelf with trailing pothos, framed art, mid-century desk, and brass lamp.
   - **Botanical Nook** — vaulted glass conservatory, misty garden hills, terracotta tiles, hanging macramé fern, and layered potted greenery.
   - **Quiet Study** — walnut bookcases with gold-banded spines, arched gable window, writing desk, glowing green-shade banker’s lamp, and Persian-style rug.
-- **5 front-facing 60fps Lottie Tamagotchi pets looking warmly at you** (`lottie-react-native`, crafted with LottieFiles `motion-design-skill`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring direct eye contact, rosy blushing smiles, multi-phase 5s head tilts, double-blinks, ear perks/wing flutters, and **grounded emotion-driven movement** (no sideways sliding): joyful micro-bounces when happy, sleepy sighs with `Zzz`, hungry longing tilts with subtle cues, affectionate nuzzles with rising heart arcs on **Pet**, rhythmic nibble dips on **Feed**, and anticipation-crouch arc hops with sparkles on **Play**.
-- **Compact, unobtrusive care HUD**: slim top-left status chip (`F / J / R`, Bond Level) and 4 small circular Liquid Glass icon buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**) tucked cleanly at the bottom-right corner of the Room. Completing real-world tasks cheers your companion up, and pets never get sick or die.
-- The window sky reacts live to the real clock and **local weather** (clear sun/moon, stars, clouds, fog, rain, snow, thunderstorms).
+- **5 front-facing 60fps Lottie companion pets** (`lottie-react-native`, crafted with LottieFiles `motion-design-skill`) — **Puppy**, **Kitty**, **Bunny**, **Chicken**, and **Black Raven** — featuring **organic autonomous micro-behaviors** (curious double head tilts, happy stretch-hops with music notes, weather-aware thought bubbles matching rain/snow/sun/storms, sleepy yawns, and hungry cues), **tangible animated action props** (a ceramic food bowl pops in during **Feed**, a bouncing yarn ball arcs during **Play**, a warm rose-gold aura blooms during **Pet**, and a soft cushion glows during **Nap**), **species-specific floating reaction whispers**, and **Bond Level perks** (Warm Cabin Aura at Lv.2, Floating Star Crest at Lv.3, Golden Heart Halo at Lv.4).
+- **Clear Icon HUD & Interactive Companion Sheet**: top-left tappable badge shows your pet's custom name, level, live mood, and clear icon meters (**Fullness**, **Happiness**, **Rest** — no cryptic letters). Tap the badge to open the **Companion Sheet** to rename your pet, inspect exact percentages, see live mood & weather notes, track your care streak & Bond XP perks, or care directly. Four compact circular Liquid Glass icon buttons (**Feed**, **Pet**, **Play**, **Nap / Wake**) stay tucked cleanly at the bottom-right corner.
+- The window sky and room previews (including **Local Weather** and **Appearance**) react live to the real clock and **local weather** while always keeping your companion visible on the rug.
 
 ### Calm Daily Planning, Voice Capture & Scheduling
 - **Voice capture in Brain Dump & Plan My Day** — tap the mic to dictate thoughts or whole days using on-device speech recognition (`expo-speech-recognition`), then sort locally offline or tap **Sort with AI** / **AI** to turn spoken text into structured tasks with durations, categories, and priorities.
@@ -30,7 +30,8 @@ Core planning, focus sessions, ambient soundscapes, room pets, subjects, insight
 - **Repair my day & Evening wrap** — guilt-free replanning protects `▲ Must` and locked appointments; evening wrap logs mood and triages leftovers explicitly.
 - **Plan tab** — Tomorrow, **Week view (auto-showing all 7 days by default with per-day Hide/Show and Hide all / Show all toggles)**, Backlog, Routines, and a **Study** tab with a **deterministic 7-day auto-scheduler** that respects daily caps, breaks, and locked blocks and always waits for approval.
 
-### Deep Focus, Soundscapes, About & In-App Updates
+### Deep Focus, Soundscapes, Collapsible Settings & In-App Updates
+- **Collapsible Settings Menus**: Profile, Calendar Sync, Local Weather, Appearance, Planning & Focus, and Data & Privacy are organized into clean collapsible accordion menus with live summary subtitles so settings stay compact and scannable.
 - **Focus Room with Timestamp Recovery** — 25m, 60m, custom (1–480m), and open-ended **Flowtime** mode with gentle break suggestions, breathing aura ring, recovery checkpoints across restarts, auto-restart option, **Resume Points** ("where I left off"), and distraction brain-dump capture.
 - **Energy Match & Rescue Step** — deterministic, explainable task recommendations for High, Medium, or Low energy plus tiny recovery steps.
 - **Offline Ambience & My Music** — 8 locally synthesized stereo WAV soundscapes (*Rain on glass*, *Quiet ocean*, *Forest dusk*, *Soft keys*, *Gentle piano*, *Fireplace*, *Slow wind*, *Quiet night*) with zero streaming, plus **My Music** for local device audio files.
@@ -51,13 +52,11 @@ AI is completely optional and never required to use Northern Day. If you opt in,
 
 Includes **Plan & Study Chat**, **Translator** mode, **AI voice-to-task sorting**, safe Markdown rendering, built-in calm styles + custom JSON import, key redaction, and session-only or `expo-secure-store` key storage.
 
-### Guided iOS & Google Calendar Sync
-Open **Profile → Calendar Sync** for a guided 3-step selector:
-1. **Load device calendars** (auto-loads when already granted).
-2. **Tap checkboxes** next to the exact iOS/iCloud or Android calendars you want (with *Select all* and *Reset* shortcuts).
-3. **Save selection & sync** with confirmation of saved choices and event counts.
-
-Also supports cross-platform **iCloud / Google `.ics` & `webcal://` feeds** and optional direct **Google Calendar PKCE OAuth**.
+### Guided iOS & Google Calendar Sync (with Auto-Sync)
+Open **Profile → Calendar Sync** for automatic background-safe calendar syncing and collapsible source menus:
+- **Auto-Sync**: automatically refreshes selected device calendars, enabled `.ics` feeds, and connected Google Calendar on app open, foreground resume, and your chosen interval (**On open / 15m / 30m / 1h / 3h**) without ever interrupting you with permission popups.
+- **Guided device selector**: load device calendars, tap checkboxes for the exact iOS/iCloud or Android calendars you want, and save & sync with live confirmation.
+- Also supports cross-platform **iCloud / Google `.ics` & `webcal://` feeds** and optional direct **Google Calendar PKCE OAuth**.
 
 ### Local Weather (GPS or Manual) with Full Unit Choices
 Open **Profile → Local Weather** (or tap the weather pill on Today):
@@ -79,11 +78,11 @@ Open **Profile → Local Weather** (or tap the weather pill on Today):
 Download the latest APK directly to your Android phone from the
 [**GitHub Releases page**](https://github.com/bparish0619-cyber/Northern-Day/releases/latest) (or update in-app from **Profile → Updates**):
 
-1. Tap `NorthernDay-v2.7.2-arm64.apk` under **Assets**.
+1. Tap `NorthernDay-v2.8.0-arm64.apk` under **Assets**.
 2. Allow installing unknown apps for your browser or file manager when prompted.
 3. Confirm **Install** and open **Northern Day**.
 
-Current release: **v2.7.2** (`versionCode` 13, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
+Current release: **v2.8.0** (`versionCode` 14, `com.northernday.app`), ARM64 (`arm64-v8a`), Android 7.0 (API 24) and newer.
 
 ## Run Locally
 
