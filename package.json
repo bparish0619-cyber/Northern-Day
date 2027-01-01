@@ -1,6 +1,6 @@
 {
   "name": "northern-day",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/karla": "^0.4.2",

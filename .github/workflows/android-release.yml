@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v2.7.1)'
+        description: 'Release tag to publish (e.g. v2.7.2)'
         required: true
-        default: 'v2.7.1'
+        default: 'v2.7.2'
 
 permissions:
   contents: write
@@ -140,9 +140,8 @@ jobs:
           Direct-install **ARM64 Android APK** (Android 7.0 / API 24+).
 
           ### Highlights
-          - **Fixed Pet Faces & Draw Order on Android**: Converted all 6 Lottie JSON files (\`puppy\`, \`kitty\`, \`bunny\`, \`chicken\`, \`raven\`, and \`cabin-flame\`) to strict Bodymovin / \`lottie-android\` front-to-back order with isolated \`{"ty":"gr"}\` sub-groups. Previously the base head/body silhouette drew on top of the eyes, nose, whiskers, chest bib, beak, and paws — making every pet look like it was facing away!
-          - **Moonlit Mountain Contrast**: Added lit vs. shaded mountain faces in the Mountain Cabin night window so snow caps rest on sculpted peaks instead of floating against the night sky.
-          - **Dark-Mode Pet Picker Contrast**: Added a subtle warm halo circle inside **Choose your pet** cards so **Black Raven** pops clearly in dark mode.
+          - **Fixed Cyclops Eyes & Missing Animations on Android**: Placed \`"ty"\` as the **very first key** in every single Lottie JSON object across all 6 assets (\`puppy\`, \`kitty\`, \`bunny\`, \`chicken\`, \`raven\`, and \`cabin-flame\`). \`lottie-android\`'s single-pass \`ContentModelParser\` discards every key before \`"ty"\`, which had wiped out each eye's \`p\` offset (collapsing both eyes to \`(0, 0)\`), frozen ear/wing rotations, and locked blush opacity at 100%.
+          - **Brighter Black Raven Eyes & Sheen**: Lifted the Raven's slate iris rings, bill ridge highlight, and crown sheen so its eyes and feather detail read cleanly on dark mode.
 
           ### Download & Install
           1. Tap \`NorthernDay-${TAG}-arm64.apk\` below to download directly to your Android device.

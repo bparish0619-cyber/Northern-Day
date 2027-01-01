@@ -4,6 +4,15 @@ All notable changes to Northern Day are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.2] - 2026-12-31
+
+### Fixed
+- **Lottie `ContentModelParser` Key Order (Cyclops Eyes / Frozen Ears & Wings / Stuck Blush)**: reordered every JSON object across all 6 Lottie assets (`assets/lottie/*.json`) so `"ty"` is the **first key** (verified via a strict single-pass `ContentModelParser` simulator with zero keys dropped). Previously `"ty": "tr"` sat at the end of transform objects, causing `lottie-android` 6.7.1's streaming `JsonReader` to silently discard `a`, `p`, `s`, `r`, and `o` — collapsing both eyes to `(0, 0)`, freezing ear/wing rotations, and locking cheek blush opacity at 100%.
+- **Black Raven Dark-Mode Detail**: lifted the Raven's slate iris rings, bill ridge highlight, and crown sheen so its eyes and feather contours read clearly in dark mode.
+
+### Changed
+- **Version bumped** to `2.7.2` (`versionCode` 13).
+
 ## [2.7.1] - 2026-12-31
 
 ### Fixed
@@ -146,6 +155,7 @@ All notable changes to Northern Day are documented here. The format follows
 
 - Initial offline-first Expo release with guided onboarding, natural-language task capture, Today dashboard, focus timer, repair flow, evening reflection, Plan tab, illustrated room, local notifications, and tablet layout.
 
+[2.7.2]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.7.1...v2.7.2
 [2.7.1]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/bparish0619-cyber/Northern-Day/compare/v2.5.0...v2.6.0
